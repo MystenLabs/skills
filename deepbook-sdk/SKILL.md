@@ -1,97 +1,84 @@
 ---
 name: deepbook-sdk
 description: >
-  DeepBook V3 TypeScript SDK integration. Use when building trading applications,
-  bots, or scripts that interact with DeepBook pools using the @mysten/deepbook-v3
-  SDK. Covers client setup, BalanceManager lifecycle, placing limit and market
-  orders, swaps, querying order books, order management, and fee handling.
-
-  For DeepBook architecture and contract addresses, see the `deepbook-overview` skill.
-  For Move smart contract integration, see the `deepbook-move` skill.
+  Builds DeepBook V3 trading code in TypeScript with the @mysten/deepbook-v3 SDK:
+  client setup, BalanceManager creation and reuse, deposits, limit and market orders,
+  order types, swaps, order book and open-order queries, cancelling orders, and DEEP fees.
+  Use when the user asks how to set up a DeepBook client, create a BalanceManager,
+  place or cancel an order, swap tokens on DeepBook, query open orders, or pay or stake DEEP fees.
+  Also use when they ask why a DeepBook order fails or is silently rejected, or when they are
+  writing a DeepBook trading bot or script. For architecture and contract addresses, use
+  deepbook-overview. For Move integration, use deepbook-move.
 ---
 
 # DeepBook V3 SDK
 
-> **MCP tool:** When available in your environment, also query the Sui documentation MCP server (`https://sui.mcp.kapa.ai`) for up-to-date answers. Use it for verification and for details not covered by these reference files.
+Only use facts from docs.sui.io (DeepBook V3 pages), the deepbook-sandbox examples, and the deepbookv3 repo. If an API detail is not covered here or in the reference files, fetch it or query the Sui docs MCP (`https://sui.mcp.kapa.ai`). Do not extrapolate from other SDKs.
 
-> **Source constraint:** All information in this skill is sourced exclusively from [docs.sui.io](https://docs.sui.io/onchain-finance/deepbook/deepbookv3), the [deepbook-sandbox examples](https://github.com/MystenLabs/deepbook-sandbox/tree/main/examples/sandbox), and the [deepbookv3 repository](https://github.com/MystenLabs/deepbookv3). When extending or updating this skill, only pull from these sources. Do not use third-party blogs, tutorials, or unofficial documentation.
-
-The `@mysten/deepbook-v3` SDK provides a TypeScript client for interacting with DeepBook V3 pools on Sui. This skill covers how to set up the client, manage balances, place orders, execute swaps, and handle fees. Common AI-coding mistakes include hardcoding on-chain IDs instead of using SDK pool/coin keys, creating a new BalanceManager per transaction instead of reusing one, and using non-numeric `clientOrderId` values.
-
-This skill routes to focused reference files. Load only the ones relevant to the current task.
-
-All patterns in this skill are derived from:
-  https://docs.sui.io/onchain-finance/deepbook/deepbookv3/spot-workflow
-  https://docs.sui.io/onchain-finance/deepbook/deepbookv3-sdk
-  https://github.com/MystenLabs/deepbook-sandbox/tree/main/examples/sandbox
-
-If unsure about any API, fetch the relevant page before answering.
-Do not guess or extrapolate from other SDKs or libraries.
-
----
-
-## Reference files
-
-### client-setup — Client Initialization and BalanceManager Lifecycle
-**Path:** `client-setup.md`
-**Load when:** setting up a DeepBook client, creating or reusing a BalanceManager, configuring the SDK for testnet or mainnet, or understanding the three-tier setup pattern (read-only, basic, advanced).
-**Covers:** SDK installation, `SuiGrpcClient` construction with `$extend(deepbook({...}))`, keypair setup, BalanceManager creation and reuse, deposits and withdrawals, the sandbox setup patterns.
-
-### trading — Orders, Swaps, and Order Lifecycle
-**Path:** `trading.md`
-**Load when:** placing limit or market orders, executing swaps, querying order books, checking order status, canceling orders, or understanding the order lifecycle.
-**Covers:** limit order placement (`POST_ONLY`, `NO_RESTRICTION`), market order placement with retry patterns, swap functions (with and without BalanceManager), order book queries, open order queries, order cancellation, self-matching behavior, the complete order lifecycle from placement to withdrawal.
-
-### fees — Fee Structure and DEEP Staking
-**Path:** `fees.md`
-**Load when:** the user asks about trading fees, DEEP token staking, fee discounts, how to fund a BalanceManager with DEEP, or how fees are calculated.
-**Covers:** DEEP vs input-token fee payment, fee calculation via `DeepPrice`, governance fee parameters, staking for fee discounts, acquiring testnet DEEP, referral system.
-
----
-
-## Routing guide
+## Routing
 
 | Task | Load |
 |------|------|
-| Setting up a DeepBook client | client-setup |
-| Creating or reusing a BalanceManager | client-setup |
-| Depositing or withdrawing funds | client-setup |
-| Placing a limit order | trading |
-| Placing a market order | trading |
-| Executing a swap | trading |
-| Querying the order book | trading |
-| Checking or canceling orders | trading |
-| Understanding fees or staking | fees |
-| Funding a BalanceManager with DEEP | fees |
-| Building a complete trading bot | **all reference files** |
-| Full spot trading workflow | **all reference files** |
+| Client setup, BalanceManager, deposits/withdrawals | `client-setup.md` |
+| Limit/market orders, swaps, order book, open orders, cancel | `trading.md` |
+| Fees, DEEP funding, staking, referrals | `fees.md` |
+| Full bot or full spot workflow | all three |
 
----
+## Setup
 
-## Skill Content
+```bash
+npm install @mysten/deepbook-v3 @mysten/sui
+```
 
-### Key concepts
+- Import `SuiGrpcClient` from `@mysten/sui/grpc` and `deepbook` from `@mysten/deepbook-v3`. Build the client with `suiClient.$extend(deepbook({...}))`. Do **not** use `new DeepBookClient()`.
+- Calls are curried and take a `Transaction`. Trading calls use `client.deepbook.deepBook.method({...})(tx)`. Balance calls use `client.deepbook.balanceManager.method({...})(tx)`.
+- Create a BalanceManager **once** with `client.deepbook.balanceManager.createAndShareBalanceManager()(tx)`. Read the new object ID from `result.Transaction?.effects?.changedObjects` and persist it. Pass it in the client config on later runs.
+- Never create a new BalanceManager per run or per transaction. Doing so wastes gas and leaves orphaned shared objects. Reuse the saved ID, or look up existing managers through the indexer.
 
-- **DeepBook client via `$extend`.** The SDK uses the `deepbook` function (imported from `@mysten/deepbook-v3`) with `SuiGrpcClient.$extend(deepbook({...}))` to add DeepBook-specific transaction builders. Methods follow a curried pattern under two namespaces: `client.deepbook.deepBook.method({ params })(tx)` for trading operations and `client.deepbook.balanceManager.method({ params })(tx)` for balance management, where `tx` is a `Transaction` object.
+## Orders
 
-- **Pool and coin keys.** The SDK references pools and coins by string keys (e.g., `"DEEP_SUI"`, `"SUI"`) rather than raw on-chain addresses. The SDK maps these to the correct addresses per network.
+```ts
+import { OrderType } from '@mysten/deepbook-v3';
 
-- **BalanceManager lifecycle.** A BalanceManager is a shared on-chain object. Create it once, persist its ID, and reuse it across transactions. Creating a new one per transaction wastes gas and creates orphaned objects.
+client.deepbook.deepBook.placeLimitOrder({
+  poolKey: 'DEEP_SUI',
+  balanceManagerKey: 'MANAGER_1',
+  clientOrderId: '1',          // numeric string (u64); "order-1" fails
+  price: 0.05,
+  quantity: 10,
+  isBid: true,
+  orderType: OrderType.POST_ONLY, // enum, not the string "POST_ONLY"
+})(tx);
+```
 
-- **Swaps vs orders.** Swaps operate directly on wallet `Coin` objects without a BalanceManager. Orders require a BalanceManager with deposited funds.
+Order types:
+- `NO_RESTRICTION`: fills what it can and rests the remainder.
+- `IMMEDIATE_OR_CANCEL`: fills what it can and cancels the rest.
+- `FILL_OR_KILL`: the entire order is rejected unless it fills completely.
+- `POST_ONLY`: must rest on the book. If it would cross, it is silently rejected: no order is placed and no error is thrown.
 
-### Rules
+Price must respect the pool's tick size and quantity must respect its lot size. Orders draw from BalanceManager balances, so deposit first.
 
-1. **Always use SDK keys for pools and coins.** Never hardcode on-chain IDs — the SDK handles address resolution per network.
-2. **`clientOrderId` must be a numeric string** (encoded as `u64`). Labels like `"order-1"` will fail.
-3. **Reuse BalanceManagers.** Persist the ID from creation and pass it when constructing the client.
-4. **Size deposits to wallet balance.** The SDK validates at build time — depositing more than the wallet holds causes an `Insufficient balance` error before the transaction is even submitted.
-5. **Handle the market maker rebalance window** on localnet/sandbox. The sandbox market maker has a ~15-second rebalance cycle where liquidity temporarily disappears. Use retry helpers.
+## Swaps
 
-### Common mistakes
+- Swaps use wallet `Coin`s and do **not** need a BalanceManager. Orders do.
+- Use `client.deepbook.deepBook.swapExactBaseForQuote(...)` or `swapExactQuoteForBase(...)`.
+- Supply a `deep_in` amount for fees. Overestimating is safe because unused DEEP is returned. Whitelisted pools (DEEP/SUI, DEEP/USDC) have 0% fees, so `deep_in` can be 0.
+- Always transfer the returned coins, or they are destroyed: `tx.transferObjects([baseCoin, quoteCoin, deepCoin], address)`.
 
-- **Creating a new BalanceManager every run.** This creates orphaned shared objects. Check for existing managers via the indexer or persist the ID.
-- **Using `POST_ONLY` for taker orders.** `POST_ONLY` guarantees the order rests on the book. If it would cross and fill, it is silently rejected — no order is returned and no error is thrown.
-- **Forgetting to deposit before trading.** Orders draw from BalanceManager balances, not wallet balances. Funds must be deposited first.
-- **Not depositing DEEP for fees.** On non-whitelisted pools, DEEP must be in the BalanceManager to pay fees. Without it, trades fail.
-- **Ignoring self-matching.** When `selfMatchingOption` is not specified, the SDK defaults to `SelfMatchingOptions.SELF_MATCHING_ALLOWED`, which means your taker order can fill against your own resting maker orders. This is often unintentional. Explicitly set `SelfMatchingOptions.CANCEL_TAKER` or `SelfMatchingOptions.CANCEL_MAKER` to prevent self-fills.
+## Querying and cancelling
+
+- `accountOpenOrders` returns an array of order IDs.
+- `getAccountOrderDetails` returns `order_id`, `client_order_id`, `quantity`, `filled_quantity`, `status`, and `fee_is_deep`.
+- `cancelOrder` cancels a single order by ID. `cancelAllOrders` cancels everything in bulk. Cancelled orders return locked funds to settled balances.
+
+## Rules and common mistakes
+
+1. Use SDK keys (`"DEEP_SUI"`, `"SUI"`) for pools and coins. Never hardcode on-chain IDs.
+2. `clientOrderId` must be a numeric string.
+3. Reuse one BalanceManager. Never create one per run.
+4. Size deposits to the wallet balance. The SDK checks at build time and throws `Insufficient balance` before the transaction is submitted.
+5. Do not use `POST_ONLY` for taker orders, because they are silently rejected.
+6. On non-whitelisted pools, the BalanceManager must hold DEEP for fees, or trades fail.
+7. Self-matching: `selfMatchingOption` defaults to `SelfMatchingOptions.SELF_MATCHING_ALLOWED`, which lets your taker orders fill against your own resting orders. Set `SelfMatchingOptions.CANCEL_TAKER` or `SelfMatchingOptions.CANCEL_MAKER` to prevent this.
+8. On localnet/sandbox, the market maker rebalances about every 15 seconds and liquidity briefly disappears. Wrap market orders and swaps in retry helpers.
