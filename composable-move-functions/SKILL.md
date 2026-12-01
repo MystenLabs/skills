@@ -1,61 +1,74 @@
 ---
 name: composable-move-functions
-description: Use when writing Move functions on Sui, especially public APIs. Applies to function visibility (public vs entry), parameter ordering, and return patterns. Use whenever designing function signatures or deciding whether functions should transfer objects or return them.
+description: Designs Sui Move function signatures for PTB composability: visibility (`public` vs `entry`, never `public entry`), returning objects instead of transferring them, and parameter order (object, capability, primitives, Clock, ctx). Use when writing or reviewing any Sui Move module or smart contract: AMMs/DEXes (create pool, add/remove liquidity, swap, LP tokens), NFTs and game profiles, coins/tokens (mint, burn, TreasuryCap), admin-cap functions, or when the user asks whether a function should transfer or return an object.
 ---
 
 # composable-move-functions
 
-> **MCP tool:** When available in your environment, also query the Sui documentation MCP server (`https://sui.mcp.kapa.ai`) for up-to-date answers. Use it for verification and for details not covered by these reference files.
+If the Sui docs MCP server (`https://sui.mcp.kapa.ai`) is available, use it to verify details.
 
-## Overview
+## Quick start
 
-Sui transactions can chain multiple function calls in a single Programmable Transaction Block (PTB). Functions that transfer objects internally instead of returning them break this composability. This skill covers how to design functions that work well in PTBs.
-
-All patterns sourced from https://move-book.com/guides/code-quality-checklist
-
-## No `public entry`
-
-Functions should be either `public` (composable, can be called from other modules and PTBs) or `entry` (transaction endpoint only). Never use `public entry` together.
+1. **Never `public entry`.** Use `public fun` for composable logic and `entry fun` only for wrappers that transfer to the sender.
+2. **Public functions return objects** (coins, LP tokens, NFTs) instead of calling `transfer::*` to `ctx.sender()`.
+3. **Parameter order:** primary object → capability → primitives → `Clock` → `ctx: &mut TxContext` (always last).
+4. If a convenience endpoint is needed, add an `entry` wrapper:
 
 ```move
-// WRONG — public entry is redundant and limits composability
-public entry fun do_something() { }
+public fun mint(ctx: &mut TxContext): NFT { NFT { id: object::new(ctx) } }
 
-// CORRECT — public for composable functions that return values
-public fun mint(ctx: &mut TxContext): NFT { }
-
-// CORRECT — entry for intentionally non-composable endpoints
-entry fun mint_and_keep(ctx: &mut TxContext) { }
-```
-
-**When to use `entry`:** Only for convenience endpoints that are intentionally non-composable — functions that wrap a composable `public` function and handle transfers to sender.
-
-## Return Objects, Don't Transfer Internally
-
-Public functions should return values to the caller rather than transferring them to `ctx.sender()`. This makes them composable in PTBs — the caller decides what to do with the result.
-
-```move
-// WRONG — couples minting with transfer, can't compose
-public fun mint_and_transfer(ctx: &mut TxContext) {
-    let nft = NFT { id: object::new(ctx) };
-    transfer::transfer(nft, ctx.sender());
-}
-
-// CORRECT — returns the object, caller decides
-public fun mint(ctx: &mut TxContext): NFT {
-    NFT { id: object::new(ctx) }
-}
-
-// If you need a convenience entry point, add a separate entry wrapper:
 entry fun mint_and_keep(ctx: &mut TxContext) {
     let nft = mint(ctx);
     transfer::transfer(nft, ctx.sender());
 }
 ```
 
-### CLI implication for returned values
+## AMM / DEX
 
-Functions that return non-`drop` values cannot be invoked via `sui client call` — the CLI has no way to consume the returned value, causing an `UnusedValueWithoutDrop` error. Use `sui client ptb` instead, where you can chain `--assign` and `--transfer-objects` to handle the return value:
+Signatures only; the bodies are yours. Liquidity and swap functions return coins and do not transfer them.
+
+```move
+public fun create_pool<A, B>(coin_a: Coin<A>, coin_b: Coin<B>, ctx: &mut TxContext): Coin<LP<A, B>>
+public fun add_liquidity<A, B>(pool: &mut Pool<A, B>, coin_a: Coin<A>, coin_b: Coin<B>, ctx: &mut TxContext): (Coin<LP<A, B>>, Coin<A>, Coin<B>)
+public fun remove_liquidity<A, B>(pool: &mut Pool<A, B>, lp: Coin<LP<A, B>>, ctx: &mut TxContext): (Coin<A>, Coin<B>)
+public fun swap_a_to_b<A, B>(pool: &mut Pool<A, B>, input: Coin<A>, min_out: u64, ctx: &mut TxContext): Coin<B>
+public fun set_fee<A, B>(pool: &mut Pool<A, B>, cap: &AdminCap, fee_bps: u64)
+```
+
+`add_liquidity` returns the LP coin and any remainder coins. Share the pool with `transfer::share_object` inside the creation function. The rule against internal transfers is about value returned to the user.
+
+## Game NFT / player profile
+
+```move
+public fun create_profile(username: String, ctx: &mut TxContext): PlayerProfile
+public fun grant_xp(profile: &mut PlayerProfile, cap: &AdminCap, amount: u64)
+public fun add_item<T: key + store>(profile: &mut PlayerProfile, name: String, item: T)
+public fun remove_item<T: key + store>(profile: &mut PlayerProfile, name: String): T
+```
+
+The profile comes first, then `AdminCap`, then primitives, then `ctx`. Never put the cap before the object.
+
+## Fungible token
+
+```move
+public fun mint(cap: &mut TreasuryCap<MY_TOKEN>, amount: u64, ctx: &mut TxContext): Coin<MY_TOKEN>
+entry fun mint_to(cap: &mut TreasuryCap<MY_TOKEN>, amount: u64, recipient: address, ctx: &mut TxContext)
+public fun burn(cap: &mut TreasuryCap<MY_TOKEN>, coin: Coin<MY_TOKEN>)
+```
+
+Here the `TreasuryCap` is the primary object being acted on. Primitives follow it, and `ctx` comes last.
+
+## Clock
+
+`Clock` is an object, but it goes just before `ctx`:
+
+```move
+public fun timed_action(app: &mut App, cap: &AppCap, value: u8, clock: &Clock, ctx: &mut TxContext)
+```
+
+## Calling from the CLI
+
+`sui client call` fails with `UnusedValueWithoutDrop` on functions that return non-`drop` values. Use a PTB instead:
 
 ```bash
 sui client ptb \
@@ -63,61 +76,11 @@ sui client ptb \
   --transfer-objects "[thing]" @sender
 ```
 
-If the function is called frequently from the CLI, consider providing a companion `entry` wrapper that transfers internally (as shown above).
+If the function is called frequently from the CLI, provide an `entry` wrapper.
 
-This applies broadly:
-- `add_liquidity` should return LP coins and remainder coins, not transfer them
-- `remove_liquidity` should return both coins, not transfer them
-- `swap` should return the output coin, not transfer it
-- `borrow` should return the borrowed asset, not transfer it
+## Checklist before delivering code
 
-## Parameter Ordering
-
-Function parameters follow a strict order:
-
-1. **Objects first** — the primary object being acted on
-2. **Capabilities second** — authorization tokens like `AdminCap`
-3. **Primitive values** — amounts, flags, addresses
-4. **Clock** — always at the end (before ctx), exception to objects-first rule
-5. **`ctx: &mut TxContext` last** — ALWAYS the final parameter, after all primitives and all other arguments
-
-```move
-// WRONG — cap before object, primitives mixed in
-public fun authorize_action(
-    cap: &AdminCap,
-    value: u8,
-    app: &mut App,
-    ctx: &mut TxContext,
-) { }
-
-// CORRECT — object first, cap second, primitives third, ctx last
-public fun authorize_action(
-    app: &mut App,
-    cap: &AdminCap,
-    value: u8,
-    ctx: &mut TxContext,
-) { }
-```
-
-### Clock Exception
-
-`Clock` goes near the end, just before `ctx`, even though it's an object:
-
-```move
-public fun timed_action(
-    app: &mut App,
-    cap: &AppCap,
-    value: u8,
-    clock: &Clock,
-    ctx: &mut TxContext,
-) { }
-```
-
-## Quick Reference
-
-| Pattern | Rule |
-|---------|------|
-| Visibility | `public` for composable, `entry` for endpoints. Never `public entry`. |
-| Returns | Public functions return objects. Don't transfer to sender internally. |
-| Entry wrappers | Separate `entry` function that calls `public` function + transfers. |
-| Param order | Object → Capability → Primitives → Clock → TxContext |
+- [ ] Search the output for `public entry`. There must be zero matches.
+- [ ] Every `public fun` that creates or releases value returns it instead of transferring it.
+- [ ] Every signature follows object → cap → primitives → Clock → ctx.
+- [ ] `entry` functions are only thin wrappers around `public` functions.
