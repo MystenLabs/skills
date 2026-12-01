@@ -1,105 +1,60 @@
 ---
 name: ptbs
 description: >
-  Sui Programmable Transaction Blocks (PTBs). Use when writing, reviewing, or
-  debugging code that composes multiple Sui transaction commands into a single
-  atomic transaction — including TypeScript SDK `Transaction` usage, CLI PTB
-  construction, gas coin handling, sponsored transactions, shared-object inputs,
-  chaining command results, or troubleshooting PTB execution errors.
+  Builds, reviews, and debugs Sui Programmable Transaction Blocks (PTBs) with the
+  TypeScript SDK `Transaction` class (`@mysten/sui/transactions`) or `sui client ptb`.
+  Use when the user asks to transfer or split SUI, airdrop or batch-send to many
+  recipients, chain moveCall results in one transaction, build sponsored or gasless
+  transactions, pass shared objects, use tx.gas, tx.coin, tx.balance, address-balance
+  gas or setGasPayment, calculate a gas budget, or fix PTB errors such as
+  UnusedValueWithoutDrop, InsufficientGas, or "No valid gas coins".
 ---
 
-# Sui Programmable Transaction Blocks (PTBs)
+# Sui PTBs
 
-> **MCP tool:** When available in your environment, also query the Sui documentation MCP server (`https://sui.mcp.kapa.ai`) for up-to-date answers. Use it for verification and for details not covered by these reference files.
+Every Sui transaction is a PTB. A PTB holds up to **1,024 commands**. The commands run in order and the whole block is atomic: if one fails, none take effect. Commands reference values through `Input(i)`, `GasCoin`, `Result(i)` or `NestedResult(cmd, idx)`. In the TS SDK these are the values a command returns, which you can destructure.
 
-A PTB is one Sui transaction that batches up to **1,024 commands** — Move calls, coin splits/merges, object transfers, vector construction, package publish/upgrade — executed in order, atomically (one command fails ⇒ whole block fails), sharing inputs and chaining results. PTBs are the only way to execute transactions on Sui; there is no "single call" mode.
+Load reference files only when needed:
 
-This skill routes to focused reference files. Load only the ones relevant to the current task.
-
-All patterns in this skill are derived from:
-- https://docs.sui.io/concepts/transactions/prog-txn-blocks
-- https://docs.sui.io/develop/transactions/ptbs/building-ptb
-- https://docs.sui.io/references/ptb-commands
-- https://sdk.mystenlabs.com/sui/transactions/basics
-- https://docs.sui.io/references/cli/client (CLI `sui client ptb`)
-
-If unsure about any API, method signature, or error message, fetch the relevant page before answering. Do not guess or extrapolate from Ethereum, Solana, or other chains — PTBs have no direct analog.
-
----
-
-## Reference files
-
-### fundamentals — PTB data model
-**Path:** `fundamentals.md`
-**Load when:** explaining what a PTB is, talking about `Input`, `Argument`, `NestedResult`, `GasCoin`, owned vs shared vs immutable vs receiving object references, pure-input BCS rules, command chaining semantics, or execution ordering / atomicity.
-**Covers:** PTB structure, `Input` (CallArg) and `ObjectArg` variants, pure input types, `Argument` enum, result chaining, execution semantics (borrow rules, move/copy, hot potato cliques, end-of-tx constraints), protocol limits.
-
-### commands — Command reference
-**Path:** `commands.md`
-**Load when:** writing or reviewing any specific command — `MoveCall`, `SplitCoins`, `MergeCoins`, `TransferObjects`, `MakeMoveVec`, `Publish`, `Upgrade` — or debugging argument-type mismatches and return-value shape.
-**Covers:** signature, argument rules, return shape, and common pitfalls for each of the seven commands.
-
-### building — TypeScript SDK `Transaction` class
-**Path:** `building.md`
-**Load when:** writing TS/JS code that constructs a PTB with `@mysten/sui/transactions`, configuring gas, building for wallets, serializing across services, or sending PTBs between app ↔ wallet ↔ sponsor.
-**Covers:** `Transaction` API (`tx.moveCall`, `tx.splitCoins`, `tx.mergeCoins`, `tx.transferObjects`, `tx.makeMoveVec`, `tx.publish`, `tx.upgrade`, `tx.balance`, `tx.coin`, `tx.add`, `tx.object`, `tx.pure`, `tx.gas`, `tx.setSender/setGasPrice/setGasBudget/setGasPayment/setGasOwner`), `Inputs.*Ref` helpers, result destructuring, `build({ onlyTransactionKind: true })`, `Transaction.from` / `fromKind`, sponsored transaction flow, signing & executing.
-
-### cli — Building PTBs from the CLI
-**Path:** `cli.md`
-**Load when:** constructing PTBs from the command line using `sui client ptb`, scripting transactions without TypeScript, merging coins from the CLI, or teaching CLI-based workflows.
-**Covers:** `sui client ptb` syntax, chaining commands, common CLI PTB patterns (transfers, coin merges, Move calls), gas budget, previewing before execution.
-
-### troubleshooting — Common errors
-**Path:** `troubleshooting.md`
-**Load when:** diagnosing a failing PTB — any `ServerError`, `UnusedValueWithoutDrop`, `VMVerificationOrDeserializationError`, `No valid gas coins`, `InsufficientGas`, shared-object congestion, or cryptic "transaction failed" output.
-**Covers:** each error category with the Move/PTB-level cause and concrete fix.
-
-## Routing guide
-
-| Task | Load |
+| Task | File |
 |------|------|
-| "What is a PTB?" / conceptual explanation | fundamentals |
-| Writing a new PTB in TypeScript | building + commands |
-| Writing a new PTB from the CLI | cli + commands |
-| Reviewing a PTB for correctness | fundamentals + commands + building |
-| A specific command fails type checking | commands |
-| Sponsored / gasless transactions | building |
-| Debugging a failing PTB | troubleshooting + (fundamentals if execution-semantics related) |
-| Publishing or upgrading a package in a PTB | commands |
-| Building PTB bytes across services (app/wallet/sponsor) | building |
-| Merging coins or simple operations from the CLI | cli |
-| Full code review | **all reference files** |
+| Data model, borrow/move rules, hot-potato cliques, limits | `fundamentals.md` |
+| Per-command signatures (`MoveCall`, `SplitCoins`, `MergeCoins`, `TransferObjects`, `MakeMoveVec`, `Publish`, `Upgrade`) | `commands.md` |
+| TS `Transaction` API, sponsored flow, serialization | `building.md` |
+| `sui client ptb` | `cli.md` |
+| Error diagnosis | `troubleshooting.md` |
 
-## Skill Content
+If you are unsure about an API, query the Sui docs MCP server (`https://sui.mcp.kapa.ai`) or https://docs.sui.io/concepts/transactions/prog-txn-blocks. Do not reason from Ethereum or Solana.
 
-### Key concepts
+## Rules
 
-- **A PTB is the transaction.** Every Sui transaction is a PTB — even a single `moveCall` is a one-command PTB. There is no non-PTB execution path.
-- **Inputs vs commands.** `inputs` are values fed in from outside (objects and BCS-encoded "pure" bytes). `commands` operate on those inputs and on each other's results. Commands reference values via the `Argument` enum: `Input(i)`, `GasCoin`, `Result(i)`, `NestedResult(cmd, result)`.
-- **Chaining.** Each command produces an array of results. The next command can consume any result (by `NestedResult(cmd, idx)` or, when a command has exactly one return, `Result(cmd)`). The TS SDK surfaces this as destructurable values: `const [coin] = tx.splitCoins(tx.gas, [tx.pure.u64(100)]);`.
-- **Atomicity.** Commands execute in order. Any failure reverts the entire block; no partial effects.
-- **End-of-tx constraints.** Every non-`drop` value produced during execution must be consumed (transferred, destroyed, or fed into another command). Shared objects have exactly two legal endings: re-share or delete — they cannot be transferred or frozen. Gas coin is returned to its owner with unused gas refunded.
+1. **Gas coin.** `tx.gas` may be used by value only in `transferObjects`; everywhere else it is used by reference. To get an owned `Coin<SUI>`, write `const [coin] = tx.splitCoins(tx.gas, [tx.pure.u64(n)])`. Do not fetch a separate coin over RPC for this. If `tx.gas` is transferred by value, that `transferObjects` must come after every other use of `tx.gas`.
+2. **Wallet-signed flows.** Do not call `setGasBudget`, `setGasPrice` or `setGasPayment`, and do not call `tx.build()`. Pass the `Transaction` instance to the wallet so the wallet can dry-run and select coins. If you must serialize, use `await tx.toJSON()`. Set gas yourself only in backend-signed flows.
+3. **Sponsored flow.** Follow these steps in order:
+   1. The app calls `tx.build({ client, onlyTransactionKind: true })`. A full build is wrong here.
+   2. The sponsor calls `Transaction.fromKind(kindBytes)`. Do not use `Transaction.from`.
+   3. The sponsor calls `setSender(user)`, `setGasOwner(sponsor)` and `setGasPayment(sponsorCoins)`, then builds the full bytes.
+   4. The user and the sponsor both sign those same bytes. Both signatures cover the full TransactionData, including GasData.
+   5. The user (or either party) submits directly to a full node, not back through the sponsor, so the sponsor cannot censor the transaction.
+4. **Consume every non-`drop` value.** Capture returns with `const [x] = tx.moveCall(...)`. Then pass them to `tx.transferObjects([x], tx.pure.address(addr))`, another command, or a destructor. A value left unconsumed causes `UnusedValueWithoutDrop { result_idx, secondary_idx }`. `result_idx` is the **command** index (0-based), not an argument index. `secondary_idx` is the index of the return value. The first-line fix is to consume the value; do not suggest adding `drop` to the Move type.
+5. **Chain results in one PTB.** Pass one command's result straight into the next command. Never fetch intermediate object IDs between commands. Multi-return calls give a vector: destructure it or index into it.
+6. **Typed pure inputs.** Use `tx.pure.u64(n)`, `tx.pure.address(a)` and `tx.pure.string(s)`, or `tx.pure('u64', n)`. Do not pass raw numbers or untyped `tx.pure(v)`. Wrap object IDs in `tx.object(id)`.
+7. **Shared objects** can end a PTB in only two ways: re-shared or **deleted**. Deleting a shared object, such as a pool, inside a PTB is allowed. Transferring or freezing one is not allowed; the transaction fails at commit, so never put a shared object in `transferObjects`. To consume or delete it, pass it as mutable (`mutable: true`, or let the SDK infer this from a by-value or `&mut` parameter); a read-only input cannot be consumed. Consuming a shared object by value permanently marks its hot-potato clique as hot. After that, no non-public `entry` function can be called on any value entangled in that clique. Shared objects are not immutable.
+8. **Use `public_transfer` / `public_share_object` from a PTB**, not `transfer::transfer`. The former require `store`. For SUI payouts, use `tx.transferObjects`.
+9. **Move functions that return `&T` cannot be called from a PTB.**
+10. **Batch instead of looping.** Send N transfers as one PTB, staying under 1,024 commands. Example: `const coins = tx.splitCoins(tx.gas, amounts.map(a => tx.pure.u64(a)))`, then `tx.transferObjects([coins[i]], tx.pure.address(recipients[i]))` for each recipient.
+11. **Check status.** A transaction can be accepted and still fail at the Move level (abort, out of gas). Check `result.$kind !== 'FailedTransaction'` (or `effects.status`) before reporting success. A digest alone proves nothing.
+12. **Offline builds need `setSender`.** Without it the build fails.
 
-### Rules
+## Gas budget and funding
 
-1. **`tx.gas` must be used by reference, except in `transferObjects`.** To get an owned `Coin<SUI>` from the gas coin, use `SplitCoins(tx.gas, [amount])` first.
-3. **Leave gas config to the wallet when possible.** Do not hardcode `setGasBudget` / `setGasPrice` / `setGasPayment` in app code that will be signed by a user wallet — the wallet dry-runs and selects coins correctly. Only set them for backend-signed flows.
-4. **In app code that hands a PTB to a wallet, use `await tx.toJSON()` (not `tx.build()`).** The wallet must perform gas logic and coin selection itself; building bytes in app code preempts that.
-5. **Use `Transaction.fromKind(kindBytes)` for sponsored flows.** Build in app with `tx.build({ client, onlyTransactionKind: true })`, send the kind-only bytes to the sponsor service, rehydrate there with `fromKind`, then `setSender`, `setGasOwner`, `setGasPayment`. The user (or either party) should submit the fully-signed transaction directly to a full node — not back through the sponsor service — to avoid censorship.
-6. **Every non-`drop` value must be consumed.** If `moveCall` returns a value you don't need, pass it to `transferObjects` (if it has `key + store`), to `public_transfer`, or to a destructor. `UnusedValueWithoutDrop` is the PTB-level error.
-7. **Shared objects cannot be transferred, frozen, or consumed by value if passed as read-only** (`mutable: false`). If you need mutable access, mark them mutable when building the input.
-8. **Types coming from Move calls cannot be references.** `MoveCall` results are values; if a Move function returns `&T`, it cannot be called from a PTB.
-9. **For multi-return Move calls, use destructuring or array indexing.** `const [a, b] = tx.moveCall(...)` or `const r = tx.moveCall(...); r[0]; r[1];`. Do not assume single-return shape.
-10. **Cite the docs when unsure.** Canonical sources above. Legacy `/develop/transactions/ptbs/*` URLs still render but prefer `/concepts/transactions/prog-txn-blocks` and `/guides/developer/sui-101/building-ptb`.
+- `setGasBudget(n)` sets the **total MIST** the transaction may spend. Do not multiply it by gas price. `setGasBudget(10_000_000)` is 0.01 SUI. With 20,000,000 MIST (0.02 SUI) of eligible gas coins, the budget is covered, so there is no reason to shrink it. Covering the budget is only a funding check; it does not prove the transaction will execute successfully.
+- A transaction that exceeds its budget aborts and is still charged. In backend flows, prefer the SDK's dry-run auto-budget.
 
-### Common mistakes
+## Address-balance gas and `tx.balance` (@mysten/sui v2)
 
-- **Calling `tx.pure(value)` without a type.** Untyped pure values fail at input resolution. Use typed helpers: `tx.pure.u64(n)`, `tx.pure.address(addr)`, `tx.pure.string(s)`, or the generic `tx.pure('u64', n)`.
-- **Passing a string object ID to `moveCall` arguments without `tx.object(...)`.** Mixed-type arguments require explicit `tx.object(id)` wrapping; otherwise the SDK can't distinguish pure from object.
-- **Transferring or freezing a shared object.** Shared objects cannot be transferred or frozen — but they *can* be deleted. The two legal endings for a shared object in a PTB are re-share or delete. Do not include shared objects in `transferObjects`. Note that consuming a shared object by value permanently marks its hot-potato clique as "hot", which blocks subsequent non-public `entry` calls on any entangled value in that clique.
-- **Forgetting to `setSender` on offline builds.** When calling `tx.build()` without signing through a signer that sets the sender, the sender field stays empty and the build fails.
-- **Treating multi-return `moveCall` results as single values.** The return is a vector; index or destructure.
-- **Using `transfer::transfer` / `transfer::share_object` on generic types from a PTB.** Those entries require a module-private type param. From a PTB, use `transfer::public_transfer` / `transfer::public_share_object`, which require the type to have `store`.
-- **Setting a gas budget that's too tight.** A tx that exceeds budget aborts but still charges the gas coin. Prefer the SDK's dry-run-based auto-budget.
-- **Not checking execution status.** A transaction can be accepted by validators but fail at the Move level (assertion, out of gas, etc.). Always check `result.$kind !== 'FailedTransaction'` before treating an operation as successful. The tx digest alone does not mean the effects were applied.
-- **Looping in app code to submit N individual transactions.** Batch into one PTB (up to 1,024 ops). One PTB is cheaper and atomic.
+- `tx.setGasPayment([])` (empty payment) pays gas from the gas owner's **addressBalance**. No `Coin<SUI>` has to be created. The addressBalance must cover the full budget **plus** any withdrawals the program makes from that same balance. For example, a 0.05 SUI budget and a 0.2 SUI withdrawal need 0.25 SUI, and 1 SUI is enough.
+- coinBalance and total balance are **not** addressBalance. A wallet with 1 SUI only in coin objects and zero addressBalance cannot use `setGasPayment([])`, because the empty-payment form does not convert or draw from coins.
+- An offline build of an address-paid transaction must supply chain, validity/expiration and nonce metadata. An online build with a client resolves these automatically.
+- `tx.balance({ balance: 1_000_000n, type: SUI_TYPE })` produces a `Balance` to pass into a Move call. Do not use `coinType`/`owner` arguments. It is neither a balance query (use `client.getBalance`) nor a gas selector (use `tx.setGasPayment([])`). Building a transaction offline does not prove that real funds are sufficient.
+- For a plain SUI transfer, the supported forms are: split the gas coin and call `transferObjects` (the default), `tx.coin` plus `transferObjects`, or `tx.balance` plus `balance::send_funds` with `tx.pure.address(recipient)`.
