@@ -1,52 +1,40 @@
 ---
 name: accessing-data
-description: Explains how to read data from Sui and which surface to use — gRPC, GraphQL RPC, the Archival Store, a custom sui-indexer-alt pipeline, or Walrus. Use when the user asks how to fetch a balance, owned objects, coins, NFTs, transactions or events; subscribe to on-chain activity in real time; read a historical or pruned object version; build a leaderboard, explorer, dashboard or analytics pipeline; where to store an image, video or multi-MB file "on Sui"; what the storage fund is; or how to fix code using SuiClient, getFullnodeUrl, JSON-RPC, getBalance, getOwnedObjects or getTransactionBlock. Also use when the request mentions SuiGrpcClient, SuiGraphQLClient, sui-indexer-alt, Archival Store, or Walrus.
+description: Explains how to read data from Sui and which surface to use: gRPC, GraphQL RPC, the Archival Store, a custom sui-indexer-alt pipeline, or Walrus. Use when the user asks how to fetch a balance, coins, owned objects, NFTs, transactions or events; build a backend, wallet UI or dashboard; react to on-chain activity in real time; read a historical or pruned object version; build a leaderboard, explorer or analytics pipeline; store an image, video or multi-MB file for an NFT; asks what the storage fund is; or needs to migrate code using SuiClient, getFullnodeUrl, JSON-RPC, getBalance, getOwnedObjects or getTransactionBlock. Also use when the request mentions SuiGrpcClient, SuiGraphQLClient, SuiJsonRpcClient, sui-indexer-alt, Archival Store or Walrus.
 ---
 
 # Accessing Data on Sui
 
-**Two facts to state in every answer that touches them:**
+State these facts whenever an answer touches them:
+- **JSON-RPC is deprecated.** Sui Foundation mainnet full nodes disable it the week of **July 27, 2026**, and the code is decommissioned by **mid-October 2026**. New code uses gRPC or GraphQL RPC. `SuiJsonRpcClient` is only a temporary migration stopgap. Never recommend it for new code.
+- **gRPC, GraphQL RPC and the Archival Store are generally available (GA).** They are not beta.
 
-1. **JSON-RPC is deprecated.** Sui Foundation mainnet full nodes disable it the week of **July 27, 2026**; code decommission by **mid-October 2026**. New code uses gRPC or GraphQL RPC. `SuiJsonRpcClient` survives only as a short-term migration stopgap.
-2. **gRPC, GraphQL RPC, and the Archival Store are generally available.** Never describe them as beta or experimental.
+Default client choice:
+- Backend, indexer, or typed systems language: use **gRPC**.
+- Frontend, wallet, dashboard, or dynamic language: use **GraphQL RPC**.
+- Only gRPC supports streaming subscriptions.
+- Only GraphQL supports filtered pagination over historical transactions and events.
 
-> **MCP tool:** if `https://sui.mcp.kapa.ai` is available, query it to verify anything not covered here.
+If `https://sui.mcp.kapa.ai` is available, use it to verify anything this skill does not cover.
 
-## Quick start
+## Backend reads (gRPC)
 
 ```ts
 import { SuiGrpcClient } from '@mysten/sui/grpc';
+const client = new SuiGrpcClient({ network: 'mainnet', baseUrl: '<full node gRPC URL — see grpc.md>' }); // both required
 
-const client = new SuiGrpcClient({
-  network: 'mainnet',
-  baseUrl: '<full node gRPC URL — see grpc.md>',   // both args required
-});
-
-const balances = await client.core.listBalances({ address });
-const objects  = await client.core.listOwnedObjects({ address });
-```
-
-Default by client type: **backend / indexer / typed systems language → gRPC**; **frontend / wallet / dashboard / dynamic language → GraphQL RPC**. Switch only when you hit a real limitation. Temporary caveats: only gRPC has subscriptions; only GraphQL has filtered pagination over historical transactions and events.
-
----
-
-## Task: read balances, coins, or owned objects from a backend
-
-Use gRPC. Everything is under `client.core.*`:
-
-```ts
-await client.core.listBalances({ address });                                  // all coin types
-await client.core.listCoins({ address, coinType });                           // individual coins
-await client.core.listOwnedObjects({ address, include: { content: true } });  // NFTs & objects
+await client.core.listBalances({ address });
+await client.core.listCoins({ address, coinType });
+await client.core.listOwnedObjects({ address, include: { content: true } }); // NFTs
 await client.core.getObject({ objectId, include: { content: true } });
 await client.core.getTransaction({ digest, include: { effects: true } });
 ```
 
-Never emit `client.getBalance`, `client.getOwnedObjects`, `client.getCoins`, `client.getObject`, or `client.getTransactionBlock` — those are v1 JSON-RPC names.
+Never emit `client.getBalance`, `client.getOwnedObjects`, `client.getCoins`, `client.getObject` or `client.getTransactionBlock`. Those are v1 JSON-RPC names.
 
-## Task: one query feeding a multi-panel UI (wallet, dashboard)
+## Multi-panel wallet or dashboard (GraphQL RPC)
 
-Use **GraphQL RPC** (GA). It reads from the General-Purpose Indexer's Postgres, the full node, and the Archival Store, so balances + recent transactions with effects + type-filtered owned objects arrive in **one round trip** instead of three or more, and the client asks for exactly the fields it renders. Shape (verify field names against `graphql.md` or the live schema):
+Use GraphQL RPC (GA). It reads from the General-Purpose Indexer, the full node and the Archival Store. One request returns balances, recent transactions with effects, and type-filtered NFTs. That is one round trip instead of three or more, and the query asks only for the fields the UI renders. Verify field names against `graphql.md`.
 
 ```graphql
 query Dashboard($addr: SuiAddress!) {
@@ -58,65 +46,74 @@ query Dashboard($addr: SuiAddress!) {
 }
 ```
 
-Do **not** recommend a custom indexer here — the hosted APIs cover it.
+No custom indexer is needed here, because the hosted APIs cover this case.
 
-GraphQL also submits transactions and dry-runs them. **Read-after-write:** select result fields *inside* `executeTransaction` / `simulateTransaction`; that scope evaluates just after the transaction without waiting for indexing. On gRPC, `await client.waitForTransaction({ digest })` first. Cross-node reads after a write are never instantly guaranteed.
+Read-after-write:
+- On GraphQL, select fields inside `executeTransaction` or `simulateTransaction`.
+- On gRPC, call `await client.waitForTransaction({ digest })` first.
 
-## Task: react to on-chain activity in real time (<1s)
+## Real-time reactions (<1s)
 
-Use **gRPC streaming** via `SuiGrpcClient`'s subscription service (`subscription_service`); see `grpc.md` for the exact streaming call and filter arguments. The node pushes each new transaction/effect as it lands.
+Use **gRPC streaming** through `SuiGrpcClient`'s subscription service (`subscription_service`). The exact call and filters are in `grpc.md`. The node pushes each transaction as it lands.
 
-Do not poll `getEvents` or transaction lists in a loop: polling pays full query cost on every tick, adds up to a poll-interval of latency, and still misses nothing more than the stream would. Do not use GraphQL RPC here — it is request/response, not streaming.
+Do not poll `getEvents` or `getTransactionBlocks` in a loop. Polling pays the full query cost on every tick and adds up to one poll interval of latency.
 
-## Task: read an object as it was months ago
+Do not use GraphQL RPC here. It is request/response, not streaming.
 
-Full nodes **prune** old object versions, transactions, and checkpoints, which is why a gRPC read returns only the current version. The **Archival Store** (GA) retains them.
+## Historical object versions
 
-- **GraphQL RPC** routes supported historical lookups to the Archival Store **transparently, when the operator has configured archival backing**. Without that backing, retention is only what the primary store holds.
-- **gRPC does not fall back.** Point the client at a separate **Archival Service endpoint**, which serves the standard `LedgerService` API — there is no separate archival API, do not invent one.
+Full nodes **prune** old object versions, so gRPC returns only the current one. The **Archival Store** (GA) keeps pruned history.
+
+- **GraphQL RPC** routes historical lookups to it transparently, but only when the operator has configured archival backing.
+- **gRPC does not fall back.** Point the client at a separate **Archival Service endpoint**. It serves the standard `LedgerService` API. There is no separate archival API, so do not invent one.
 
 ```graphql
 query { object(address: $id, version: 12345678) { version contents { json } } }
 ```
 
-## Task: leaderboard, explorer, or analytics pipeline
+## Leaderboard, explorer, analytics
 
-A "top 100 users by SUM(volume) over the last 30 days" query is app-specific aggregation with a time-range filter: beyond gRPC's point lookups and beyond the General-Purpose Indexer's fixed schema. Build a **custom `sui-indexer-alt` pipeline**.
+A query like "top 100 by SUM(volume) over 30 days" is app-specific aggregation with a time range. That is beyond gRPC point lookups and beyond the General-Purpose Indexer's fixed schema. Build a **custom `sui-indexer-alt` pipeline**:
 
-Pipeline model: stream checkpoints → handler decodes your events → write your own tables (running totals keyed by user and day), then serve the leaderboard with a plain `ORDER BY ... LIMIT 100`.
+1. Ingest checkpoints.
+2. Decode your events in a handler.
+3. Write your own Postgres tables, for example running totals per user per day.
+4. Serve the leaderboard with `ORDER BY ... LIMIT 100`.
 
-- **Backfill:** GCS checkpoint buckets, e.g. `gs://mysten-mainnet-checkpoints-use4`.
-- **Steady state:** full node gRPC.
-- **Storage:** Postgres by default; any backend works via the framework's `Store` and `Connection` traits.
-- **Config:** pipeline TOML (`events.toml`, `obj_versions.toml` patterns), plus concurrency tuning.
-- **Say the cost:** you now operate a database, ingestion lag, and failure recovery. Check GraphQL RPC first.
+Setup details:
+- **Backfill** from GCS checkpoint buckets, e.g. `gs://mysten-mainnet-checkpoints-use4`.
+- **Steady state** reads from full node gRPC.
+- Postgres is the default store. Other backends work through the `Store` and `Connection` traits.
+- Configuration uses pipeline TOML.
 
-Never solve this by polling JSON-RPC from app code.
+State the cost: the user will operate a database and handle ingestion lag and failure recovery. Never solve this by polling JSON-RPC from app code.
 
-## Task: store an image, video, or large file
+## Images, video, large files
 
-Max Move object size is **250 KB**, so a 2 MB image cannot live on-chain. Put the bytes on **Walrus**: erasure-coded across off-chain storage nodes, with only an **availability certificate and metadata recorded on Sui**. The Move object stores the **blob ID** (plus optional MIME type and size) — never the bytes, and never the bytes as transaction inputs.
+Max Move object size is **250 KB**, so a 2 MB image cannot go on-chain. Store the bytes on **Walrus**:
+- Walrus erasure-codes the blob across off-chain storage nodes.
+- Only an **availability certificate and metadata** are recorded on Sui.
 
-Use the `@mysten/walrus` client extension to write the blob, then mint with the returned blob ID. Mention IPFS/S3/Pinata only as lesser alternatives, never as the default.
+Write the blob with `@mysten/walrus`, then mint. The NFT Move object stores the **blob ID**, plus optional MIME type and size. Never store the bytes in the object or pass them as transaction inputs. Mention IPFS, S3 or Pinata only as lesser alternatives.
 
-## Task: explain the storage fund
+## Storage fund
 
-It is a **tokenomics mechanism, not an API and not a service you can call.** Each transaction's storage fee contributes to the fund; validators earn yield on the fund's stake, which pays for storing those objects over time, and fees are rebated when objects are deleted. It does not hold application data and is unrelated to the Archival Store and to Walrus. To actually store data: small structured state → Move objects; large files → Walrus.
+The storage fund is a **tokenomics mechanism, not an API or a storage service**. Each transaction's storage fee goes into the fund. Validators earn yield on the fund's stake, which pays for storing objects over time. Fees are rebated when objects are deleted.
 
-## Task: fix legacy JSON-RPC code
+It does not hold application data, and it is unrelated to the Archival Store and to Walrus. To store data, use Move objects for small structured state and Walrus for large files.
 
-Checklist — apply all six, then verify no `get*` v1 name survives:
+## Migrate JSON-RPC code
 
-1. Swap the import: `@mysten/sui/client` → `@mysten/sui/grpc`, `SuiClient` → `SuiGrpcClient`.
-2. Drop `getFullnodeUrl`; pass `baseUrl` directly.
-3. Add the `network` argument.
-4. Move every read under `client.core.*` using the table below.
-5. Replace `options: { show* }` with `include: { ... }`.
-6. State that JSON-RPC is deprecated and the mainnet shutdown date.
+Checklist:
+1. Change `@mysten/sui/client` to `@mysten/sui/grpc`, and `SuiClient` to `SuiGrpcClient`.
+2. Drop `getFullnodeUrl` and pass `baseUrl` directly. Add `network`.
+3. Move every read to `client.core.*`. Change `owner` to `address`.
+4. Replace `options: { show* }` with `include: { ... }`.
+5. Say that JSON-RPC is deprecated and give the mainnet shutdown date.
+6. Confirm that no v1 `get*` name remains.
 
-| Deprecated (v1) | Replacement (v2 Core API) |
+| v1 | v2 Core API |
 |---|---|
-| `new SuiClient({ url: getFullnodeUrl('mainnet') })` | `new SuiGrpcClient({ network, baseUrl })` |
 | `client.getBalance` | `client.core.listBalances` |
 | `client.getCoins` | `client.core.listCoins` |
 | `client.getOwnedObjects` | `client.core.listOwnedObjects` |
@@ -124,18 +121,6 @@ Checklist — apply all six, then verify no `get*` v1 name survives:
 | `client.getTransactionBlock` | `client.core.getTransaction` |
 | `options: { showContent: true }` | `include: { content: true }` |
 | `options: { showEffects: true }` | `include: { effects: true }` |
-
-**Before**
-
-```ts
-import { SuiClient, getFullnodeUrl } from '@mysten/sui/client';
-const client = new SuiClient({ url: getFullnodeUrl('mainnet') });
-const balance = await client.getBalance({ owner: addr });
-const objs = await client.getOwnedObjects({ owner: addr, options: { showContent: true } });
-const tx = await client.getTransactionBlock({ digest, options: { showEffects: true } });
-```
-
-**After**
 
 ```ts
 import { SuiGrpcClient } from '@mysten/sui/grpc';
@@ -145,31 +130,12 @@ const objs = await client.core.listOwnedObjects({ address: addr, include: { cont
 const tx = await client.core.getTransaction({ digest, include: { effects: true } });
 ```
 
-If the code must keep running against JSON-RPC during a staged migration, `SuiJsonRpcClient` exists — label it as a deprecated stopgap with a shutdown date, not as an option.
+## References
 
----
-
-## Reference files
-
-Load the file, don't guess the detail.
-
-| File | Load when | Covers |
-|---|---|---|
-| `use-cases.md` | first pass on any unfamiliar "how do I read X" request | use case → API table with rationale |
-| `grpc.md` | backends, indexers, exchanges, streaming, dry runs | `ledger_service`, `transaction_execution_service`, `move_package_service`, `name_service`, `subscription_service`; endpoint URLs per network; `SuiGrpcClient` (TS), `sui-rpc` (Rust); code-gen |
-| `graphql.md` | frontends, composable or filtered historical queries, submit/dry-run | endpoints, `SuiGraphQLClient`, query shapes, pagination, rate limits, execution-attached reads |
-| `indexers.md` | leaderboards, explorers, "track X across history" | pipeline model, GCS backfill vs gRPC steady state, pipeline TOML, concurrency, custom vs General-Purpose Indexer |
-| `archival.md` | data pruned from full nodes | retention, pruning, GraphQL routing vs Archival Service endpoint, compliance/analytics use cases |
-| `walrus.md` | storing or fetching files | blob lifecycle, erasure coding, availability certificates, `@mysten/walrus` |
-
-Sources: docs.sui.io `/concepts/data-access/data-serving`, `/concepts/data-access/graphql-rpc`, `/concepts/data-access/archival-store`, `/guides/operator/indexer-stack-setup`, and docs.wal.app. Fetch the page when unsure; never reason from Ethereum or Solana analogs.
-
-## Common mistakes
-
-- v1 method names or `options: { show* }` on a v2 client.
-- Saying "use the Sui API" without naming gRPC or GraphQL.
-- Polling instead of gRPC streaming.
-- A custom indexer for a query one hosted call covers.
-- Assuming gRPC reaches archival transparently, or that archival routing is automatic rather than operator-configured.
-- Assuming gRPC and GraphQL return identical shapes — field names and pagination differ.
-- Reading from a different node than you wrote to and expecting read-after-write consistency.
+Load the file for detail rather than guessing:
+- `grpc.md`: endpoints, services, streaming.
+- `graphql.md`: schema, pagination, execution reads.
+- `indexers.md`: pipelines, TOML, concurrency.
+- `archival.md`: retention and routing.
+- `walrus.md`: blob lifecycle.
+- `use-cases.md`: use case to API table.
