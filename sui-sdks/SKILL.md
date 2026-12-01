@@ -1,111 +1,153 @@
 ---
 name: sui-sdks
 description: >
-  Sui SDK landscape — which SDK to pick (TypeScript, Rust, or community-maintained
-  Python/Go/Dart/Kotlin/Swift), how they map to each other, and how to install and
-  wire each one up. Use when a user is starting a new Sui project in any language,
-  migrating between languages, comparing APIs across SDKs, or asking "what SDK
-  should I use for X?". For deep patterns inside a single SDK, route to that
-  SDK's reference file.
+  Chooses and wires up Sui SDKs: official TypeScript (@mysten/sui) and Rust
+  (sui-rust-sdk crates), plus community SDKs for Python (pysui), Go
+  (block-vision/sui-go-sdk), Dart, Kotlin, Swift and Vue. Covers TS v1→v2
+  migration (@mysten/sui.js, SuiClient → SuiGrpcClient), porting PTB code
+  between TypeScript and Rust, bundled llms-index.md docs, and how @mysten/sui
+  relates to dApp Kit. Use when the user asks "which SDK should I use", names a
+  language ("my team uses Go", "is there a Python SDK"), starts a new Sui
+  project or backend, migrates legacy Sui TS code, ports between SDKs, or asks
+  whether to use @mysten/sui or @mysten/dapp-kit-react.
 ---
 
 # Sui SDKs
 
-> **MCP tool:** When available in your environment, also query the Sui documentation MCP server (`https://sui.mcp.kapa.ai`) for up-to-date answers. Use it for verification and for details not covered by these reference files.
+## Quick start
 
-Most AI agents give confusing, outdated, or cross-wired answers about Sui SDKs. This skill fixes the three most common failure modes:
+- **Official SDKs, both maintained by Mysten Labs:**
+  - TypeScript: `@mysten/sui`.
+  - Rust: the `sui-rust-sdk` crates.
+- **No official Python or Go SDK exists.** Everything else is community-maintained. Always say so, and never call a community SDK "the Go SDK" or "the Python SDK" as if it were official.
+- **The user's stated language wins.** Recommend that language's community SDK plus Rust-via-FFI. Never suggest switching to TypeScript.
+- **TypeScript defaults:**
+  - package `@mysten/sui` (never `@mysten/sui.js`, which is frozen at v1);
+  - client `SuiGrpcClient`;
+  - JSON-RPC is deprecated.
+- **Before writing TS code,** read `node_modules/@mysten/sui/docs/llms-index.md`.
+- **Never port one SDK's API into another.** If unsure, check the reference files or the Sui docs MCP server (`https://sui.mcp.kapa.ai`).
 
-1. **Recommending a community SDK as if it were official.** Only two SDKs are maintained by Mysten Labs: TypeScript (`@mysten/sui`) and Rust (`sui-rust-sdk` family of crates). Everything else is community-maintained.
-2. **Mixing up TypeScript SDK generations.** The old `@mysten/sui.js` package was renamed to `@mysten/sui` at v1.0. The v2 client API (`client.core.*`, `include` instead of `show*`, `SuiGrpcClient` replacing `SuiClient`) is distinct from v1.
-3. **Not using the installed LLM docs.** Every `@mysten/*` package ships `docs/llms-index.md` + topic-specific markdown files to `node_modules`. Agents should read those before answering; they are guaranteed to match the installed version.
+## Task: "Which SDK for language X?"
 
-All patterns in this skill are derived from:
-- https://docs.sui.io/references/sui-sdks (canonical SDK inventory)
-- https://sdk.mystenlabs.com/sui (TypeScript SDK reference)
-- https://sdk.mystenlabs.com/sui/llm-docs (bundled LLM docs convention)
-- https://github.com/MystenLabs/sui-rust-sdk (Rust SDK source)
-- https://docs.rs/sui-transaction-builder (Rust PTB builder)
+| Language | SDK (community unless marked) |
+|---|---|
+| TypeScript | `@mysten/sui` (official) |
+| Rust | `sui-sdk-types`, `sui-crypto`, `sui-rpc`, `sui-graphql`, `sui-transaction-builder` (official) |
+| Go | `block-vision/sui-go-sdk` |
+| Python | `pysui` by FrankC01: `pip install pysui`; supports PTBs and transaction execution |
+| Dart | `mofalabs/sui` |
+| Kotlin | `mcxross/ksui` |
+| Swift | `opendive/suikit` |
+| Vue | `SuiFansCN/suiue` |
 
-If unsure about any specific API in any SDK, fetch from the relevant doc page — do not extrapolate from a different SDK's surface.
+Every community recommendation must carry the risk caveat:
+- it is community-maintained, not official;
+- it may lag protocol updates, and feature coverage varies;
+- the user should check the repo's last commit and its supported Sui version.
 
----
+Offer `sui-rust-sdk` via FFI as the performance-maximizing alternative.
 
-## Reference files
+Example answer for "high-throughput indexer, my team uses Go":
+> There's no official Go SDK. Mysten Labs maintains only TypeScript and Rust. Use the community SDK `block-vision/sui-go-sdk`, which is the one listed on docs.sui.io. Being community-maintained, it can lag protocol updates, so check its last commit and supported Sui version first. For maximum throughput on hot paths, you can call the official Rust SDK (`sui-rust-sdk`) from Go via FFI.
 
-### typescript — TypeScript SDK (`@mysten/sui` v2)
-**Path:** `typescript.md`
-**Load when:** writing, reviewing, or migrating TypeScript/JavaScript code that imports `@mysten/sui`, constructing PTBs in TS, choosing between `SuiGrpcClient` / `SuiGraphQLClient`, using the v2 Core API, or migrating from SDK v1 (`@mysten/sui.js`).
-**Covers:** install, imports, client classes and when to use each, v2 Core API, PTB construction, pure/object inputs, balance and coin intents, execution & status checking, `waitForTransaction`, keypairs, offline building, sponsored transactions, v1→v2 migration table, `$extend` pattern for kiosk/suins/deepbook/walrus/seal/zksend.
+## Task: New TypeScript backend
 
-### rust — Rust SDK (`sui-*` crates)
-**Path:** `rust.md`
-**Load when:** writing Rust code that interacts with Sui — CLI tools, backend services, validators, indexers. Also when choosing between the new modular crates and the legacy in-monorepo `sui-sdk` crate.
-**Covers:** the five crates (`sui-sdk-types`, `sui-crypto`, `sui-rpc`, `sui-graphql`, `sui-transaction-builder`), `TransactionBuilder` API with an end-to-end example, signing via `sui-crypto`, gRPC client from `sui-rpc`, relationship to the legacy `sui-sdk` crate, and the "intents" feature flag (high-level `Coin` / `Balance` intents).
+```ts
+import { SuiGrpcClient } from '@mysten/sui/grpc';
+import { Transaction } from '@mysten/sui/transactions';
 
-### community — Community SDKs (Python, Go, Dart, Kotlin, Swift, Vue)
-**Path:** `community.md`
-**Load when:** a user asks about or is using a non-TS-non-Rust SDK. Also when assessing risk for a language choice (maintainer responsiveness, feature gaps vs official SDKs).
-**Covers:** for each community SDK — repo, maintainer, install, what's supported/not, caveats, and a recommendation on whether to use it or call the Rust/TS SDK from an FFI wrapper instead.
+const client = new SuiGrpcClient({
+  network: 'mainnet',
+  baseUrl: 'https://fullnode.mainnet.sui.io:443',
+});
+```
 
-### mapping — Cross-SDK operation mapping
-**Path:** `mapping.md`
-**Load when:** porting code from one SDK to another, writing a polyglot reference, or answering "how do I do X in SDK Y".
-**Covers:** side-by-side tables mapping the 10-or-so core Sui operations (build PTB, split gas, moveCall, transfer, sign & execute, wait, query object / owned objects / balance, dry-run) across the TS and Rust SDKs, with syntactic parallels.
+- Always pass both `network` and `baseUrl`.
+- `SuiJsonRpcClient` is legacy because JSON-RPC is deprecated; use it only as a migration stopgap.
+- `SuiGraphQLClient` is for relational queries.
+- Never use `SuiClient` or `getFullnodeUrl`; both are v1 and removed.
+- Extensions attach via `client.$extend(suins(), deepbook({ address }))`. Do not instantiate `SuinsClient` or `DeepBookClient` directly.
 
-### llm-docs — Using bundled docs from node_modules
-**Path:** `llm-docs.md`
-**Load when:** the agent needs authoritative, version-matched TypeScript API docs before writing code. Always check `node_modules/@mysten/*/docs/llms-index.md` first if it exists.
-**Covers:** the `docs/llms-index.md` convention, which `@mysten/*` packages ship it, how to read the index and target pages, how to wire it into `AGENTS.md` / `CLAUDE.md` for a project.
+## Task: Version-matched TS docs
 
-## Routing guide
+1. Open `node_modules/@mysten/sui/docs/llms-index.md`. Every `@mysten/<pkg>/docs/` follows the same convention.
+2. Follow the index to the targeted page.
+3. These docs match the installed version; web docs may be newer or older.
+4. Suggest adding "read `node_modules/@mysten/*/docs/llms-index.md` first" to `AGENTS.md`, `CLAUDE.md` or `.cursorrules`.
 
-| Task | Load |
-|------|------|
-| "Which SDK should I use?" | (this file) + mapping |
-| Writing TS/JS code against Sui | typescript + llm-docs |
-| Writing Rust code against Sui | rust |
-| Using pysui / ksui / suikit / sui-go / mofalabs/sui | community |
-| User mentions Go / Python / Dart / Kotlin / Swift / Vue (even casually, e.g. "my team uses Go") | community (always — language constraint trumps perf recommendations) |
-| Porting between languages | mapping + (target SDK file) |
-| Migrating from `@mysten/sui.js` / SDK v1 | typescript |
-| Frontend / React integration | route to `frontend-apps` skill first (covers React hooks, wallet connection, query patterns), then typescript here for `Transaction` construction |
-| PTB semantics deep dive | route to `ptbs` skill, then language-specific file here |
-| Data access patterns (gRPC vs GraphQL vs indexer) | route to `accessing-data` skill |
-| Full project setup | **all reference files** (or the SDK-specific one + llm-docs) |
-| Code review | **all reference files** |
+There is no separate CLI command or npm package for these docs. Details are in `llm-docs.md`.
 
-## Skill Content
+## Task: Migrate v1 TS code to v2
 
-### Key concepts
+Migrate the whole file; a half-migrated file is a bug.
 
-- **Two officially-supported SDKs.** TypeScript (`@mysten/sui`) and Rust (`sui-rust-sdk` crates). Both are maintained by Mysten Labs and updated alongside protocol changes. For performance-critical paths in non-Rust languages, `sui-rust-sdk` can be called via FFI (Foreign Function Interface) from Python, Go, Swift, etc., giving those languages access to the official SDK without relying on community wrappers.
-- **Everything else is community.** Python (`pysui`), Go (`block-vision/sui-go-sdk`), Dart (`mofalabs/sui`), Kotlin (`mcxross/ksui`), Swift (`opendive/suikit`), Vue (`SuiFansCN/suiue`). They typically lag protocol updates and feature coverage varies. Treat them as best-effort.
-- **The TS SDK has two client generations.** v1 used `SuiClient` + `@mysten/sui.js`. v2 uses `SuiGrpcClient` / `SuiJsonRpcClient` / `SuiGraphQLClient` from `@mysten/sui`. JSON-RPC is deprecated; gRPC is the default for new code.
-- **The Rust SDK has two generations.** The new modular crates (`sui-sdk-types`, `sui-crypto`, `sui-rpc`, `sui-transaction-builder`) are the recommended surface. The "legacy Rust SDK" is the monolithic `sui-sdk` crate in the sui monorepo; it uses JSON-RPC (deprecated) and is not the recommended target for new code.
-- **Every `@mysten/*` package ships LLM-ready docs.** Look for `node_modules/@mysten/sui/docs/llms-index.md` and follow its pointers before asking the user to clarify APIs. Matches the installed version exactly.
-- **Frameworks on top of SDKs.** `@mysten/dapp-kit-react` (React wallet integration; `@mysten/dapp-kit-core` for Vue/vanilla/Svelte/Web Components), `@mysten/kiosk`, `@mysten/suins`, `@mysten/deepbook-v3`, `@mysten/walrus`, `@mysten/seal`, `@mysten/zksend`, `@mysten/enoki` — all are thin layers over `@mysten/sui`. The Mysten extensions integrate via the v2 `client.$extend(...)` pattern; dApp Kit does not (it's a React framework, not a client extension — see `frontend-apps` skill). The bare `@mysten/dapp-kit` package name is the deprecated JSON-RPC-only predecessor.
+Checklist:
+- [ ] Change every import to `@mysten/sui/...` (`/grpc`, `/transactions`). No `@mysten/sui.js` may remain.
+- [ ] Replace `SuiClient({ url: getFullnodeUrl(...) })` with `new SuiGrpcClient({ network: 'mainnet', baseUrl: 'https://fullnode.mainnet.sui.io:443' })`.
+- [ ] Rename `TransactionBlock`/`txb` to `Transaction`/`tx` everywhere.
+- [ ] Change `txb.pure(1_000_000)` to `tx.pure.u64(1_000_000n)`.
+- [ ] Change `txb.pure('0x..')` to `tx.pure.address('0x..')`.
+- [ ] Change `signAndExecuteTransactionBlock({ transactionBlock })` to `signAndExecuteTransaction({ transaction })`.
+- [ ] Change `options: { showEffects: true }` to `include: { effects: true }`.
+- [ ] Change `result.effects?.status?.status === 'success'` to `result.$kind !== 'FailedTransaction'`.
+- [ ] Change `waitForTransactionBlock` to `waitForTransaction`.
+- [ ] Re-scan the output for any leftover v1 identifier.
 
-### Rules
+The full mapping table is in `typescript.md`.
 
-1. **Default to TypeScript or Rust, but respect language constraints.** For any new Sui project, recommend TypeScript (`@mysten/sui`) or Rust (`sui-rust-sdk` crates) — unless the user has named a language (Go, Python, Dart, Kotlin, Swift, Vue) or said "my team uses X". Then `community.md` is the load: name the canonical community SDK (`block-vision/sui-go-sdk` for Go, `pysui` for Python, etc.), flag the staleness risk, and offer FFI-to-Rust as a fallback. **Do not recommend TypeScript or Rust as a replacement language** when the user has stated their team's language. For example, if the user says "my team uses Go", do not suggest rewriting in TypeScript — recommend the Go community SDK and/or Rust via FFI.
-2. **For TypeScript, always use `@mysten/sui`, never `@mysten/sui.js`.** The `.js`-suffixed package is frozen at v1 and will not receive updates. Legacy code using it should be migrated.
-3. **For TypeScript v2, use `SuiGrpcClient` by default.** `SuiJsonRpcClient` exists for legacy compatibility but JSON-RPC is deprecated; `SuiGraphQLClient` is for specialized relational query flows. See `typescript.md` for the decision.
-4. **For Rust, prefer `sui-rust-sdk` crates over the legacy monorepo `sui-sdk`.** Import `sui-transaction-builder`, `sui-sdk-types`, `sui-crypto`, `sui-rpc` individually — pay only for what you use.
-5. **Check `node_modules/@mysten/*/docs/llms-index.md` before writing TS code.** If the project has `@mysten/sui` installed, those docs are the authoritative, version-matched source. Read the index, then the targeted page.
-6. **Do not mix v1 and v2 TS patterns.** Code that uses `SuiClient`, `TransactionBlock`, `getFullnodeUrl`, `options: { showEffects }`, `signAndExecuteTransactionBlock`, or `result.effects?.status?.status` is v1. Migrate wholesale or keep everything on v1 — a half-migrated file is a bug surface.
-7. **Community SDK caveat is mandatory.** When recommending or using a community SDK, mention that it's community-maintained and may lag protocol updates. Check the repo's last commit and latest Sui version support before relying on it.
-8. **Frameworks integrate via `$extend()` in v2.** `client.$extend(suins(), deepbook({ address }))` is the v2 pattern. Do not instantiate `SuinsClient` or `DeepBookClient` directly — that's the v1 style.
-9. **Route frontend questions to the `frontend-apps` skill.** When the user asks about React hooks, wallet connection, or dApp Kit query patterns, explicitly direct them to the `frontend-apps` skill for hook-level details. This skill covers SDK selection and `Transaction` construction only.
-9. **Cite the docs when unsure.** Official TS SDK docs live at `sdk.mystenlabs.com`. The inventory list lives at `docs.sui.io/references/sui-sdks`. Rust SDK docs live on `docs.rs` (per-crate) and `mystenlabs.github.io/sui-rust-sdk/<crate_name>/` (e.g., `/sui_transaction_builder/`).
+## Task: Rust PTB build (offline) and porting from TS
 
-### Common mistakes
+- Use `sui_sdk_types` and `sui_transaction_builder`.
+- Never use the legacy monorepo `sui-sdk` crate or `SuiClientBuilder`.
 
-- **Calling a community SDK "the Python SDK" or "the Go SDK" as if official.** There is no official Python or Go SDK. Name the specific package (`pysui`, `block-vision/sui-go-sdk`) and flag it as community.
-- **Telling users `SuiClient` is the recommended client.** That was v1. v2 uses `SuiGrpcClient` (or `SuiJsonRpcClient` as a deprecated migration stopgap).
-- **Recommending `@mysten/sui.js`.** Deprecated package name. Always `@mysten/sui`.
-- **Confusing the two Rust SDKs.** The new `sui-rust-sdk` crates (on `crates.io` as separate crates like `sui-sdk-types` / `sui-transaction-builder` / `sui-rpc`) are distinct from the legacy `sui-sdk` crate in the sui monorepo. New code should use the former.
-- **Fetching TS docs from the web when they're installed locally.** If the project has `@mysten/sui` installed, read `node_modules/@mysten/sui/docs/llms-index.md` instead — it matches the installed version.
-- **Hardcoding a specific SDK version.** SDK APIs evolve. Prefer "install the latest `@mysten/sui`" and then consult the bundled docs, rather than pinning advice to a version.
-- **Recommending `@mysten/dapp-kit` for backend code.** dApp Kit is a React-oriented frontend framework. Backend or CLI code should use `@mysten/sui` directly.
-- **Providing React hook details instead of routing to the `frontend-apps` skill.** When a user asks about React hooks, wallet connection patterns, or dApp Kit query patterns, do not answer with hook-level code from this skill. Instead, explicitly tell the user: "For React hook details, see the `frontend-apps` skill." This skill covers SDK selection and `Transaction` construction only — the `frontend-apps` skill has the hook-level guidance.
-- **Using JSON-RPC as the default for any client.** JSON-RPC is deprecated; Sui Foundation mainnet full nodes will disable it the week of July 27, 2026. Default to gRPC (or GraphQL for relational queries). `SuiJsonRpcClient` still exists for migration but should not be the default.
+Required calls, in order:
+```
+let mut tx = TransactionBuilder::new();
+let amount = tx.pure(&1_000_000_000u64);  // generic BCS pure, typed u64
+let gas = tx.gas();                       // method, not field
+let coins = tx.split_coins(gas, vec![amount]);
+let recipient = tx.pure(&recipient_address);
+tx.transfer_objects(coins, recipient);
+tx.set_sender(sender);
+tx.set_gas_budget(budget);
+tx.set_gas_price(price);
+tx.add_gas_objects(/* ObjectInput::owned(...) for the gas coin's object ref */);
+let transaction = tx.try_build()?;        // offline build
+```
+Exact imports, argument types and return shapes are in `rust.md`. The cross-SDK table is in `mapping.md`.
+
+When porting from TS, state the differences explicitly:
+
+| TypeScript | Rust |
+|---|---|
+| `splitCoins`, `transferObjects` (camelCase) | `split_coins`, `transfer_objects` (snake_case) |
+| `tx.pure.u64(...)` | generic `tx.pure(&value)`, with a typed value such as `1_000_000u64` |
+| `tx.gas` (field) | `tx.gas()` (method) |
+| `[amount]` | `vec![amount]` |
+
+## Task: React frontend (wallet + transaction)
+
+Use both packages. They are complementary, not alternatives:
+- `@mysten/sui` builds the `Transaction` and provides the client.
+- `@mysten/dapp-kit-react` provides wallet connection and the React hooks for signing and client access. It wraps submission; it does not replace `@mysten/sui`'s `Transaction`.
+
+Other rules:
+- `@mysten/dapp-kit-core` covers Vue, vanilla, Svelte and Web Components.
+- Never recommend the bare `@mysten/dapp-kit`; it is the deprecated JSON-RPC-only predecessor.
+- Backend and CLI code uses only `@mysten/sui`.
+- Do not write hook-level code here. Say: "For React hook details, see the `frontend-apps` skill."
+
+## Pointers
+
+- `typescript.md`: clients, the Core API, PTBs, execution, sponsored transactions, the v1→v2 table, `$extend`.
+- `rust.md`: the crates, `TransactionBuilder`, `sui-crypto` signing, the `sui-rpc` client, the intents feature.
+- `community.md`: per-SDK repo, maintainer, install, gaps, and the FFI advice.
+- `mapping.md`: TS↔Rust operation tables.
+- `llm-docs.md`: the bundled-docs convention.
+- Other skills: `frontend-apps` (React and wallet), `ptbs` (PTB semantics), `accessing-data` (gRPC vs GraphQL vs indexer).
+- Cite when unsure:
+  - `sdk.mystenlabs.com` for the TS SDK;
+  - `docs.sui.io/references/sui-sdks` for the SDK inventory;
+  - `docs.rs` or `mystenlabs.github.io/sui-rust-sdk/<crate_name>/` for the Rust crates.
+- Don't pin SDK versions. Install the latest version and read its bundled docs.
