@@ -1,94 +1,53 @@
 ---
 name: kiosk
 description: >
-  Sui Kiosk and NFT trading primitives. Use when writing, reviewing, or debugging
-  Move code that uses Kiosk for commerce, NFT trading, asset listing, TransferPolicy
-  enforcement, or building Kiosk Apps and extensions. Also use when the user asks
-  about asset states (PLACED, LOCKED, LISTED), borrowing patterns, purchase flows,
-  or the kiosk_extension permissioned apps API.
+  Explains Sui Kiosk Move APIs for NFT commerce: creating a Kiosk, placing, locking, listing and
+  purchasing items, TransferPolicy and TransferRequest rules, asset states (PLACED,
+  LOCKED, LISTED, LISTED EXCLUSIVELY), borrowing (borrow, borrow_mut, borrow_val), and
+  building Kiosk Apps and permissioned extensions with kiosk_extension. Use when the
+  user asks how to create a kiosk, list or sell an NFT, buy from a kiosk, borrow an item
+  in a PTB, satisfy a TransferPolicy, set extension permissions, or write, review or
+  debug Kiosk Move code.
 ---
 
-# Sui Kiosk Skill
+# Sui Kiosk
 
-> **MCP tool:** When available in your environment, also query the Sui documentation MCP server (`https://sui.mcp.kapa.ai`) for up-to-date answers. Use it for verification and for details not covered by these reference files.
+The source is docs.sui.io/standards/kiosk. If the Sui docs MCP (`https://sui.mcp.kapa.ai`) is available, use it to verify details. Do not borrow patterns from other NFT standards.
 
-> **Source constraint:** All information in this skill is sourced exclusively from [docs.sui.io/standards/kiosk](https://docs.sui.io/standards/kiosk). When extending or updating this skill, only pull from this source. Do not use third-party blogs, tutorials, or unofficial documentation.
+Reference files:
+- `core.md` covers creation, place/take/lock, list, purchase, TransferPolicy, states, borrowing and withdrawal.
+- `apps.md` covers dynamic-field apps (`uid_mut_as_owner`) and `kiosk_extension` permissioned apps.
 
-Kiosk is a decentralized system for commerce applications on Sui, providing shared objects that store assets with built-in trading functionality including custom trade mechanisms like auctions. This skill covers Kiosk creation, asset management, listing and purchase flows, TransferPolicy enforcement, borrowing patterns, and the Kiosk Apps extension API. Common mistakes include forgetting that a TransferPolicy is required before items can be traded, attempting to mutably borrow listed items, and misunderstanding the permissions bitmap for Kiosk Apps.
+For a full integration or a code review, load both files.
 
-This skill routes to focused reference files. Load only the ones relevant to the current task.
+## Create, list, purchase
+- `kiosk::default` creates the Kiosk, shares it, and transfers the `KioskOwnerCap` to the creator. The cap is required for place, take, lock, list, borrow and withdraw.
+- `kiosk::place` adds an item and requires the `KioskOwnerCap`. Items in the PLACED state can be withdrawn with `kiosk::take`.
+- `kiosk::lock` requires an associated TransferPolicy. A locked item cannot be taken out; it can only leave the Kiosk by being sold.
+- `kiosk::list` takes an item ID and a price in **MIST** (1 SUI = 10^9 MIST). A price of `1` means 1 MIST.
+- Trading needs a **shared TransferPolicy for type `T`**. Without one, a purchase cannot complete, although the item can still be stored. Policy changes apply instantly and globally.
+- `kiosk::purchase` returns the asset and a `TransferRequest` hot potato. The buyer must satisfy **every** TransferPolicy rule in the same transaction, or the transaction aborts.
 
-All patterns in this skill are derived from:
-  https://docs.sui.io/standards/kiosk
+## Asset states
+| State | Withdraw (take) | Borrow | List |
+|---|---|---|---|
+| PLACED | yes | immutable + mutable | yes |
+| LOCKED | no | immutable + mutable | yes |
+| LISTED | no | immutable only; no modification | already listed |
+| LISTED EXCLUSIVELY | managed by an extension via `kiosk::list_with_purchase_cap` | | |
 
-If unsure about any API, fetch the relevant page before answering.
-Do not guess or extrapolate from other protocols or NFT standards.
+## Borrowing
+- `kiosk::borrow` (immutable) and `kiosk::borrow_mut` (mutable) require a Move module.
+- `kiosk::borrow_val` is the PTB-friendly mutable borrow. It returns the value plus a hot potato, and you must call `kiosk::return_val` in the same transaction or it aborts.
+- Immutable borrows are always available for PLACED, LOCKED and LISTED items. `borrow_mut` and `borrow_val` fail on LISTED items.
 
----
-
-## Reference files
-
-### core -- Core Kiosk Operations
-**Path:** `core.md`
-**Load when:** the user needs to create a Kiosk, place or take assets, list or delist items, purchase items, understand TransferPolicy and the purchase flow, understand asset states (PLACED, LOCKED, LISTED, LISTED EXCLUSIVELY), borrow assets, or withdraw sale proceeds.
-**Covers:** Kiosk creation, KioskOwnerCap, placing and taking items, locking items, listing and delisting, purchase flow with TransferRequest, TransferPolicy, asset states, immutable and mutable borrowing, the borrow_val hot potato pattern, access control, withdrawal.
-
-### apps -- Kiosk Apps and Extensions
-**Path:** `apps.md`
-**Load when:** the user needs to build basic Kiosk apps using dynamic fields, build permissioned apps with the kiosk_extension module, understand the permissions bitmap, manage app lifecycle (install, enable, disable, remove), or use app-isolated storage.
-**Covers:** basic apps via UID dynamic fields, uid_mut_as_owner, the Kiosk Name app example, permissioned apps via kiosk_extension, app lifecycle, permissions bitmap (place, lock), protected functions, permission checking, app storage (bag-type isolated storage).
-
----
-
-## Routing guide
-
-| Task | Load |
-|------|------|
-| Creating a Kiosk | core |
-| Placing, taking, or locking items | core |
-| Listing or delisting items | core |
-| Purchasing items and satisfying TransferPolicy | core |
-| Understanding asset states | core |
-| Borrowing assets (immutable, mutable, PTB-friendly) | core |
-| Withdrawing sale proceeds | core |
-| Building a basic Kiosk app with dynamic fields | apps |
-| Building a permissioned Kiosk extension | apps |
-| Understanding permissions bitmap | apps |
-| Managing app lifecycle (install, enable, disable, remove) | apps |
-| Using app-isolated storage | apps |
-| Full Kiosk integration | **all reference files** |
-| Code review of Kiosk code | **all reference files** |
-
----
-
-## Skill Content
-
-### Key concepts
-
-- **Kiosk.** A shared object that stores assets with built-in trading functionality. Created via `kiosk::default`, which shares the Kiosk and transfers the `KioskOwnerCap` to the creator.
-
-- **KioskOwnerCap.** The capability that grants ownership over a Kiosk. Only the cap owner can place, take, list, borrow, or modify assets in the Kiosk.
-
-- **TransferPolicy.** A shared object associated with asset type `T` that defines the rules all trades of that type must satisfy. Without an associated TransferPolicy, items of type `T` cannot be traded (storage is still possible). Policy changes apply instantly and globally across all platform trades.
-
-- **TransferRequest.** A hot potato returned by `kiosk::purchase` that must be resolved by satisfying all TransferPolicy terms before the transaction completes.
-
-- **Asset states.** Items in a Kiosk exist in one of four states: PLACED (withdrawable, borrowable, listable), LOCKED (non-withdrawable but mutable-borrowable and listable), LISTED (immutably borrowable only, no modifications), and LISTED EXCLUSIVELY (extension-managed via `kiosk::list_with_purchase_cap`).
-
-- **MIST.** The smallest unit of SUI. 1 SUI = 10^9 MIST. Listing prices are specified in MIST.
-
-### Rules
-
-1. **A TransferPolicy must exist for type `T` before items of that type can be traded.** Without one, `kiosk::purchase` cannot complete. Items can still be stored (placed) without a TransferPolicy.
-2. **Listed items cannot be mutably borrowed.** Only immutable borrows are available for items in the LISTED state.
-3. **Locked items cannot be withdrawn.** Items placed via `kiosk::lock` require an associated TransferPolicy and cannot be taken out of the Kiosk, only listed and sold.
-4. **The `borrow_val` hot potato must be returned via `return_val`.** Failure to return causes a transaction abort.
-5. **Only the KioskOwnerCap holder can modify Kiosk contents.** All place, take, list, borrow, and withdrawal operations require the cap.
-
-### Common mistakes
-
-- **Forgetting the TransferPolicy.** Attempting to purchase an item type that has no associated TransferPolicy causes the transaction to fail. Ensure a TransferPolicy is created and shared before trading.
-- **Mutably borrowing a listed item.** Items in the LISTED state only support immutable borrows. Attempting `borrow_mut` on a listed item fails.
-- **Confusing PLACED and LOCKED states.** PLACED items can be withdrawn with `kiosk::take`; LOCKED items cannot. Use `kiosk::lock` only when you want to enforce that items can only leave the Kiosk through a sale.
-- **Not satisfying all TransferPolicy terms.** The `TransferRequest` returned by `kiosk::purchase` must satisfy every rule in the TransferPolicy. Missing even one causes the transaction to abort.
-- **Using SUI instead of MIST for listing prices.** `kiosk::list` expects prices in MIST (1 SUI = 10^9 MIST). Passing a price of `1` means 1 MIST, not 1 SUI.
+## Permissioned extensions (`kiosk_extension`)
+- Install with `kiosk_extension::add(witness, &mut Kiosk, &KioskOwnerCap, permissions, ctx)`.
+- Permissions bitmap values:
+  - `0` = no permissions
+  - `1` = place
+  - `2` = place and lock
+  - `3` = place and lock
+- Check permissions with `can_place` and `can_lock`.
+- Lifecycle: the owner installs the app, can disable and re-enable it, and can remove it. **Removal requires the app's storage to be empty.**
+- Each app gets isolated bag-type storage, which it accesses with its witness token.
