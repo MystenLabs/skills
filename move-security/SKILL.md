@@ -1,130 +1,107 @@
 ---
 name: move-security
 description: >
-  Audits and hardens Move smart contracts on Sui: access control, capability
+  Audits and hardens Sui Move smart contracts for access control, capability
   objects, randomness, upgrade governance, emergency controls, and key custody.
   Use when the user asks to review or audit Move code for security issues or
-  vulnerabilities, mentions AdminCap, MinterCap, UpgradeCap, capability
-  revocation or rotation, tx_context::sender authorization, shared object
-  access, onchain randomness or RandomGenerator, oracle or offchain data
-  validation, emergency pause or rate limiting, multisig and private key
-  custody, or frontend transaction signing safety.
-
-  Related skills: `sui-move` (language), `object-model` (ownership),
-  `sui-publish` (upgrades).
+  vulnerabilities, asks whether a function is safe, or mentions AdminCap,
+  MinterCap, UpgradeCap, capability revocation or rotation, leaked or stolen
+  keys, tx_context::sender authorization, address allowlists, shared objects,
+  onchain randomness, Random, RandomGenerator, lotteries, oracle validation,
+  emergency pause, multisig custody, or frontend transaction signing.
 ---
 
 # Move Smart Contract Security
 
-Source of truth: [docs.sui.io/develop/security/best-practices](https://docs.sui.io/develop/security/best-practices) only. If the Sui docs MCP server (`https://sui.mcp.kapa.ai`) is available, use it to verify details.
+Source of truth: docs.sui.io/develop/security/best-practices. Verify details with the Sui docs MCP server (`https://sui.mcp.kapa.ai`) when it is available.
 
 ## Quick start
 
-- **Authorizing a privileged function?** Take a capability object as the second parameter. Never rely on `tx_context::sender()` alone.
-- **Consuming randomness?** The function must be private `entry`, and `RandomGenerator` must be created inside it, never passed in.
-- **Holding an admin capability?** Multisig or dedicated custody, plus a revocation mechanism designed before publishing.
+| Request | Default answer | Section |
+|---|---|---|
+| "Review this module" | Run the audit checklist; report findings by severity, each with a fix | 1 |
+| "Allowlist or capability?" | Capability object, placed as the second parameter | 2 |
+| "Secure / leaked AdminCap" | Multisig custody plus a revocation mechanism designed before publishing | 3 |
+| "Is this randomness code safe?" | Private `entry` function that creates `RandomGenerator` internally | 4 |
 
-Reference files: `access-control.md` (capabilities, allowlists, revocation, shared object authorization) and `best-practices.md` (package auditing, upgrades, dependencies, invariants, events, randomness, oracles, emergency controls, frontend signing, key management). Load one when you need detail beyond the sections below.
+Reference files:
+- `access-control.md`: capabilities, allowlists, revocation.
+- `best-practices.md`: upgrades, dependencies, oracles, emergency controls, frontend signing, key management.
 
----
+## 1. Audit a module
 
-## Task: review a Move module for security issues
+```
+- [ ] Sender-only auth? ctx.sender()==stored address breaks composability → use a capability (AdminCap)
+- [ ] Shared object? Anyone can submit txs referencing it → internal auth checks are essential
+- [ ] Cap bound to object? store object ID in cap, assert it matches
+- [ ] Events on every privileged action (withdraw, admin change, mint, config, pause) for offchain monitoring
+- [ ] Revocation mechanism exists? Must be designed before publishing (package is immutable)
+- [ ] Randomness → section 4
+- [ ] Invariants asserted; oracle data checked for staleness/bounds/source; pause or rate limit on value paths
+- [ ] Package/dependency IDs verified onchain (Move.toml names aren't unique)
+```
 
-Walk this checklist, then report findings in severity order with the fix for each.
+Example output for a shared `Vault` that checks `ctx.sender() == vault.admin`:
 
-1. **Authorization mechanism.** Does each privileged function take a capability, or does it compare `ctx.sender()` to a stored address? Sender-only checks tie the function to a single signer and break composability — another contract cannot call it on behalf of a user. Recommend a capability object.
-2. **Shared state.** Anyone can submit a transaction referencing a shared object, so access is never restricted by sharing alone; every function touching shared state must check authorization internally.
-3. **Capability–object relationship.** Assert the capability belongs to the object being modified (store and compare the object ID).
-4. **Events.** Every privileged action — admin change, allowlist update, mint/burn, denylist, config change, oracle update, pause — must emit an event so offchain monitoring can detect misuse.
-5. **Revocation.** Is there a way to invalidate a leaked capability? Packages are immutable, so this must exist before publishing.
-6. **Randomness.** See the randomness section below.
-7. **Invariants and external data.** Assert invariants after state changes; validate oracle/offchain data for staleness, bounds, and source.
-8. **Emergency controls.** Value-moving paths should have a pause or rate limit.
-9. **Package identity.** `Move.toml` names are arbitrary strings, not unique. Verify the onchain package ID; an upgrade publishes a new package at a new address.
-
-### Example finding and fix
-
-A shared `Vault` storing `admin: address` and checking `ctx.sender() == vault.admin`:
-
-> **High — sender-only authorization.** `withdraw` and `change_admin` authorize by comparing `ctx.sender()` to a stored address. This binds the function to a single signer and breaks composability; no other contract can act for the admin. The `Vault` is shared, so anyone can reference it — the internal check is the only barrier.
-> **Medium — no events.** Neither `withdraw` nor `change_admin` emits an event, leaving privileged actions invisible to offchain monitoring.
-> **Medium — no revocation path.** If the admin key is compromised, nothing invalidates it for the life of the immutable package.
-
-Fix:
+> **High: sender-only authorization.** `withdraw` and `change_admin` compare `ctx.sender()` to a stored address. This ties them to a single signer and breaks composability, so no other contract can act for the admin. Replace the address with an `AdminCap` capability object.
+> **High: shared object.** `Vault` is shared, so anyone can submit transactions referencing it. The internal check is the only barrier and must be correct in every function.
+> **Medium: no events.** Neither `withdraw` nor `change_admin` emits an event, so these privileged actions are invisible to offchain monitoring.
+> **Medium: no revocation.** A leaked admin key stays valid for the package's life. Design revocation before publishing.
 
 ```move
 public struct AdminCap has key, store { id: UID, vault_id: ID }
-
 public struct Withdrawn has copy, drop { vault: ID, amount: u64 }
 
-public fun withdraw(
-    vault: &mut Vault,          // object first
-    cap: &AdminCap,             // capability second: keeps method associativity
-    amount: u64,
-    ctx: &mut TxContext,
-): Coin<SUI> {
+public fun withdraw(vault: &mut Vault, cap: &AdminCap, amount: u64, ctx: &mut TxContext): Coin<SUI> {
     assert!(cap.vault_id == object::id(vault), ENotAuthorized);
     event::emit(Withdrawn { vault: object::id(vault), amount });
     coin::take(&mut vault.balance, amount, ctx)
 }
 ```
 
----
+## 2. Choose authorization (e.g. minting)
 
-## Task: capability object vs address allowlist
+Answer in this order:
+1. **Use the capability object (`MinterCap`) as the default.**
+2. **Why it composes:** other protocols can hold the cap on behalf of users. Checking `tx_context::sender()` alone ties the function to single signers and breaks composability.
+3. **Placement:** put the cap as the **second** parameter, after the object acted on, so method associativity is preserved.
+4. **Allowlist escape hatch.** Use one only if the authorized set must be managed by a single admin action. Then:
+   - store it in a well-defined object;
+   - restrict who can update it;
+   - emit an event on every change;
+   - keep explicit auth checks inside each function, because the object is shared.
+5. **Revocation:** design it before publishing, using an onchain registry of valid cap IDs or a version field (section 3).
 
-**Default: the capability object.** Capabilities compose — another protocol can hold a `MinterCap` on behalf of a user, which an allowlist keyed on `tx_context::sender()` cannot support. Require the capability as a parameter, placed **second** (after the object acted on) so method associativity still works.
+## 3. Protect, revoke, rotate an admin capability
 
-**Escape hatch — allowlist:** if the authorized set must be mutable from a single admin action, store it in a well-defined object, restrict who may update it, and emit an event on every change. Even then, authorization still needs an explicit check inside each function, because the holding object is shared.
+```
+- [ ] Hold AdminCap/UpgradeCap in multisig, hardware wallet, or dedicated custody — not a single hot wallet
+- [ ] Warn: each transfer grants full privileges; never transfer casually
+- [ ] Separate deploy, admin, and operations keys
+- [ ] State: without revocation, a leaked cap stays valid for the life of the package
+- [ ] Pick a revocation mechanism (table) before publishing
+- [ ] Document rotation: mint replacement → move to new custody → invalidate old ID / bump version
+```
 
-Design the revocation mechanism before publishing either way (next section).
-
----
-
-## Task: protect, revoke, and rotate an admin capability
-
-**Custody.** Hold `AdminCap`/`UpgradeCap` in a multisig address, hardware wallet, or dedicated custody — never a single hot wallet. Treat `UpgradeCap` as seriously as an admin capability: its holder can change package behavior. Each transfer grants full privileges, so do not transfer casually. Separate deploy, admin, and operations keys.
-
-**If a capability leaks and no revocation exists, it remains valid for the life of the package** — the package is immutable and cannot be patched to ignore it.
-
-Revocation options, chosen before publishing:
-
-| Mechanism | How it works | Needs holder cooperation? |
+| Mechanism | How | Holder cooperation? |
 |---|---|---|
-| Onchain registry of valid capability IDs | Each privileged function checks the capability ID against the registry; admins remove compromised IDs | No |
-| Version / epoch field | Capability carries a version; functions reject versions below the current one, so bumping invalidates older capabilities | No |
-| Destruction function | Holder calls a function that deletes the capability | Yes |
+| Onchain registry of valid cap IDs | Functions check the cap ID; admins remove compromised IDs | No |
+| Version/epoch field | Functions reject versions below current; bumping invalidates older caps | No |
+| Destruction function | Holder calls a function that deletes the cap | Yes |
 
-Pair any of these with a documented rotation path: mint the replacement capability, move it to the new custody, then invalidate the old ID or bump the version.
+## 4. Audit randomness
 
----
+```
+- [ ] Private `entry`, not `public` — the Move compiler rejects public functions taking Random or RandomGenerator
+- [ ] Private entry prevents other modules composing randomness calls into larger attacks (e.g. abort on bad draw)
+- [ ] RandomGenerator never a parameter; create with r.new_generator(ctx), pass only to public(package)/private helpers
+- [ ] Gas paths balanced: favorable outcome consumes equal or more gas than unfavorable
+- [ ] High-stakes: consider commit-reveal
+```
 
-## Task: audit randomness usage
-
-Checklist for any function consuming `Random`:
-
-- [ ] The function is **private `entry`** — not `public`. The Move compiler lints against `public` functions that take `Random` or `RandomGenerator`.
-- [ ] Private entry is what prevents other modules from composing randomness calls into larger attacks (e.g. aborting on an unfavorable draw).
-- [ ] `RandomGenerator` is **never a parameter**. Create it inside the entry function with `r.new_generator(ctx)` and pass it only to `public(package)` or private helpers.
-- [ ] Gas paths are balanced: the favorable outcome consumes equal or more gas than the unfavorable one, so a caller cannot force an abort on bad draws.
-- [ ] For high-stakes applications, consider commit-reveal instead of a single-transaction draw.
-
-So `public fun draw_winner(lottery: &mut Lottery, rng: &mut RandomGenerator, ...)` is unsafe on two counts — it is `public`, and it accepts the generator. Correct shape:
+For example, `public fun draw_winner(lottery: &mut Lottery, rng: &mut RandomGenerator, ...)` fails twice: it is `public`, and it accepts the generator. The correct shape:
 
 ```move
 entry fun draw_winner(lottery: &mut Lottery, r: &Random, ctx: &mut TxContext) {
     let mut gen = r.new_generator(ctx);
-    // use gen here, or pass to public(package)/private helpers
 }
-```
-
----
-
-## Other checks
-
-- **Upgrades:** restrict or burn `UpgradeCap` per the intended policy; verify dependency package IDs onchain, not by name.
-- **Oracles/offchain data:** validate staleness, bounds, and source before acting on it.
-- **Emergency controls:** pause flags and rate limits on value-moving paths, each emitting an event.
-- **Frontend signing:** verify the package ID the transaction targets and show users what they are signing.
-
-Details for all four are in `best-practices.md`.
