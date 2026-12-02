@@ -123,7 +123,7 @@ query Profile($addr: SuiAddress!) {
     objects(first: 10, filter: { type: "0xpkg::nft::NFT" }) {
       nodes { address asMoveObject { contents { json } } }
     }
-    transactionBlocks(last: 10) {
+    transactions(last: 10) {
       nodes { digest effects { status } }
     }
   }
