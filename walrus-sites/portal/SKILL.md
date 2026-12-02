@@ -33,7 +33,7 @@ The portal listens on port 3000. Site URLs look like this:
 http://<base36-site-id>.localhost:3000
 ```
 
-`site-builder publish` prints the exact URL. To convert a hex object ID to base36, run `site-builder convert <hex-site-object-id>`.
+`site-builder deploy` prints the exact URL. To convert a hex object ID to base36, run `site-builder convert <hex-site-object-id>`.
 
 ## original_package_id
 
@@ -47,9 +47,9 @@ To verify, run `sui client object <your-site-object-id>` and look at `objType`, 
 
 ### "Page not found" (404)
 
-1. **Blobs expired.** Run `site-builder sitemap <site-object-id>` and check "Earliest Expiration Date". If the dates are past, the `--epochs` value was too low; re-publish with `--epochs 30+`.
+1. **Blobs expired.** Run `site-builder sitemap <site-object-id>` and check "Earliest Expiration Date". If the dates are past, the `--epochs` value was too low; redeploy with `site-builder deploy --epochs 30` or higher.
 2. **Wrong `original_package_id`.** If the config was edited, restore the value from the example file and verify it with `sui client object <site-id>` as described above. Never set it to the app's package ID.
-3. **Stale URL.** Re-publishing as a new site (rather than updating) creates a new site object with a different base36 subdomain. Take the new URL from the `site-builder publish` output.
+3. **Stale URL.** `site-builder publish`, or `deploy` without the saved `object_id` in `ws-resources.json`, creates a new site object with a different base36 subdomain. Take the new URL from the command output. `site-builder deploy` with the saved `object_id` updates the site in place and keeps the URL.
 
 ### Port 3000 already in use
 
