@@ -21,11 +21,11 @@ Pay-per-call agent payments on Sui follow the 402 pattern: the client requests a
 
 ## Sui-specific reminders
 
-- **Buyers usually don't hold SUI.** A plain transfer of an allowlisted stablecoin (USDC among them) at or above the per-token minimum (`0.01` on mainnet) can settle gasless; it must use only the restricted set of balance/coin transfer calls that gasless transactions allow. Sub-minimum payments, other coins, and anything outside that command set need the facilitator to sponsor gas. Either way the buyer's cost is the service price in USDC.
+- **Buyers usually don't hold SUI.** A `send_funds`-style transfer of an allowlisted stablecoin (USDC among them) at or above the per-token minimum (`0.01` on mainnet), leaving the sender's balance of that token at zero or at least the minimum, can settle gasless; it must use only the restricted set of balance/coin transfer calls that gasless transactions allow. Sub-minimum payments, other coins, and anything outside that command set need the facilitator to sponsor gas. Either way the buyer's cost is the service price in USDC.
 - **Sellers pay nothing to receive.** The payer's transaction covers gas; a payTo address costs nothing to create and nothing to own.
 - Every payment on Sui is its own object-level transaction with its own digest — receipts are per-call and independently verifiable.
 - Read chain state via GraphQL or gRPC. The public Sui JSON-RPC endpoint has been retired; older code calling it fails with `-32601`.
-- Network identifiers: the x402 spec defines `sui:mainnet` (CAIP-2 style). `sui:testnet` is not in the spec; it is a de facto identifier that Sui facilitators use for testnet, so confirm it against the facilitator's `GET /supported`.
+- Network identifiers: the x402 Sui exact-scheme spec uses `sui:mainnet` (CAIP-2 style). `sui:testnet` is not in the spec; it is a de facto identifier that Sui facilitators use for testnet, so confirm it against the facilitator's `GET /supported`.
 
 ## The 30-second shape
 
