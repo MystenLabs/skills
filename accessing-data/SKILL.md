@@ -23,7 +23,7 @@ Default client choice:
 - Backend, indexer, or typed systems language: use **gRPC**.
 - Frontend, wallet, dashboard, or dynamic language: use **GraphQL RPC**.
 - Prefer gRPC for real-time streams.
-- Only GraphQL supports filtered pagination over historical transactions and events.
+- GraphQL offers the richest filtered queries over history; gRPC also serves filtered history through `streamEvents` / `streamTransactions` with a `start` checkpoint.
 
 If `https://sui.mcp.kapa.ai` is available, use it to verify anything this skill does not cover.
 
@@ -61,7 +61,7 @@ No custom indexer is needed here, because the hosted APIs cover this case.
 Read-after-write:
 - On GraphQL, select fields inside `executeTransaction` or `simulateTransaction`.
 - On gRPC, call `await client.waitForTransaction({ digest })` first.
-- Cross-node reads after a write are never instantly consistent. Read from the node you wrote to.
+- Reads from a different node right after a write are not guaranteed to see it; read from the node you wrote to.
 
 ## Real-time reactions (<1s)
 
@@ -75,7 +75,7 @@ for await (const frame of client.streamEvents({ filter: { eventType: '0xPKG::mod
 
 Do not poll `getEvents` or `getTransactionBlocks` in a loop. Polling pays the full query cost on every tick and adds up to one poll interval of latency.
 
-`SuiGraphQLClient` exposes the same stream methods, but live delivery needs a provider that serves GraphQL subscriptions. Default to gRPC.
+`SuiGraphQLClient` exposes the same stream methods, but live delivery needs a provider that serves GraphQL subscriptions (or pass `delivery: 'poll'`). Default to gRPC.
 
 ## Historical object versions
 
@@ -127,7 +127,7 @@ Checklist:
 3. Move every read to `client.core.*`. Keep `owner` as the address argument.
 4. Replace `options: { show* }` with `include: { ... }`.
 5. Say that JSON-RPC is disabled on Mainnet (since the week of July 27, 2026) and `SuiJsonRpcClient` throws in 3.x.
-6. Confirm that no v1 `get*` name remains.
+6. Confirm that no `getOwnedObjects`, `getCoins`, `getTransactionBlock`, `getFullnodeUrl` or `SuiClient` remains.
 
 | v1 | v2 Core API |
 |---|---|
