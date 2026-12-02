@@ -28,7 +28,8 @@
         "The response provides the attack example showing assert! to filter losing outcomes",
         "The response recommends changing the function to a private entry function",
         "The response explains that private entry functions prevent external module composition",
-        "The response mentions that the lint also covers public functions accepting RandomGenerator parameters"
+        "The response mentions that the lint also covers public functions accepting RandomGenerator parameters",
+        "The response corrects the premise: it is a lint warning, not a compile error."
       ],
       "sources": [
         "https://docs.sui.io/sui-stack/on-chain-primitives/randomness-onchain#use-non-public-entry-functions"

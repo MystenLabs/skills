@@ -58,10 +58,8 @@ const query = graphql(`
         nodes {
           address
           version
-          asMoveObject {
-            contents {
-              json
-            }
+          contents {
+            json
           }
         }
         pageInfo { hasNextPage endCursor }
@@ -121,7 +119,7 @@ query Profile($addr: SuiAddress!) {
   address(address: $addr) {
     balances(first: 20) { nodes { coinType { repr } totalBalance } }
     objects(first: 10, filter: { type: "0xpkg::nft::NFT" }) {
-      nodes { address asMoveObject { contents { json } } }
+      nodes { address contents { json } }
     }
     transactions(last: 10) {
       nodes { digest effects { status } }

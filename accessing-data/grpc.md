@@ -61,7 +61,7 @@ await client.core.getObject({ objectId: '0x...', include: { content: true } });
 await client.core.getObjects({ objectIds: [...], include: { content: true } });
 await client.core.listOwnedObjects({
   owner: '0x...',
-  filter: { StructType: '0xpkg::nft::NFT' },   // type filter goes under filter
+  type: '0xpkg::nft::NFT',   // optional type filter
   limit: 50,
 });
 await client.core.listCoins({ owner: '0x...', coinType: '0x2::sui::SUI', limit: 50 });
@@ -194,7 +194,7 @@ try {
 
 - Using v1 method names: `client.getCoins`, `client.getOwnedObjects`, `client.getTransactionBlock` — all from the removed JSON-RPC surface. Use `client.core.listCoins`, `client.core.listOwnedObjects`, `client.core.getTransaction` (or the same-named top-level methods on `SuiGrpcClient`).
 - Using `options: { showEffects: true }` — v1. v2 is `include: { effects: true }`. Note that `include` option keys differ by method — see the table above.
-- Passing `type: '0xpkg::m::T'` to `listOwnedObjects` — wrong. Type filters go under `filter: { StructType: '0xpkg::m::T' }`.
+- Filter `listOwnedObjects` by type with `type: '0xpkg::m::T'`; there is no `filter: { StructType }` in the Core API.
 - Passing `parent:` to `listDynamicFields` — wrong. It's `parentId:`.
 - Using `lastPage.hasNextPage` / `lastPage.nextCursor` on core API results — core `list*` methods return a single `cursor` field (null when done). `hasNextPage` / `pageInfo` is the GraphQL shape, not Core API.
 - Using `getFullnodeUrl` helper — removed v1 API. For gRPC, pass the URL directly as `baseUrl`.
