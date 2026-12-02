@@ -6,7 +6,7 @@ Limit orders require a BalanceManager with deposited funds. Prices and quantitie
 
 ### Maker order (POST_ONLY)
 
-A `POST_ONLY` order guarantees the order rests on the book as a maker. If it would cross the spread and fill immediately, it is silently rejected — no order is placed and no error is thrown.
+A `POST_ONLY` order guarantees the order rests on the book as a maker. If it would cross the spread and fill immediately, the transaction aborts with `EPOSTOrderCrossesOrderbook` and no order is placed.
 
 ```typescript
 import { OrderType, SelfMatchingOptions } from "@mysten/deepbook-v3";
@@ -50,7 +50,7 @@ await signAndExecute(tx);
 | Type | Behavior |
 |------|----------|
 | `NO_RESTRICTION` | Fills what it can, rests the remainder |
-| `POST_ONLY` | Must rest entirely — silently rejected if it would cross |
+| `POST_ONLY` | Must rest entirely — aborts with `EPOSTOrderCrossesOrderbook` if it would cross |
 | `IMMEDIATE_OR_CANCEL` | Fills what it can immediately, cancels the rest |
 | `FILL_OR_KILL` | Must fill entirely or the whole order is rejected |
 
@@ -115,8 +115,8 @@ await signAndExecute(tx);
 
 - **Base to quote:** `base_in` must be positive; `quote_in` must be zero
 - **Quote to base:** `quote_in` must be positive; `base_in` must be zero
-- A `deep_in` amount is necessary to cover trading fees — overestimating is safe since unused DEEP is returned
-- Whitelisted pools (DEEP/SUI, DEEP/USDC) have 0% fees, so `deep_in` can be 0
+- A `deepAmount` (the Move `deep_in`) is necessary to cover trading fees — overestimating is safe since unused DEEP is returned
+- Whitelisted pools (DEEP/SUI, DEEP/USDC) have 0% fees, so `deepAmount` can be 0
 
 ### Swap with BalanceManager
 

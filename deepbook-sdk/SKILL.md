@@ -55,7 +55,7 @@ Order types:
 - `NO_RESTRICTION`: fills what it can and rests the remainder.
 - `IMMEDIATE_OR_CANCEL`: fills what it can and cancels the rest.
 - `FILL_OR_KILL`: the entire order is rejected unless it fills completely.
-- `POST_ONLY`: must rest on the book. If it would cross, it is silently rejected: no order is placed and no error is thrown.
+- `POST_ONLY`: must rest on the book. If it would cross, the transaction aborts with `EPOSTOrderCrossesOrderbook` and no order is placed.
 
 Price must respect the pool's tick size and quantity must respect its lot size. Orders draw from BalanceManager balances, so deposit first.
 
@@ -63,7 +63,7 @@ Price must respect the pool's tick size and quantity must respect its lot size. 
 
 - Swaps use wallet `Coin`s and do **not** need a BalanceManager. Orders do.
 - Use `client.deepbook.deepBook.swapExactBaseForQuote(...)` or `swapExactQuoteForBase(...)`.
-- Supply a `deep_in` amount for fees. Overestimating is safe because unused DEEP is returned. Whitelisted pools (DEEP/SUI, DEEP/USDC) have 0% fees, so `deep_in` can be 0.
+- Supply `deepAmount` (the Move `deep_in`) for fees. Overestimating is safe because unused DEEP is returned. Whitelisted pools (DEEP/SUI, DEEP/USDC) have 0% fees, so `deepAmount` can be 0.
 - Always transfer the returned coins, or they are destroyed: `tx.transferObjects([baseCoin, quoteCoin, deepCoin], address)`.
 
 ## Querying and cancelling
@@ -78,7 +78,7 @@ Price must respect the pool's tick size and quantity must respect its lot size. 
 2. `clientOrderId` must be a numeric string.
 3. Reuse one BalanceManager. Never create one per run.
 4. Size deposits to the wallet balance. The SDK checks at build time and throws `Insufficient balance` before the transaction is submitted.
-5. Do not use `POST_ONLY` for taker orders, because they are silently rejected.
+5. Do not use `POST_ONLY` for taker orders, because a crossing `POST_ONLY` order aborts with `EPOSTOrderCrossesOrderbook`.
 6. On non-whitelisted pools, the BalanceManager must hold DEEP for fees, or trades fail.
 7. Self-matching: `selfMatchingOption` defaults to `SelfMatchingOptions.SELF_MATCHING_ALLOWED`, which lets your taker orders fill against your own resting orders. Set `SelfMatchingOptions.CANCEL_TAKER` or `SelfMatchingOptions.CANCEL_MAKER` to prevent this.
 8. On localnet/sandbox, the market maker rebalances about every 15 seconds and liquidity briefly disappears. Wrap market orders and swaps in retry helpers.

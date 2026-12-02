@@ -29,7 +29,7 @@
         "The response warns that clientOrderId must be a numeric string, not a label",
         "The response uses OrderType.POST_ONLY enum (imported from @mysten/deepbook-v3), not a string like \"POST_ONLY\"",
         "The response explains all four order types and their behavior, with FILL_OR_KILL explaining that the entire order is rejected if it cannot fill completely",
-        "The response warns that POST_ONLY orders are silently rejected if they would cross the book",
+        "The response warns that a POST_ONLY order that would cross the book aborts with EPOSTOrderCrossesOrderbook",
         "The response mentions that orders must respect the pool's tick size and lot size"
       ],
       "sources": [
@@ -44,8 +44,8 @@
       "expectations": [
         "The response explains that swaps do not require a BalanceManager unlike orders",
         "The response shows the swapExactQuoteForBase or swapExactBaseForQuote call via client.deepbook.deepBook namespace",
-        "The response mentions that a deep_in amount is needed for fees (overestimating is safe)",
-        "The response mentions that whitelisted pools (DEEP/SUI, DEEP/USDC) have 0% fees so deep_in can be 0",
+        "The response mentions that a deepAmount (Move deep_in) is needed for fees (overestimating is safe)",
+        "The response mentions that whitelisted pools (DEEP/SUI, DEEP/USDC) have 0% fees so deepAmount can be 0",
         "The response mentions that unused DEEP is returned",
         "The response shows transferring returned coins with tx.transferObjects([baseCoin, quoteCoin, deepCoin], address) to prevent coins from being destroyed"
       ],
@@ -73,9 +73,9 @@
     {
       "id": "deepbook-sdk-silent-order-failures",
       "prompt": "What are the common mistakes when using the DeepBook SDK? My order keeps failing silently.",
-      "expected_output": "A troubleshooting guide covering POST_ONLY silent rejection, missing DEEP deposits, non-numeric clientOrderId, creating new BalanceManagers per run, and self-matching issues.",
+      "expected_output": "A troubleshooting guide covering POST_ONLY aborts (EPOSTOrderCrossesOrderbook), missing DEEP deposits, non-numeric clientOrderId, creating new BalanceManagers per run, and self-matching issues.",
       "expectations": [
-        "The response explains that POST_ONLY orders are silently rejected if they cross the book",
+        "The response explains that POST_ONLY orders abort with EPOSTOrderCrossesOrderbook if they would cross the book",
         "The response mentions that non-whitelisted pools require DEEP in the BalanceManager for fees",
         "The response warns about creating new BalanceManagers per run instead of reusing",
         "The response mentions that clientOrderId must be numeric strings",
