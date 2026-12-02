@@ -75,6 +75,6 @@ Example answer shape:
 - **Ownership types:**
   - Address-owned objects belong to one address and can be transferred without a contract call (if the type has `store`).
   - Shared objects can be used by anyone.
-- **Upgrades:** Sui upgrades packages in place through `UpgradeCap`; no proxy contract is needed.
+- **Upgrades:** An `UpgradeCap` authorizes publishing a new package version at a new package ID; the original version stays onchain, and no proxy contract is needed.
   - New package versions must be layout-compatible with the old ones.
   - Proxy-like patterns are possible, but they must operate on the same object types across upgrades.
