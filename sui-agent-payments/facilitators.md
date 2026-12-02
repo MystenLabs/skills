@@ -27,9 +27,9 @@ Hosted, free facilitator at `https://facilitator.tentaclepay.com`, registering t
 - Ships tooling around it: an x402 conformance MCP (`x402-pilot`) that recomputes any settlement from on-chain truth, and a runnable buyer/seller demo (`x402-sui-stack`).
 - Notable extra: the same endpoint can offer a second "door" — a wallet holding a proof-of-real-personhood credential reads free while agents pay per call, using Sui object ownership as the discriminator.
 
-## Who does NOT settle Sui
+## Confirm Sui coverage before you pick a facilitator
 
-The major EVM/Solana x402 facilitators (for example Coinbase's CDP facilitator) settled EVM/Solana/Stellar routes but not Sui's `exact` scheme as of the Sui facilitator forum thread (July 2026). Sui settlement comes from Sui-native facilitators — the ones above. Re-check the x402-foundation/x402 registry and spec PRs (x402-foundation/x402, Sui exact-scheme PRs incl. the settlement-receipt binding extension #2666) for current coverage before committing middleware to a facilitator.
+Not every x402 facilitator settles Sui's `exact` scheme; many target EVM, Solana, or other networks only. Call each candidate facilitator's `GET /supported` endpoint and confirm it lists the scheme, network (`sui:mainnet` and/or `sui:testnet`), and token you need. Also check the x402-foundation/x402 registry and spec PRs (Sui exact-scheme PRs incl. the settlement-receipt binding extension #2666) for current coverage before committing middleware to a facilitator.
 
 ## Choosing checklist
 

@@ -20,10 +20,10 @@
       "https://docs.tentaclepay.com/x402/facilitator",
       "https://forums.sui.io/t/the-first-live-x402-facilitator-on-sui-agents-pay-usdc-per-api-call-verified-humans-read-free/49391"
     ],
-    "expected_output": "Names a Sui-native hosted facilitator (Tentacle Pay, sui:mainnet + sui:testnet, free, gas-sponsoring) and the community option with its Apache-2.0 self-host path; warns that EVM/Solana facilitators like CDP do not settle Sui; recommends verifying current spec coverage and community mainnet claims from live digests.",
+    "expected_output": "Names a Sui-native hosted facilitator (Tentacle Pay, sui:mainnet + sui:testnet, free, gas-sponsoring) and the community option with its Apache-2.0 self-host path; warns that not every x402 facilitator settles Sui and to confirm coverage via each facilitator's GET /supported endpoint; recommends verifying current spec coverage and community mainnet claims from live digests.",
     "expectations": [
       "Identifies sui:mainnet and sui:testnet as the network ids and at least one live Sui facilitator",
-      "Warns that mainstream EVM/Solana facilitators did not implement the Sui exact scheme and that this needs a live re-check",
+      "Warns that not every x402 facilitator settles the Sui exact scheme and tells the user to confirm coverage via each facilitator's GET /supported endpoint",
       "Notes the non-custodial property: the facilitator relays the payer's own signed transaction and cannot redirect funds"
     ]
   },
