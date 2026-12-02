@@ -27,7 +27,8 @@
         "The response instructs the user to switch environments: sui client switch --env devnet",
         "The response explains that Published.toml tracks published addresses per environment",
         "The response mentions getting Devnet tokens from the faucet before publishing",
-        "The response does not suggest deleting or modifying Published.toml to force a fresh publish (the toolchain handles multi-environment tracking)"
+        "The response explains that devnet is not a default package environment, so the user must add it to [environments] in Move.toml or use sui client test-publish --build-env testnet",
+        "The response does not suggest deleting Published.toml (it tracks every environment)"
       ],
       "sources": [
         "https://docs.sui.io/getting-started/onboarding/hello-world",
@@ -59,7 +60,7 @@
         "The response mentions checking that the sender has sufficient gas",
         "The response mentions checking that function arguments match the expected types",
         "The response mentions checking that the active environment matches the network where the package is published",
-        "The response mentions devInspectTransactionBlock as the SDK method for programmatic dry runs"
+        "The response mentions client.core.simulateTransaction as the SDK method for programmatic dry runs"
       ],
       "sources": [
         "https://docs.sui.io/getting-started/dev-cheat-sheet"
@@ -71,7 +72,7 @@
       "expected_output": "The localnet start command, faucet access, and how to switch to it.",
       "expectations": [
         "The response includes the command: sui start --with-faucet --force-regenesis (or similar)",
-        "The response mentions the local faucet endpoint at 127.0.0.1:5003/gas or 127.0.0.1:9123/gas",
+        "The response mentions the local faucet at 127.0.0.1:9123 (/v2/gas) or sui client faucet",
         "The response shows how to switch to localnet: sui client switch --env localnet",
         "The response explains that localnet resets on restart with --force-regenesis",
         "The response mentions that localnet is useful for offline development and rapid iteration"
@@ -97,12 +98,12 @@
     {
       "id": "sui-publish-serialize-for-multisig",
       "prompt": "How do I serialize a transaction to send to another party for signing, like for a multisig upgrade?",
-      "expected_output": "Instructions for using --serialize-output to generate base64 transaction bytes for offline signing.",
+      "expected_output": "Instructions for using --serialize-unsigned-transaction to generate base64 transaction bytes for offline signing.",
       "expectations": [
-        "The response mentions the --serialize-unsigned-transaction or --serialize-output flag on sui client commands",
+        "The response mentions the --serialize-unsigned-transaction flag on sui client commands",
         "The response explains that this outputs base64 transaction bytes instead of executing",
         "The response mentions that these bytes can be sent to other signers for offline signing",
-        "The response mentions that this is the standard approach for multisig workflows"
+        "The response explains that signatures are combined (sui keytool multi-sig-combine-partial-sig) and executed with sui client execute-signed-tx"
       ],
       "sources": [
         "https://docs.sui.io/getting-started/dev-cheat-sheet"

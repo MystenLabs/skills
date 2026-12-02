@@ -7,8 +7,8 @@ description: >
   upgrade, UpgradeCap, upgrade policies, make_immutable), publish to another
   network (Testnet, Devnet, Mainnet, Published.toml, faucet, "already published"
   error), serialize a transaction for multisig or external signing
-  (--serialize-output), start localnet (sui start), debug a failing dry run
-  (--dry-run, devInspectTransactionBlock), estimate gas, prepare a Mainnet launch,
+  (--serialize-unsigned-transaction), start localnet (sui start), debug a failing
+  dry run (--dry-run, simulateTransaction), estimate gas, prepare a Mainnet launch,
   or monitor and respond to incidents in production (rollback, compromised UpgradeCap).
 ---
 
@@ -41,7 +41,7 @@ Publishing returns:
 - Inspect any created object with `sui client object <OBJECT_ID>`.
 - Call a function with `sui client call --package <PACKAGE_ID> --module <MODULE> --function <FN>`.
 
-**Testing without a real publish:** `sui client test-publish` (optionally with `--build-env testnet`) publishes to an ephemeral environment. It runs `init` and gives the same output, but nothing persists.
+**Ephemeral publish:** `sui client test-publish --build-env testnet` builds for the given environment but publishes a real copy on the **active** network (usually localnet or devnet), runs `init`, and pays gas. It records addresses in `Pub.<env>.toml` (or `--pubfile-path`), not `Published.toml`. `--build-env` is required the first time, when the pubfile does not exist yet. Upgrade an ephemeral copy with `sui client test-upgrade`.
 
 **Hello-world starter:** in `sui-stack-hello-world/move/hello-world`, run `sui move build && sui client publish`. Put the resulting package ID in `ui/src/constants.ts` as `TESTNET_HELLO_WORLD_PACKAGE_ID`. Do not publish a separate counter package, and do not create a second project directory.
 
@@ -50,16 +50,17 @@ Publishing returns:
 Each network gives the package a separate, independent package ID. To publish a fresh copy:
 
 ```bash
-sui client switch --env devnet
+sui client switch --env mainnet
 sui client publish
 ```
 
-`Published.toml` tracks published addresses per environment. **Do not delete or edit it to force a fresh publish.** If you see "Your package is already published", that environment already has an entry. Either switch environments, or use `sui client upgrade` to upgrade on the same network.
+Packages define `testnet` and `mainnet` environments implicitly. For devnet or localnet, either add the environment to `[environments]` in `Move.toml`, or use `sui client test-publish --build-env testnet`.
+
+`Published.toml` tracks published addresses for every environment, so do not delete it. If you see "Your package is already published", that environment already has an entry: use `sui client upgrade` to upgrade it, or, to publish a fresh copy on the same network, remove only that environment's `[published.<env>]` entry.
 
 Fund the address on the target network first:
-- **Devnet:** `sui client faucet`, `faucet.sui.io`, or Discord `#devnet-faucet` (`!faucet <ADDRESS>`).
-- **Testnet:** `faucet.sui.io`, Discord `#testnet-faucet`, or the SDK's `requestSuiFromFaucetV2()`. `sui client faucet` does **not** work on Testnet.
-- **Localnet:** `sui client faucet`, or `127.0.0.1:5003/gas` / `127.0.0.1:9123/gas`.
+- **Devnet and Testnet:** `sui client faucet` (current CLIs solve the public faucet's proof-of-work challenge; older CLIs do not support Testnet), `faucet.sui.io`, or the SDK's `requestSuiFromFaucetV3()`.
+- **Localnet:** `sui client faucet`, or POST to `127.0.0.1:9123/v2/gas`.
 - **Mainnet:** there is no faucet. SUI has real value.
 
 ## Upgrading
@@ -70,14 +71,24 @@ Published packages are immutable. You upgrade by publishing a new version linked
 sui client upgrade --upgrade-capability <CAP_ID>
 ```
 
-To find the cap ID, look in `Published.toml` under `upgrade-capability`, or run `sui client objects --type 0x2::package::UpgradeCap`.
+To find the cap ID, read `upgrade-capability` for the environment in `Published.toml`. Otherwise run `sui client objects` and look for an object of type `0x2::package::UpgradeCap`.
 
 **Upgrade policies.** You can only narrow a policy, never widen it.
 - **Compatible** (default): you can add functions and modules and change function bodies. You cannot remove or rename public functions or modules, change public signatures, or change struct fields, abilities or type parameters.
 - **Additive:** you can only add new modules. Existing modules are frozen.
 - **Dependency-only:** you can only change dependency versions.
 
-You can restrict the UpgradeCap **in the same PTB as the publish command**, for example by calling `sui::package::only_additive_upgrades` or `only_dep_upgrades` right after publishing, atomically. You can also transfer the cap to a multisig address. To make the package permanently immutable, call `sui::package::make_immutable`, which destroys the UpgradeCap. This is irreversible.
+You can restrict the UpgradeCap **in the same PTB as the publish**, atomically:
+
+```bash
+sui client ptb \
+  --move-call sui::tx_context::sender --assign sender \
+  --publish "." --assign upgrade_cap \
+  --move-call sui::package::only_additive_upgrades upgrade_cap \
+  --transfer-objects "[upgrade_cap]" sender
+```
+
+Use `only_dep_upgrades` the same way, or in the TypeScript SDK call `tx.publish(...)` and pass the returned cap to `tx.moveCall`. You can also transfer the cap to a multisig address. To make the package permanently immutable, call `sui::package::make_immutable` on the cap, which destroys it. This is irreversible.
 
 `sui client upgrade` rejects incompatible changes at build time.
 
@@ -86,13 +97,22 @@ You can restrict the UpgradeCap **in the same PTB as the publish command**, for 
 - Call functions (`moveCall`) with the latest upgraded ID.
 - Frontends should keep both IDs, `ORIGINAL_PACKAGE_ID` and `PACKAGE_ID`.
 
-## Serializing for external / multisig signing
-
-```bash
-sui client publish --serialize-output
+```ts
+// Original publish → 0x1234..., after upgrade → 0x5678...
+client.core.listOwnedObjects({ owner: addr, type: '0x1234...::module::MyObject' }); // original ID
+tx.moveCall({ target: '0x5678...::module::my_function' }); // latest ID
 ```
 
-This outputs base64 transaction bytes instead of executing the transaction. Send the bytes to the other signers, who sign offline. Then combine the signatures and execute. This is the standard approach for multisig workflows, including multisig publishes and upgrades.
+## Serializing for external / multisig signing
+
+`--serialize-unsigned-transaction` outputs base64 transaction bytes instead of executing (`--serialize-signed-transaction` outputs signed bytes for the active key). A multisig publish or upgrade:
+
+```bash
+sui client publish --sender <MULTISIG_ADDRESS> --serialize-unsigned-transaction
+sui keytool sign --address <SIGNER> --data <TX_BYTES> # each signer, offline
+sui keytool multi-sig-combine-partial-sig --sigs <SIG1> <SIG2> --pks <PK1> <PK2> <PK3> --weights 1 1 1 --threshold 2
+sui client execute-signed-tx --tx-bytes <TX_BYTES> --signatures <COMBINED_SIG>
+```
 
 ## Localnet
 
@@ -102,12 +122,13 @@ sui client switch --env localnet
 ```
 
 - `--force-regenesis` resets all on-chain state on every restart.
-- `--with-faucet` starts a local faucet at `127.0.0.1:5003/gas` or `127.0.0.1:9123/gas`. `sui client faucet` also works.
+- `--with-faucet` starts a local faucet at `127.0.0.1:9123` (POST `/v2/gas`). `sui client faucet` also works.
+- Add a `localnet` entry to `[environments]` in `Move.toml` to use `sui client publish`, or use `sui client test-publish --build-env testnet`.
 - Localnet suits offline development and rapid iteration on publish, upgrade and `init` flows.
 
 ## Debugging dry runs
 
-A dry run simulates a transaction without submitting it. Use `--dry-run` on the CLI, or `devInspectTransactionBlock` in the TypeScript SDK. Wallets dry-run automatically before asking for a signature.
+A dry run simulates a transaction without submitting it. Use `--dry-run` (or `--dev-inspect`) on the CLI, or `client.core.simulateTransaction(...)` in the TypeScript SDK. Wallets dry-run automatically before asking for a signature.
 
 When a dry run fails, check:
 - All object IDs are correct and exist on the target network.
@@ -119,11 +140,13 @@ When a dry run fails, check:
 ## Mainnet launch
 
 - [ ] `sui move test` passes. Add `--coverage` and `sui move coverage summary` if a coverage threshold applies.
-- [ ] `Move.toml` has `edition = "2024"`, no legacy `[addresses]` or git Sui framework dependency, an `[environments]` entry for `mainnet`, and MVR dependencies that resolve on Mainnet.
+- [ ] `Move.toml` has `edition = "2024"`, no legacy `[addresses]` or git Sui framework dependency, and MVR dependencies that resolve on Mainnet.
 - [ ] `sui move build` succeeds with no warnings.
 - [ ] Upgrade policy decided, with the restriction call or `make_immutable` included in the publish PTB.
 - [ ] Gas estimated with `sui client publish --dry-run`. Total is `computationCost + storageCost - storageRebate`, plus a margin, and the balance covers it.
-- [ ] Signer ready: either a single key, or a multisig using `--serialize-output` with the UpgradeCap transferred to the multisig in the publish PTB.
+- [ ] Signer ready: either a single key, or a multisig using `--serialize-unsigned-transaction` with the UpgradeCap transferred to the multisig in the publish PTB.
+- [ ] Frontend can switch package IDs without a redeploy (environment config, not hardcoded).
+- [ ] Critical shared objects have capability-gated repair functions.
 - [ ] Same code and publish flow verified on Testnet.
 - [ ] `sui client active-env` returns `mainnet`.
 
@@ -145,7 +168,7 @@ For history, run `sui-indexer-alt` (see the `accessing-data` skill, `indexers.md
 
 **Compromised UpgradeCap:**
 - If you still hold it, immediately apply `only_dep_upgrades` or `make_immutable`.
-- If the attacker holds it, you cannot recover upgrade authority. Publish a new package and migrate users.
+- If the attacker holds it, you cannot recover upgrade authority. Publish a new package and migrate users. This is why multisig custody of the UpgradeCap matters.
 
 **Corrupted shared object:**
 - If the package is upgradeable, upgrade with an `AdminCap`-gated repair function.
