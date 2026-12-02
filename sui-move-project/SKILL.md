@@ -30,12 +30,11 @@ edition = "2024"
 - **Never list Sui or MoveStdlib in `[dependencies]`.** The CLI resolves the framework automatically. Add `[dependencies]` only for third-party (MVR) or local packages.
 - Do not add an `[addresses]` section. `my_project = "0x0"` is the old, deprecated format.
 - Do not put `published-at` in Move.toml. Published addresses live in `Published.toml`.
-- Add `[environments]` only when targeting multiple networks. It maps environment names to chain IDs and contains no overrides:
+- `testnet` and `mainnet` are built-in environments; do not list them. Add `[environments]` only for other chains (devnet, localnet, a custom network). It maps environment names to chain IDs (from `sui client chain-identifier`) and contains no overrides:
 
 ```toml
 [environments]
-testnet = "4c78adac"
-mainnet = "35834a8a"
+devnet = "<chain-id from sui client chain-identifier>"
 ```
 
 These framework dependency lines are all wrong and fail the build. Delete the whole line; never "fix" the rev or URL:
@@ -54,8 +53,6 @@ The module declaration ends with a semicolon. The whole file is the module body,
 ```move
 module my_project::counter;
 
-use sui::event;
-
 public struct Counter has key {
     id: UID,
     value: u64,
@@ -68,13 +65,13 @@ public struct Counter has key {
   - Do not run `sui move new`, create a counter package, or run `npm create @mysten/dapp` for this workflow.
   - Keep any required package-management migration inside `move/hello-world`.
 - **Standalone package (user explicitly wants one):** run `sui move new my_project`. This creates `sources/`, `tests/` and `Move.toml`; replace the manifest with the one above.
-- **TypeScript client/frontend:** use `@mysten/sui` `^2.0.0`. Add `@mysten/dapp-kit-react` `^2.0.0` and `react` `^19.0.0` for a frontend.
+- **TypeScript client/frontend:** use `@mysten/sui` `^3.0.0`. Add `@mysten/dapp-kit-react` `^3.0.0` and `react` `^19.0.0` for a frontend.
 - **Multiple packages:** make them siblings under `packages/` (for example `packages/core`, `packages/examples`). Depend on a sibling with `core = { local = "../core" }`.
   - Never nest a package inside another package's `sources/` or `tests/`. The toolchain picks up the inner Move.toml and produces spurious "address with no value" errors.
 
 ## Published.toml and Move.lock
 
-- **`Published.toml`:** created or updated by `sui client publish`. It holds `published-at` and `upgrade-capability-id` per environment.
+- **`Published.toml`:** created or updated by `sui client publish`. It holds `published-at` and `upgrade-capability` per environment.
   - Publishing to another network gives the package a separate ID, and both are tracked here.
 - **`Move.lock`:** auto-generated. Do not edit it, do not copy it into Move.toml, and do commit it.
   - Its `[pinned.<env>.Sui]` git entries belong only in Move.lock.
@@ -93,17 +90,18 @@ public struct Counter has key {
 - **"Packages with old dependencies found":** the CLI version does not match the target network.
   - The new package management format arrived in Sui CLI v1.63.
   - Run `suiup update sui@testnet`, then `suiup switch sui@testnet`.
-  - If the manifest is still old-format, migrate `[addresses]` to `[environments]`.
+  - If the manifest is still old-format, migrate `[addresses]` to the new format (`[environments]` only for chains other than testnet and mainnet).
 - **"Cannot upgrade package without having a published id":** under the v1.63 package management system, the upgrade reads `published-at` from `Published.toml`, not from Move.toml.
   - `Published.toml` is written by your first `sui client publish`.
-  - If you migrated from the old format, make sure `Published.toml` exists with the correct `published-at` and `upgrade-capability-id`.
-  - The upgrade command needs the UpgradeCap object ID.
+  - If you migrated from the old format, make sure `Published.toml` exists with the correct `published-at` and `upgrade-capability`.
+  - `sui client upgrade` reads the UpgradeCap ID from `upgrade-capability`. Pass `--upgrade-capability <ID>` (`-c`) only if it is missing.
   - Do not add `published-at` to Move.toml.
-- **"Could not determine the correct dependencies":** add `[environments]` with chain IDs, or pass `--build-env`.
+- **"Could not determine the correct dependencies":** the active CLI env (for example devnet or localnet) is not one of the package's environments.
+  - Pass `--build-env testnet`, add an `[environments]` entry for that chain, or publish temporarily with `sui client test-publish`.
 - **`error[E13001]` / edition errors on `public struct`:** `public struct` is a Move 2024 feature, and the `legacy` edition does not support it.
   - Set `edition = "2024"` in `[package]`.
   - Keep the `public` keyword. Do not remove it unless the user explicitly wants legacy compatibility.
-- **Old format** (`[addresses]` and `published-at` in Move.toml): remove `[addresses]`, add `[environments]` if multi-network, and let the toolchain manage `Published.toml`.
+- **Old format** (`[addresses]` and `published-at` in Move.toml): remove `[addresses]`, add `[environments]` only for chains other than testnet and mainnet, and let the toolchain manage `Published.toml`.
 
 ## Upgrade-safety rules
 

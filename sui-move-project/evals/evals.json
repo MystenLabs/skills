@@ -24,7 +24,7 @@
       "expectations": [
         "The response explains that this error relates to the new package management system introduced in Sui CLI v1.63",
         "The response explains that published addresses are now tracked in Published.toml, not inside Move.toml",
-        "The response explains that if the user migrated from the old format, they need to ensure Published.toml exists with the correct published-at and upgrade-capability-id",
+        "The response explains that if the user migrated from the old format, they need to ensure Published.toml exists with the correct published-at and upgrade-capability",
         "The response does not tell the user to manually edit Move.toml with a published-at field (that's the old format)",
         "The response mentions that the UpgradeCap object ID is needed for the upgrade command"
       ],
@@ -54,7 +54,7 @@
         "The response explains that the Sui framework dependency is resolved automatically and should NOT be specified in [dependencies]",
         "The response warns that using Sui = { git = '...' } in dependencies causes 'legacy system name' errors on current CLI versions",
         "The response explains that [addresses] is no longer needed — the old my_project = '0x0' format is deprecated",
-        "The response mentions [environments] as the replacement for multi-network targeting with chain IDs",
+        "The response explains that testnet and mainnet are built in and [environments] maps other chains (devnet, localnet, custom) to chain IDs",
         "The response mentions that Published.toml replaces the old published-at field in Move.toml",
         "The response provides a minimal correct Move.toml example with just [package] and edition = '2024'"
       ],
@@ -140,7 +140,7 @@
         "Move.toml does NOT have Sui or MoveStdlib in [dependencies]",
         "Move.toml does NOT use the git-based dependency format for Sui framework",
         "Move.toml has edition = \"2024\"",
-        "If [environments] is included, it uses chain IDs like testnet = \"4c78adac\", NOT environment overrides",
+        "Move.toml does not list testnet or mainnet in [environments] (they are built in); any [environments] entry maps a name to a chain ID, NOT environment overrides",
         "The response does not suggest adding published-at to Move.toml (that goes in Published.toml)"
       ],
       "sources": [
