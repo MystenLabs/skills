@@ -23,11 +23,11 @@ description: >
 ## Deploy
 ```bash
 npm run build                          # always build first
-site-builder deploy --epochs 30 dist/  # point at the build output, never src/
+site-builder deploy --epochs 30 --ws-resources ws-resources.json dist/  # dist/, never src/
 ```
 - `deploy` is the command to use every time. The first run publishes a new site and writes its `object_id` to `ws-resources.json`. Later runs read that `object_id` and update the same site.
 - The output gives the site object ID and a base36 subdomain.
-- The build wipes `dist/`, and `ws-resources.json` with it. Commit `ws-resources.json` in the framework's `public/` directory so every build copies it into `dist/`, or keep it elsewhere and pass `--ws-resources <path>`. Without it, every deploy creates a new site object.
+- Keep `ws-resources.json` outside `dist/` (for example at the project root, or `public/ws-resources.json`) and pass `--ws-resources <path>` on every deploy. The file must exist before the first deploy (`{}` is enough). site-builder reads and writes `object_id` at that path; without the flag it uses `dist/ws-resources.json`, which the next build wipes, so the next deploy creates a new site. Commit the file.
 
 Epoch choice (Walrus caps storage at 53 epochs ahead; `--epochs max` requests the cap):
 - Testnet: an epoch is 1 day. Use `--epochs 30` or higher.
@@ -52,7 +52,7 @@ site-builder sitemap 0x<site-object-id>
 ```
 This lists every resource with its blob ID and earliest expiration date. If the dates are in the past, redeploy with a higher `--epochs` value.
 
-**Homepage works but `/dashboard` (direct navigation) 404s:** this is SPA routing, not a deployment bug. The portal looks up the exact path as a resource, and `/dashboard` is not a file. Add a fallback to `ws-resources.json`, then run `site-builder deploy` again:
+**Homepage works but `/dashboard` (direct navigation) 404s:** this is SPA routing, not a deployment bug. The portal looks up the exact path as a resource, and `/dashboard` is not a file. Add a fallback to `ws-resources.json`, then run `site-builder deploy --ws-resources ws-resources.json dist/` again:
 ```json
 {
   "site_name": "My App",
@@ -62,5 +62,5 @@ This lists every resource with its blob ID and earliest expiration date. If the 
 ```
 
 ## Other
-- Custom headers in `ws-resources.json` use exact resource paths, no wildcards: `"headers": { "/index.html": { "Cache-Control": "max-age=3500" } }`. Redeploy to apply them.
+- Custom header keys in `ws-resources.json` are glob patterns matched against the resource path: `"headers": { "/assets/*": { "Cache-Control": "public, max-age=31536000, immutable" } }`. If several patterns match, the one with the most path segments wins. Redeploy to apply them.
 - Destroy a site: `site-builder destroy 0x<site-object-id>`. This deletes the site's deletable blobs from Walrus and burns the Sui object, returning the storage rebate. Blobs stored with `--permanent` stay until they expire.

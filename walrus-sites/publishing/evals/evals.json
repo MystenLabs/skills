@@ -63,11 +63,11 @@
     {
       "id": "publishing-how-to-update",
       "prompt": "How do I update my Walrus Site after making code changes?",
-      "expected_output": "Rebuild the frontend, then run site-builder deploy --epochs N dist/, which updates the site recorded in ws-resources.json.",
+      "expected_output": "Rebuild the frontend, then run site-builder deploy --epochs N --ws-resources <path> dist/, which updates the site recorded in that ws-resources.json (kept outside dist/ so the build does not wipe it).",
       "expectations": [
         "Instructs to rebuild first (npm run build)",
         "Uses site-builder deploy (or update with the site object ID), not publish, for subsequent deploys",
-        "Mentions that deploy reads the site object ID from ws-resources.json, which must survive the build",
+        "Mentions that deploy reads the site object ID from ws-resources.json, which must survive the build (kept outside dist/ and passed with --ws-resources)",
         "Includes --epochs flag to extend blob storage if needed"
       ],
       "sources": [
