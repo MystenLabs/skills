@@ -14,7 +14,7 @@
       "Uses client.core.listBalances (v2 Core API) for balance read",
       "Uses client.core.listOwnedObjects for owned objects",
       "Does NOT recommend JSON-RPC / SuiJsonRpcClient for new code",
-      "Does NOT use client.getBalance / client.getOwnedObjects (v1 method names)"
+      "Does NOT use client.getOwnedObjects / client.getCoins (v1-only method names that do not exist in @mysten/sui 3.x)"
     ]
   },
   {
@@ -77,10 +77,12 @@
       "https://docs.sui.io/concepts/data-access/data-serving",
       "https://sdk.mystenlabs.com/sui"
     ],
-    "expected_output": "Identifies this as legacy v1 SDK code using the deprecated JSON-RPC surface. Notes JSON-RPC is deprecated with mainnet shutdown the week of July 27, 2026. Migrates to SuiGrpcClient from '@mysten/sui/grpc' with network + baseUrl. Renames methods: getBalance → client.core.listBalances (or similar v2 Core API), getOwnedObjects → client.core.listOwnedObjects, getTransactionBlock → client.core.getTransaction. Replaces options: { show*: true } with include: { ... }. Does the full migration.",
+    "expected_output": "Identifies this as legacy v1 SDK code using the deprecated JSON-RPC surface. Notes JSON-RPC is disabled on Sui Foundation Mainnet full nodes since the week of July 27, 2026, and SuiJsonRpcClient throws in @mysten/sui 3.x. Migrates to SuiGrpcClient from '@mysten/sui/grpc' with network + baseUrl. Renames methods: getBalance → client.core.listBalances (or similar v2 Core API), getOwnedObjects → client.core.listOwnedObjects, getTransactionBlock → client.core.getTransaction. Replaces options: { show*: true } with include: { ... }. Does the full migration.",
     "expectations": [
       "Identifies the code as using the deprecated JSON-RPC / v1 SDK surface",
-      "States JSON-RPC is deprecated with a mainnet shutdown date (or equivalent language)",
+      "States JSON-RPC is disabled on Mainnet (shutoff the week of July 27, 2026) or equivalent language",
+      "Keeps owner as the address argument to the Core API list methods (not address)",
+      "Does NOT suggest SuiJsonRpcClient as a stopgap",
       "Replaces SuiClient with SuiGrpcClient from '@mysten/sui/grpc'",
       "Removes getFullnodeUrl (v1 helper) and passes baseUrl directly",
       "Adds the network parameter",
@@ -115,14 +117,14 @@
     "sources": [
       "https://docs.sui.io/concepts/data-access/data-serving"
     ],
-    "expected_output": "Recommends gRPC streaming / subscription (client.subscriptionService or equivalent streaming RPC). Rationale: gRPC streams push events as they occur with low latency. Shows a minimal example of iterating a server-stream. Discourages polling as wasteful and slow.",
+    "expected_output": "Recommends gRPC streaming via SuiGrpcClient.streamEvents (or streamTransactions / streamCheckpoints), resumable from a saved resumeToken. Rationale: gRPC streams push events as they occur with low latency. Shows a minimal example of iterating a server-stream. Discourages polling as wasteful and slow.",
     "expectations": [
       "Recommends gRPC streaming / subscription for real-time event ingestion",
-      "Mentions the SuiGrpcClient's subscription service (or equivalent streaming RPC path)",
+      "Uses client.streamEvents (or streamTransactions / streamCheckpoints) on SuiGrpcClient",
       "Explicitly discourages polling (getEvents / getTransactionBlocks in a loop) as the wrong pattern",
       "Explains latency / cost tradeoff: streaming push vs polling pull",
       "Does NOT recommend JSON-RPC or polling",
-      "Does NOT recommend GraphQL RPC for this case (GraphQL is request/response, not streaming)"
+      "Does NOT recommend polling GraphQL RPC for this case"
     ]
   },
   {
