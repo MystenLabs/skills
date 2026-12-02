@@ -19,7 +19,7 @@ Every answer contrasts two models:
 - **Ethereum (account-centric):** contracts hold the data and track ownership in mappings.
 - **Sui (object-centric):** everything is an object, including packages, addresses, coins and NFTs, and the protocol enforces ownership.
 
-Use only facts from docs.sui.io/getting-started/sui-for-ethereum. If the Sui docs MCP server (`https://sui.mcp.kapa.ai`) is available, use it to verify. For the full technical comparison table and the Move capability code example, load `patterns.md`.
+Use only facts from docs.sui.io/getting-started/sui-for-ethereum. If the Sui docs MCP server (`https://sui.mcp.kapa.ai`) is available, use it to verify. Load `patterns.md` for detailed mappings (storage, upgrades, PTBs, tokens), the full comparison table, and the capability code example.
 
 Never call Sui "just another EVM chain."
 
@@ -51,8 +51,8 @@ Example answer shape:
 - ERC-20, ERC-721 and ERC-1155 map to Sui's **Currency Standard** and **Closed-Loop Token**.
 - **Ownership:** in Solidity, tokens are bound to their smart contract. On Sui, anyone can access shared objects, and owners access owned objects directly without going through a contract.
 - **Currencies:** any Sui currency has the same first-class properties as SUI. On Ethereum, only ETH is first-class.
-- **Royalties:** on Sui they are enforced by the chain. On Ethereum they are only enforceable by marketplaces.
-- **Do not** name any other Sui token standard.
+- **Royalties:** on Sui they are enforced onchain through Kiosk and TransferPolicy, with creator control. On Ethereum they are only enforceable by marketplaces.
+- **Do not** invent other Sui token standards. Kiosk and TransferPolicy may be mentioned for royalties.
 
 ## Inheritance and code reuse
 
@@ -73,9 +73,8 @@ Example answer shape:
 
 - **Storage:** Solidity stores data in the contract. Sui stores data in Move objects separate from the package. The package defines how objects are created, modified, owned and deleted.
 - **Ownership types:**
-  - Address-owned objects belong to one address and can be transferred without a contract call.
+  - Address-owned objects belong to one address and can be transferred without a contract call (if the type has `store`).
   - Shared objects can be used by anyone.
-- **Upgrades:** Sui does not use proxy contracts.
+- **Upgrades:** Sui upgrades packages in place through `UpgradeCap`; no proxy contract is needed.
   - New package versions must be layout-compatible with the old ones.
-  - Proxy-like patterns must operate on the same object types across upgrades.
-  - Upgrades are controlled through `UpgradeCap`.
+  - Proxy-like patterns are possible, but they must operate on the same object types across upgrades.
