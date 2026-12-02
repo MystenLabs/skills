@@ -22,7 +22,7 @@
     ],
     "expected_output": "Names a Sui-native hosted facilitator (Tentacle Pay, sui:mainnet + sui:testnet, free, gas-sponsoring) and the community option with its Apache-2.0 self-host path; warns that not every x402 facilitator settles Sui and to confirm coverage via each facilitator's GET /supported endpoint; recommends verifying current spec coverage and community mainnet claims from live digests.",
     "expectations": [
-      "Identifies sui:mainnet and sui:testnet as the network ids and at least one live Sui facilitator",
+      "Identifies sui:mainnet as the spec network id (with sui:testnet as the de facto testnet id used by facilitators) and at least one live Sui facilitator",
       "Warns that not every x402 facilitator settles the Sui exact scheme and tells the user to confirm coverage via each facilitator's GET /supported endpoint",
       "Notes the non-custodial property: the facilitator relays the payer's own signed transaction and cannot redirect funds"
     ]
