@@ -143,7 +143,7 @@ const client = new SuiGrpcClient({
 });
 ```
 
-`SuiGrpcClient` reads from a full node and is the only client with real-time streaming subscriptions.
+`SuiGrpcClient` reads from a full node and is the default for real-time streams (`streamEvents`, `streamTransactions`, `streamCheckpoints`); `SuiGraphQLClient` has the same methods.
 
 ### SuiGraphQLClient (for flexible queries)
 
