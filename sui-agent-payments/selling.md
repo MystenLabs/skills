@@ -14,7 +14,7 @@ Wire standard x402 server middleware into your existing service and point it at 
 1. Middleware catches the bare request → responds `402` with payment requirements (price, asset `USDC`, network `sui:mainnet` or `sui:testnet`, your payTo address, facilitator URL).
 2. On retry with a signed payment payload, middleware calls `POST /verify` then `POST /settle` at the facilitator; the facilitator broadcasts the buyer's signed transaction and returns the digest.
 3. Deliver the response with the receipt attached. You keep your own catalog, analytics, receipts, and customer relationship.
-4. Self-host the facilitator itself if you need no third party: Tentacle's `@tentaclepay/sui-x402` (`x402Facilitator` + `ExactSuiScheme` + `FacilitatorSuiSigner`) or the community Apache-2.0 facilitator.
+4. Self-host the facilitator itself if you need no third party: run the community Apache-2.0 facilitator (facilitators.md) or your own implementation of the x402 Sui `exact` scheme.
 
 Path B is what keeps receipts, ledger tooling, and settlement analytics yours. Multi-rail operators answer 402 with several offerings (one per rail) so buyers on any network can pay.
 

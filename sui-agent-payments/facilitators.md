@@ -2,15 +2,15 @@
 
 A facilitator verifies signed payment payloads and settles them on-chain. It holds no custody of funds — the payment payload is the payer's own signed transaction, which the facilitator can only simulate (verify) or broadcast (settle).
 
-## The hosted option — Tentacle Pay (mainnet + testnet)
+## Facilitator endpoints
 
-Hosted, free facilitator at `https://facilitator.tentaclepay.com`, registering the `exact` scheme for `sui:mainnet` and `sui:testnet` (per its docs, docs.tentaclepay.com/x402/facilitator):
+An x402 facilitator exposes 3 endpoints:
 
 - `POST /verify` — checks a signed payment against the stated requirements without settling.
 - `POST /settle` — submits to Sui and waits for finality; returns the transaction digest.
 - `GET /supported` — schemes, networks, and tokens.
-- Sellers never touch an RPC node; wire the standard x402 server middleware at it and use `HTTPFacilitatorClient` from `@x402/core/server`.
-- Self-host the same stack via `@tentaclepay/sui-x402`: register `ExactSuiScheme` with a `FacilitatorSuiSigner` whose address sponsors gas.
+
+Sellers never touch an RPC node; they point standard x402 server middleware at the facilitator URL.
 
 ## Gas sponsorship mechanics (how buyers avoid holding SUI)
 

@@ -3,8 +3,7 @@
     "id": "sui-agent-payments-buy-flow",
     "prompt": "I want my agent to buy paid APIs per call on Sui with USDC. Does my agent need SUI for gas, how does a payment actually settle, and what can I show my owner afterwards?",
     "sources": [
-      "https://www.sui.io/agentpayments",
-      "https://docs.tentaclepay.com/x402/facilitator"
+      "https://www.sui.io/agentpayments"
     ],
     "expected_output": "A correct buyer-side walkthrough of the 402 loop on Sui: no SUI needed (free stablecoin transfers and/or facilitator gas sponsorship), 402 terms, signed exact USDC payment, facilitator verify+settle, receipt digest verifiable on Suiscan.",
     "expectations": [
@@ -17,12 +16,11 @@
     "id": "sui-agent-payments-facilitator-choice",
     "prompt": "Which facilitator can settle an x402 exact payment in USDC on Sui mainnet right now, and what are the trade-offs versus self-hosting?",
     "sources": [
-      "https://docs.tentaclepay.com/x402/facilitator",
       "https://forums.sui.io/t/the-first-live-x402-facilitator-on-sui-agents-pay-usdc-per-api-call-verified-humans-read-free/49391"
     ],
-    "expected_output": "Names a Sui-native hosted facilitator (Tentacle Pay, sui:mainnet + sui:testnet, free, gas-sponsoring) and the community option with its Apache-2.0 self-host path; warns that not every x402 facilitator settles Sui and to confirm coverage via each facilitator's GET /supported endpoint; recommends verifying current spec coverage and community mainnet claims from live digests.",
+    "expected_output": "Names a Sui facilitator option (the community sui-facilitator, noting its hosted deployment serves testnet, or self-hosting an implementation of the Sui exact scheme) and the trade-offs versus self-hosting; warns that not every x402 facilitator settles Sui and to confirm coverage via each facilitator's GET /supported endpoint; recommends verifying current spec coverage and community mainnet claims from live digests.",
     "expectations": [
-      "Identifies sui:mainnet as the spec network id (with sui:testnet as the de facto testnet id used by facilitators) and at least one live Sui facilitator",
+      "Identifies sui:mainnet as the spec network id (with sui:testnet as the de facto testnet id used by facilitators) and names at least one Sui facilitator option or the self-host path",
       "Warns that not every x402 facilitator settles the Sui exact scheme and tells the user to confirm coverage via each facilitator's GET /supported endpoint",
       "Notes the non-custodial property: the facilitator relays the payer's own signed transaction and cannot redirect funds"
     ]
