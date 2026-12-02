@@ -8,7 +8,7 @@ description: >
   between TypeScript and Rust, bundled llms-index.md docs, and how @mysten/sui
   relates to dApp Kit. Use when the user asks "which SDK should I use", names a
   language ("my team uses Go", "is there a Python SDK"), starts a new Sui
-  project or backend, migrates legacy Sui TS code, ports between SDKs, or asks
+  project, migrates legacy Sui TS code, ports between SDKs, or asks
   whether to use @mysten/sui or @mysten/dapp-kit-react.
 ---
 
@@ -24,7 +24,7 @@ description: >
 - **TypeScript defaults:**
   - package `@mysten/sui` (never `@mysten/sui.js`, which is frozen at v1);
   - client `SuiGrpcClient`;
-  - JSON-RPC is deprecated.
+  - JSON-RPC is disabled on Sui Foundation Mainnet full nodes and removed from `@mysten/sui` 3.x.
 - **Before writing TS code,** read `node_modules/@mysten/sui/docs/llms-index.md`.
 - **Never port one SDK's API into another.** If unsure, check the reference files or the Sui docs MCP server (`https://sui.mcp.kapa.ai`).
 
@@ -64,7 +64,7 @@ const client = new SuiGrpcClient({
 ```
 
 - Always pass both `network` and `baseUrl`.
-- `SuiJsonRpcClient` is legacy because JSON-RPC is deprecated; use it only as a migration stopgap.
+- `SuiJsonRpcClient` exists only in 2.x and throws in 3.x. JSON-RPC is disabled on Sui Foundation Mainnet full nodes (since the week of July 27, 2026). Migrate JSON-RPC code to `SuiGrpcClient` or `SuiGraphQLClient`.
 - `SuiGraphQLClient` is for relational queries.
 - Never use `SuiClient` or `getFullnodeUrl`; both are v1 and removed.
 - Extensions attach via `client.$extend(suins(), deepbook({ address }))`. Do not instantiate `SuinsClient` or `DeepBookClient` directly.
@@ -96,6 +96,8 @@ Checklist:
 
 The full mapping table is in `typescript.md`.
 
+These steps also apply to 3.x; on 3.x also follow the sui-3.0 migration notes (`sdk.mystenlabs.com/sui/migrations/sui-3.0`; `SuiJsonRpcClient` removed).
+
 ## Task: Rust PTB build (offline) and porting from TS
 
 - Use `sui_sdk_types` and `sui_transaction_builder`.
@@ -112,7 +114,7 @@ tx.transfer_objects(coins, recipient);
 tx.set_sender(sender);
 tx.set_gas_budget(budget);
 tx.set_gas_price(price);
-tx.add_gas_objects(/* ObjectInput::owned(...) for the gas coin's object ref */);
+tx.add_gas_objects([ObjectInput::owned(gas_id, version, digest)]);
 let transaction = tx.try_build()?;        // offline build
 ```
 Exact imports, argument types and return shapes are in `rust.md`. The cross-SDK table is in `mapping.md`.
