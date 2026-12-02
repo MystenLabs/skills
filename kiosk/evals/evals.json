@@ -28,7 +28,7 @@
         "The response explains that PLACED items are withdrawable, borrowable (mutable and immutable), and listable",
         "The response explains that LOCKED items are non-withdrawable but mutable-borrowable and listable",
         "The response explains that LISTED items only support immutable borrows and cannot be modified",
-        "The response explains that LISTED EXCLUSIVELY items are extension-managed via kiosk::list_with_purchase_cap",
+        "The response explains that LISTED EXCLUSIVELY items are listed via kiosk::list_with_purchase_cap and the PurchaseCap holder controls the sale",
         "The response explains that kiosk::lock requires an associated TransferPolicy"
       ],
       "sources": [

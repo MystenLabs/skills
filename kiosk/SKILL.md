@@ -34,7 +34,7 @@ For a full integration or a code review, load both files.
 | PLACED | yes | immutable + mutable | yes |
 | LOCKED | no | immutable + mutable | yes |
 | LISTED | yes (`take` delists it), unless also LOCKED | immutable only; no modification | already listed |
-| LISTED EXCLUSIVELY | no | immutable only | extension-managed (`list_with_purchase_cap`) |
+| LISTED EXCLUSIVELY | no | immutable only | no (already listed via `list_with_purchase_cap`; the `PurchaseCap` holder controls the sale) |
 
 ## Borrowing
 - `kiosk::borrow` (immutable) and `kiosk::borrow_mut` (mutable) require a Move module.
