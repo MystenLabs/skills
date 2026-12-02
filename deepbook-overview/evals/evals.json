@@ -68,9 +68,10 @@
     {
       "id": "deepbook-overview-mainnet-ids",
       "prompt": "What is the current DeepBook V3 mainnet package ID and what is the SUI/USDC pool ID?",
-      "expected_output": "The v6 package ID and the SUI/USDC pool object ID from the contract information page.",
+      "expected_output": "The latest mainnet package ID (v9, from Published.toml / SDK constants), the original package ID used in type names, and the SUI/USDC pool object ID.",
       "expectations": [
-        "The response provides the v6 package ID: 0x337f4f4f6567fcd778d5454f27c16c70e2f274cc6377ea6249ddf491482ef497",
+        "The response provides the latest (v9) package ID: 0xbca0cefe720330e7bb4f2283438b68de6a0e656688db4ac90d61e71fe6151fe8",
+        "The response distinguishes the original package ID used in type names (0x2c8d603bc51326b8c13cef9dd07031a408a48dddb541963357661df5d3204809) and says to check Published.toml or the SDK constants before integrating",
         "The response provides the SUI/USDC pool ID: 0xe05dafb5133bcffb8d59f4e12465dc0e9faeaa05e3e342a08fe135800e3e4407",
         "The response mentions the SUI/USDC pool has 1 bps taker fee and 0 bps maker fee"
       ],
