@@ -39,10 +39,10 @@
     {
       "id": "sui-install-update-not-taking-effect",
       "prompt": "I ran suiup update sui@testnet and it says it downloaded v1.70.2, but sui --version still shows v1.62.0. What's going on?",
-      "expected_output": "An explanation that current suiup update sets the new version as the default, so an outdated suiup is the likely cause; update suiup and switch to the new version.",
+      "expected_output": "An explanation that current suiup update sets the new version as the default, so the likely cause is an outdated suiup (update suiup and switch to the new version) or another sui earlier on PATH (check which sui or suiup doctor).",
       "expectations": [
-        "The response explains that suiup update sets the new version as the default in suiup 0.0.14 and later, so an older suiup is the likely cause",
-        "The response suggests suiup self update, then suiup switch sui@testnet",
+        "The response explains that suiup update sets the new version as the default in suiup 0.0.14 and later, and names an older suiup or another sui earlier on PATH (which sui, suiup doctor) as the likely cause; either cause is acceptable",
+        "If it names an old suiup as the cause, the response suggests suiup self update, then suiup switch sui@testnet",
         "The response explains the switch command syntax: binary@network (e.g., sui@testnet, not 'suiup switch sui testnet v1.70.2')",
         "The response suggests suiup show to verify the current default and installed versions",
         "The response does not suggest nonexistent commands like 'suiup use' or 'suiup set' (suiup default set is valid)"

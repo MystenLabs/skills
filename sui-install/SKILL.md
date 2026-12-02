@@ -22,7 +22,7 @@ suiup is the recommended installer and version manager:
 ```bash
 curl -sSfL https://raw.githubusercontent.com/MystenLabs/suiup/main/install.sh | sh
 suiup install sui@testnet    # or sui@mainnet: the CLI must match the target network
-sui --version                # verify (install sets the new version as the default)
+sui --version                # verify (suiup 0.1.1+ sets the new version as the default)
 ```
 
 **Windows:** `curl | sh` needs a Unix shell. Run it in WSL, or use Chocolatey instead.
@@ -35,7 +35,7 @@ The CLI version must match the target network. Each network runs a specific prot
 
 `suiup update sui@testnet` (or `sui@mainnet`) downloads the latest release and makes it the default (suiup 0.0.14 and later). Verify with `sui --version`.
 
-If `sui --version` still shows the old version, suiup itself is probably older than 0.0.14:
+If `sui --version` still shows the old version, suiup itself is probably older than 0.0.14, or another `sui` comes earlier on `PATH` (check `which sui` or `suiup doctor`). For an old suiup:
 
 ```bash
 suiup self update            # update suiup itself
@@ -54,7 +54,7 @@ This warning means the local CLI is older than the network. **Never tell the use
 
 ## "command not found"
 
-`suiup install` sets the installed version as the default, so the usual cause is that suiup's default binary directory is not on `PATH`. Run `suiup show` to confirm the binary is installed and `suiup which` to see where default binaries live (`~/.local/bin` on macOS/Linux). Add that directory to `PATH` as the installer instructs (`export PATH="$HOME/.local/bin:$PATH"` in `~/.zshrc` or `~/.bashrc`, then restart the shell). It must come before any other directory holding an older copy. `suiup doctor` checks both. Do not suggest reinstalling.
+`suiup install` sets the installed version as the default (suiup 0.1.1 and later; on older suiup run `suiup self update`, then `suiup switch <binary>@testnet`), so the usual cause is that suiup's default binary directory is not on `PATH`. Run `suiup show` to confirm the binary is installed and `suiup which` to see where default binaries live (`~/.local/bin` on macOS/Linux). Add that directory to `PATH` as the installer instructs (`export PATH="$HOME/.local/bin:$PATH"` in `~/.zshrc` or `~/.bashrc`, then restart the shell). It must come before any other directory holding an older copy. `suiup doctor` checks both. Do not suggest reinstalling.
 
 ## Optional tools (install only when asked)
 
