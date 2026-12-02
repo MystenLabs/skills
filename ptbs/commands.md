@@ -17,7 +17,7 @@ Returns:    []
 - All object arguments must have `key + store`.
 - Address can be a `Pure` input or a `Result` (e.g., the return of a `MoveCall` that produces an address).
 - TS SDK: `tx.transferObjects([coin1, coin2], tx.pure.address(to))`.
-- The one case where `tx.gas` can be passed by value: `tx.transferObjects([tx.gas], to)` transfers the entire remaining gas balance.
+- `tx.gas` can be passed by value only in `tx.transferObjects([tx.gas], to)` (transfers the entire remaining gas balance) or a `0x2::coin::send_funds` call.
 - Do **not** include shared objects — sharing is permanent; such a tx will fail at commit.
 
 ## `SplitCoins`

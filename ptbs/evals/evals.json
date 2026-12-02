@@ -85,9 +85,9 @@
       "https://docs.sui.io/concepts/transactions/prog-txn-blocks",
       "https://docs.sui.io/develop/transactions/ptbs/building-ptb"
     ],
-    "expected_output": "Identifies two bugs. (1) tx.gas is passed by value to the deposit moveCall where the function probably expects Coin<SUI> (or &mut Coin<SUI>) — tx.gas can only be used by reference, never by value, except in transferObjects. The fix is to splitCoins off tx.gas first: const [payment] = tx.splitCoins(tx.gas, [tx.pure.u64(amount)]); and pass payment. (2) Even after fixing, if deposit takes the coin by value the gas coin would be consumed and the subsequent transferObjects([tx.gas], ...) would reference a moved value. Corrected version uses splitCoins for a payment coin and either leaves gas alone or transfers it separately.",
+    "expected_output": "Identifies two bugs. (1) tx.gas is passed by value to the deposit moveCall where the function probably expects Coin<SUI> (or &mut Coin<SUI>) — tx.gas can only be used by reference, never by value, except in transferObjects or sui::coin::send_funds. The fix is to splitCoins off tx.gas first: const [payment] = tx.splitCoins(tx.gas, [tx.pure.u64(amount)]); and pass payment. (2) Even after fixing, if deposit takes the coin by value the gas coin would be consumed and the subsequent transferObjects([tx.gas], ...) would reference a moved value. Corrected version uses splitCoins for a payment coin and either leaves gas alone or transfers it separately.",
     "expectations": [
-      "Identifies that tx.gas cannot be used by value as a moveCall argument (only by reference, except in transferObjects)",
+      "Identifies that tx.gas cannot be used by value as a moveCall argument (only by reference, except in transferObjects or sui::coin::send_funds)",
       "Recommends tx.splitCoins(tx.gas, [amount]) to derive an owned coin for the deposit",
       "Notes the order/move issue: even if the first bug is fixed naively by passing tx.gas by reference, passing tx.gas by value to transferObjects after it's been borrowed must come after all other uses",
       "Does NOT suggest fetching a separate Coin<SUI> object via RPC as the primary fix"

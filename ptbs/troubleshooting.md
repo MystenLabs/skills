@@ -95,7 +95,7 @@ Sources: [gas budgets](https://docs.sui.io/develop/transaction-payment/gas-in-su
 - Gas coin disappears mid-PTB.
 
 **Causes:**
-- Passing `tx.gas` by value to anything except `transferObjects`.
+- Passing `tx.gas` by value to anything except `transferObjects` or `0x2::coin::send_funds`.
 - Using `tx.gas` after it was passed by value to `transferObjects` — it's gone.
 
 **Fix:**
