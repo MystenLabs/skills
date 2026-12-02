@@ -64,7 +64,7 @@ const client = new SuiGrpcClient({
 ```
 
 - Always pass both `network` and `baseUrl`.
-- `SuiJsonRpcClient` exists only in 2.x and throws in 3.x. JSON-RPC is disabled on Sui Foundation Mainnet full nodes (since the week of July 27, 2026). Migrate JSON-RPC code to `SuiGrpcClient` or `SuiGraphQLClient`.
+- `SuiJsonRpcClient` (from `@mysten/sui/jsonRpc`) throws on construction in 3.x; JSON-RPC is disabled on Sui Foundation Mainnet full nodes since the week of July 27, 2026. Migrate to `SuiGrpcClient`/`SuiGraphQLClient`.
 - `SuiGraphQLClient` is for relational queries.
 - Never use `SuiClient` or `getFullnodeUrl`; both are v1 and removed.
 - Extensions attach via `client.$extend(suins(), deepbook({ address }))`. Do not instantiate `SuinsClient` or `DeepBookClient` directly.
