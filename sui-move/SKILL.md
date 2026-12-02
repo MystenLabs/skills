@@ -1,9 +1,10 @@
 ---
 name: sui-move
 description: >
-  Writes, reviews, and debugs Sui Move smart contracts. Use when the user asks
-  about struct abilities (key, store, copy, drop), UID, TxContext, ctx.epoch(),
-  epoch timestamps or the Clock object, init functions, One-Time Witness (OTW),
+  Writes, reviews, and debugs Sui Move smart contracts. Use when writing,
+  reviewing, or debugging any Sui Move code, or when the user asks about struct
+  abilities (key, store, copy, drop), UID, TxContext, ctx.epoch(), epoch
+  timestamps or the Clock object, init functions, One-Time Witness (OTW),
   publishing or upgrading a package and the UpgradeCap, destroying objects
   without drop, emitting or subscribing to events, or creating a fungible token
   / currency and coin operations (mint, burn, split, join/merge). For object
@@ -16,24 +17,24 @@ description: >
 ## Quick start
 
 ```move
-module example::item {
-    use sui::event;
+module example::item;
 
-    public struct Item has key, store { id: UID, value: u64 }
-    public struct ItemCreated has copy, drop { id: ID }
+use sui::event;
 
-    fun init(ctx: &mut TxContext) { /* runs once at publish: create caps/registries */ }
+public struct Item has key, store { id: UID, value: u64 }
+public struct ItemCreated has copy, drop { id: ID }
 
-    public fun create(value: u64, ctx: &mut TxContext): Item {
-        let item = Item { id: object::new(ctx), value };
-        event::emit(ItemCreated { id: object::id(&item) });
-        item
-    }
+fun init(_ctx: &mut TxContext) { /* runs once at publish: create caps/registries */ }
 
-    public fun destroy(item: Item) {
-        let Item { id, value: _ } = item;
-        id.delete();
-    }
+public fun create(value: u64, ctx: &mut TxContext): Item {
+    let item = Item { id: object::new(ctx), value };
+    event::emit(ItemCreated { id: object::id(&item) });
+    item
+}
+
+public fun destroy(item: Item) {
+    let Item { id, value: _ } = item;
+    id.delete();
 }
 ```
 
@@ -97,6 +98,7 @@ Checklist:
 Checklist:
 - [ ] Define the OTW struct for the module.
 - [ ] In `init`, call `coin::create_currency` with the OTW, decimals, symbol, name, description, and an optional icon URL.
+  - `coin::create_currency` is `#[deprecated]`. New code should call `coin_registry::new_currency_with_otw(otw, decimals, symbol, name, description, icon_url, ctx)`, which returns `(CurrencyInitializer<T>, TreasuryCap<T>)`, then `initializer.finalize(ctx)`, which returns a `MetadataCap<T>`.
 - [ ] Keep the returned `TreasuryCap` (for minting and burning). Handle the returned `CoinMetadata`.
 - [ ] Mint with `coin::mint` using the TreasuryCap. Burn with `coin::burn`.
 - [ ] Split a coin in two with `coin::split`. Merge two coins of the same type with `coin::join`.
@@ -105,7 +107,8 @@ SUI itself is a coin: `Coin<SUI>` (`0x2::sui::SUI`).
 
 ## Reference and related skills
 
-- `move.md`: full language details, security checklist, admin rotation, deny lists, advanced patterns.
+- `move.md`: `internal::Permit<T>`, `type_name` deprecations, Clock, `transfer::receive`, `#[error]` constants, field privacy, macro gotchas, `&` vs `&mut` on shared objects, admin rotation, deny lists and regulated coins, and a security review checklist.
 - `events-coins.md`: event and coin API details.
 - When available, verify details with the Sui docs MCP server (`https://sui.mcp.kapa.ai`).
+- Writing or reviewing a complete contract: also load `naming-conventions`, `modern-move-syntax`, `composable-move-functions`.
 - Separate skills: `object-model`, `ptbs`, `frontend-apps`, `sui-move-project`, `modern-move-syntax`, `composable-move-functions`, `move-unit-testing`, `naming-conventions`.
