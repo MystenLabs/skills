@@ -2,7 +2,7 @@
 name: sui-ts-sdk-backend
 description: >
   Builds Sui backend services and autonomous agents with the TypeScript SDK
-  (@mysten/sui v2) without the Sui CLI. Covers keypair creation, testnet faucet
+  (@mysten/sui v2 or later; current is 3.x) without the Sui CLI. Covers keypair creation, testnet faucet
   funding, SuiGrpcClient setup, transaction building, signing and execution,
   publishing and upgrading Move packages from code, sponsored transactions and
   gas stations, high-throughput executors, AWS/GCP KMS signing, and multisig.
@@ -20,7 +20,7 @@ description: >
 
 # Sui TypeScript SDK — Backend & Agent Patterns
 
-Always use `@mysten/sui` v2, never the deprecated `@mysten/sui.js`. Never tell the user to use the Sui CLI for these tasks.
+Always use `@mysten/sui` (v2 or later; current is 3.x), never the deprecated `@mysten/sui.js`. Do not route these tasks to the Sui CLI. The exception is publishing: it needs bytecode from `sui move build` (run locally, in CI, or by a build service). See `publishing.md`.
 
 For exact signatures, open the reference file named in each section; do not guess an API. When the Sui docs MCP server (`https://sui.mcp.kapa.ai`) is available, use it to verify answers.
 
@@ -36,7 +36,7 @@ const address = keypair.toSuiAddress();
 // Fund on testnet: call requestSuiFromFaucetV2 with getFaucetHost('testnet') and `address`
 // (exact call in bootstrap.md)
 
-const client = new SuiGrpcClient({ network: 'testnet' });
+const client = new SuiGrpcClient({ network: 'testnet', baseUrl: 'https://fullnode.testnet.sui.io:443' });
 ```
 
 `SuiGrpcClient` is the default client. Use `SuiGraphQLClient` only for relational queries. `bootstrap.md` covers the other key types (Secp256k1, Secp256r1) and `suiprivkey` import/export.
@@ -64,7 +64,7 @@ Use `@mysten-incubation/sponsor`, with `createSponsor` on the backend. Details a
 
 Checklist:
 - [ ] Use client-builds, the recommended flow. The client builds the full transaction bytes, then sends them to the backend.
-- [ ] The backend validates and co-signs. Add application-specific checks beyond `defaults()`: authentication, allowlists and rate limits.
+- [ ] The backend validates and co-signs. Add application-specific checks beyond `defaults()`: authentication, allowlists and rate limits. `defaults()` alone permits arbitrary Move calls that can drain the sponsor (see `sponsorship.md`).
 - [ ] For address-balance sponsorship, set an empty gas payment and set the gas owner to the sponsor.
 - [ ] If the sender transfers their own tokens, set `useGasCoin: false` on `tx.coin()`/`tx.balance()`. Never use `splitCoins(tx.gas, ...)`, because `tx.gas` belongs to the sponsor.
 - [ ] Handle three result kinds: `Rejected` (the sponsor refused), `FailedTransaction` (executed but aborted, gas consumed), and `Transaction` (success).
