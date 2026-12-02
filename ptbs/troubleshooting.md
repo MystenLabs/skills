@@ -19,26 +19,25 @@ Source: https://docs.sui.io/develop/testing-debugging/common-errors · https://d
 
 **Fix:** the Move source or toolchain is wrong. Not a PTB-layer issue. Rebuild the package with a matching `sui` CLI version and fix the flagged module.
 
-## `"Failed to sign transaction by a quorum of validators because one or more of its objects is reserved for another transaction."`
+## `"Object … already locked by a different transaction"` or `"Transaction needs to be rebuilt because object … is unavailable for consumption"`
 
-**Cause:** another inflight transaction is already using an object version your transaction also needs. If enough validators have already reserved that object version for a different transaction, your transaction cannot also reserve it.
+**Cause:** another transaction used the same owned object version as yours. Consensus orders both, and only the first one in consensus order executes; the others are rejected. The object is not blocked: once the first transaction executes, the object is at a newer version that new transactions can use.
 
-**Fix:** wait for the first transaction to finish, then rebuild or re-sign your transaction so it uses the latest object references. For related operations, combine them into one PTB. For parallel execution, use SDK helpers (`SerialTransactionExecutor`, `ParallelTransactionExecutor`) that manage gas coins and object dependencies.
-
-## `"Failed to sign transaction … objects is equivocated until the next epoch."`
-
-**Cause:** competing transactions used the same mutable owned object version and validator reservations were split so that no transaction could obtain quorum. The affected object version is unavailable until the next epoch.
-
-**Fix:** wait for the next epoch (~24h on mainnet), then rebuild the transaction using current object references. Avoid submitting multiple concurrent transactions that use the same mutable owned object version. Use independent owned objects for parallel work, combine related operations into one PTB, or use SDK helpers that manage gas coins and object dependencies.
+**Fix:** wait for the first transaction to finish, then rebuild your transaction so it uses the latest object references. Avoid submitting multiple concurrent transactions that use the same mutable owned object version. For related operations, combine them into one PTB. For parallel execution, use independent owned objects or SDK helpers (`SerialTransactionExecutor`, `ParallelTransactionExecutor`) that manage gas coins and object dependencies.
 
 ## `"No valid gas coins found for the transaction."`
 
-**Cause:** the sender has no `Coin<SUI>` sufficient to cover `gas_budget × gas_price`, or all their SUI coins are already used as non-gas inputs.
+**Cause:** the builder could not select a usable gas-payment source. Coin selection can fail when no eligible SUI coins remain, including when those coins are already ordinary transaction inputs.
+
+`gas_budget` / `setGasBudget` is already in **MIST**. Do not multiply it by gas price again. Check the gas owner's funds; a sponsor can be the gas owner.
 
 **Fix:**
-- Fund the address.
-- Don't pass your only SUI coin as a `tx.object(...)` input — use `tx.gas` for gas and split from it.
-- Lower `setGasBudget` if artificially high.
+- Check the gas owner's SUI address balance as well as eligible coin objects. Having no `Coin<SUI>` objects does not necessarily prevent gas payment.
+- For a backend using a supported SDK/network, `tx.setGasPayment([])` selects address-balance gas. That balance must cover the budget and any SUI withdrawn from it. See [address-balance gas](building.md#paying-gas-from-address-balance).
+- Do not use the same coin as both gas payment and an ordinary object input. Splitting from `tx.gas` is an option for sender-paid spending; with sponsorship, it spends the sponsor's funds.
+- Lower an excessive budget only after checking the transaction still fits. Do not shrink a required budget merely to fit available funds.
+
+Sources: [gas budgets](https://docs.sui.io/develop/transaction-payment/gas-in-sui), [gas-payment configuration](https://sdk.mystenlabs.com/sui/transactions/offline).
 
 ## `ServerError(-32002)`
 
