@@ -28,7 +28,7 @@ If you are unsure about an API, query the Sui docs MCP server (`https://sui.mcp.
 
 ## Rules
 
-1. **Gas coin.** `tx.gas` may be used by value only in `transferObjects`; everywhere else it is used by reference. To get an owned `Coin<SUI>`, write `const [coin] = tx.splitCoins(tx.gas, [tx.pure.u64(n)])`. Do not fetch a separate coin over RPC for this. If `tx.gas` is transferred by value, that `transferObjects` must come after every other use of `tx.gas`.
+1. **Gas coin.** `tx.gas` may be used by value only in `transferObjects` or `sui::coin::send_funds`; everywhere else it is used by reference. To get an owned `Coin<SUI>`, write `const [coin] = tx.splitCoins(tx.gas, [tx.pure.u64(n)])`. Do not fetch a separate coin over RPC for this. If `tx.gas` is passed by value, that command must come after every other use of `tx.gas`.
 2. **Wallet-signed flows.** Do not call `setGasBudget`, `setGasPrice` or `setGasPayment`, and do not call `tx.build()`. Pass the `Transaction` instance to the wallet so the wallet can dry-run and select coins. If you must serialize, use `await tx.toJSON()`. Set gas yourself only in backend-signed flows.
 3. **Sponsored flow.** Follow these steps in order:
    1. The app calls `tx.build({ client, onlyTransactionKind: true })`. A full build is wrong here.
@@ -51,10 +51,10 @@ If you are unsure about an API, query the Sui docs MCP server (`https://sui.mcp.
 - `setGasBudget(n)` sets the **total MIST** the transaction may spend. Do not multiply it by gas price. `setGasBudget(10_000_000)` is 0.01 SUI. With 20,000,000 MIST (0.02 SUI) of eligible gas coins, the budget is covered, so there is no reason to shrink it. Covering the budget is only a funding check; it does not prove the transaction will execute successfully.
 - A transaction that exceeds its budget aborts and is still charged. In backend flows, prefer the SDK's dry-run auto-budget.
 
-## Address-balance gas and `tx.balance` (@mysten/sui v2)
+## Address-balance gas and `tx.balance`
 
 - `tx.setGasPayment([])` (empty payment) pays gas from the gas owner's **addressBalance**. No `Coin<SUI>` has to be created. The addressBalance must cover the full budget **plus** any withdrawals the program makes from that same balance. For example, a 0.05 SUI budget and a 0.2 SUI withdrawal need 0.25 SUI, and 1 SUI is enough.
 - coinBalance and total balance are **not** addressBalance. A wallet with 1 SUI only in coin objects and zero addressBalance cannot use `setGasPayment([])`, because the empty-payment form does not convert or draw from coins.
 - An offline build of an address-paid transaction must supply chain, validity/expiration and nonce metadata. An online build with a client resolves these automatically.
-- `tx.balance({ balance: 1_000_000n, type: SUI_TYPE })` produces a `Balance` to pass into a Move call. Do not use `coinType`/`owner` arguments. It is neither a balance query (use `client.getBalance`) nor a gas selector (use `tx.setGasPayment([])`). Building a transaction offline does not prove that real funds are sufficient.
+- `tx.balance({ balance: 1_000_000n, type: '0x2::sui::SUI' })` produces a `Balance` to pass into a Move call; `type` defaults to SUI and can be omitted. Do not use `coinType`/`owner` arguments. It is neither a balance query (use `client.getBalance`) nor a gas selector (use `tx.setGasPayment([])`). Building a transaction offline does not prove that real funds are sufficient.
 - For a plain SUI transfer, the supported forms are: split the gas coin and call `transferObjects` (the default), `tx.coin` plus `transferObjects`, or `tx.balance` plus `balance::send_funds` with `tx.pure.address(recipient)`.

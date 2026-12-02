@@ -163,7 +163,7 @@
     ],
     "expected_output": "The PTB helper creates a Balance value for program spending; it is not a query or gas selector. It takes balance and optional type/useGasCoin, while client.getBalance reads and setGasPayment([]) selects address-balance gas.",
     "expectations": [
-      "Uses tx.balance({ balance: 1_000_000n, type: SUI_TYPE }) or equivalent supported arguments, not coinType/owner.",
+      "Uses tx.balance({ balance: 1_000_000n, type: '0x2::sui::SUI' }) (or omits type, which defaults to SUI) or equivalent supported arguments, not coinType/owner.",
       "Distinguishes client.getBalance from tx.balance and from tx.setGasPayment([]).",
       "Does not treat offline construction as proof of sufficient real funds."
     ]
