@@ -7,7 +7,8 @@ description: >
   ephemeral keys, nonce, max_epoch, salt or the proving service, how a zkLogin
   address is derived or whether it changes, what happens if a JWT or salt
   leaks, which OpenID providers are supported on Mainnet/Testnet/Devnet, how to
-  integrate zkLogin into an app, or how to verify zkLogin signatures offchain.
+  integrate zkLogin into an app, how to verify zkLogin signatures offchain,
+  or debugging expired sessions or proof errors.
 ---
 
 # zkLogin
@@ -50,9 +51,11 @@ Session rules:
 ## Task: derive / reason about an address
 
 ```
-addr_seed = Poseidon_BN254(hashed key claim name, key claim value (sub), aud, hashed user_salt)
-address   = Blake2b_256(zk_login_flag, iss length, iss, addr_seed)
+addr_seed = Poseidon_BN254(kc_name_F, kc_value_F, aud_F, Poseidon_BN254(user_salt))
+zk_login_address = Blake2b_256(zk_login_flag, iss_L, iss, addr_seed)
 ```
+
+Each `*_F` is `hashBytesToField(...)` of the key claim name, key claim value (sub) or aud (see `architecture.md`). `iss_L` is the length of `iss`. The `Poseidon_BN254` hash used here will change with the zkLogin v2 migration.
 
 - Always state that `zk_login_flag` = **0x05** is the domain separator.
 - The address is permanent. It changes only if sub, iss, aud or user_salt changes.
@@ -94,5 +97,6 @@ Checklist (code for each step is in `integration.md`):
 Offchain signature verification. List all four methods:
 1. the Sui TypeScript SDK
 2. the GraphQL endpoint
-3. the Sui Keytool CLI: `sui keytool zk-login-sig-verify ...`. Copy the full example with its flags from `integration.md` into the answer.
+3. the Sui Keytool CLI. Give the full command with its flags:
+   `sui keytool zk-login-sig-verify --sig $ZKLOGIN_SIG --bytes $BYTES --intent-scope 3 --network devnet --cur-epoch 3`
 4. a self-hosted verifier
