@@ -37,6 +37,8 @@ edition = "2024"
 devnet = "<chain-id from sui client chain-identifier>"
 ```
 
+Devnet and localnet chain IDs change when the network resets; for those, prefer `sui client test-publish` or update the entry after a reset.
+
 These framework dependency lines are all wrong and fail the build. Delete the whole line; never "fix" the rev or URL:
 
 ```toml

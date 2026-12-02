@@ -26,7 +26,7 @@
         "The response explains that published addresses are now tracked in Published.toml, not inside Move.toml",
         "The response explains that if the user migrated from the old format, they need to ensure Published.toml exists with the correct published-at and upgrade-capability",
         "The response does not tell the user to manually edit Move.toml with a published-at field (that's the old format)",
-        "The response mentions that the UpgradeCap object ID is needed for the upgrade command"
+        "The response says `sui client upgrade` reads the UpgradeCap ID from `upgrade-capability` in Published.toml, or takes it via `--upgrade-capability`/`-c` if missing"
       ],
       "sources": [
         "https://docs.sui.io/develop/publish-upgrade-packages/upgrade"
