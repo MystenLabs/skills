@@ -12,13 +12,13 @@ description: >
 
 # Sui Bridge
 
-Facts come only from https://docs.sui.io/concepts/tokenomics/sui-bridging. If the Sui docs MCP server (`https://sui.mcp.kapa.ai`) is available, use it to verify details. More detail, such as security architecture and audits, is in `overview.md`.
+Facts come only from https://docs.sui.io/onchain-finance/fungible-tokens/sui-bridging. If the Sui docs MCP server (`https://sui.mcp.kapa.ai`) is available, use it to verify details. `overview.md` has more detail: coin types, the WETH address on Ethereum, security architecture and audits.
 
 ## Facts
 
 - **What it is:** The native bridge for Sui, built into its core architecture. Users bridge tokens at bridge.sui.io.
 - **Governance:** Sui validators operate and govern the bridge. Transfers and governance actions require validator signatures that reach a threshold of voting power.
-- **Supported assets:** WBTC, LBTC, ETH, WETH, USDT. No other tokens can be bridged.
+- **Supported assets:** WBTC, LBTC, ETH, WETH, USDT. No other tokens can be bridged through Sui Bridge.
 - **Global limiter:** Caps the total asset value leaving the bridge within 24 hours.
   - Ethereum → Sui: $16 million per day.
   - Sui → Ethereum: $7 million per day.
@@ -30,6 +30,7 @@ Facts come only from https://docs.sui.io/concepts/tokenomics/sui-bridging. If th
   - Sui Bridge package ID: `0xb`
   - Sui Bridge object ID: `0x9`
   - Ethereum contract address: `0xda3bD1fE1973470312db04551B65f401Bc8a92fD`
+  - ETH coin type on Sui: `0xd0e89b2af5e4910726fbcd8b8dd37bb79b29e5f83f7491bca830e94f7f226d29::eth::ETH`
 - **Transfer parameters:** There is no minimum transfer requirement. The minimal value is 0.00000001 ETH/WETH because ETH/WETH use 8-decimal precision on the bridge.
 - **Audits:** The code is open source. OtterSec and Zellic audited it.
 
