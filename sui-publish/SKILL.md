@@ -41,7 +41,7 @@ Publishing returns:
 - Inspect any created object with `sui client object <OBJECT_ID>`.
 - Call a function with `sui client call --package <PACKAGE_ID> --module <MODULE> --function <FN>`.
 
-**Ephemeral publish:** `sui client test-publish --build-env testnet` builds for the given environment but publishes a real copy on the **active** network (usually localnet or devnet), runs `init`, and pays gas. It records addresses in `Pub.<env>.toml` (or `--pubfile-path`), not `Published.toml`. `--build-env` is required the first time, when the pubfile does not exist yet. Upgrade an ephemeral copy with `sui client test-upgrade`.
+**Ephemeral publish:** `sui client test-publish --build-env testnet` builds for the given environment but publishes a real copy on the **active** network (usually localnet or devnet), runs `init`, and pays gas. It records addresses in `Pub.<active-env>.toml`, named after the active CLI environment alias (for example `Pub.localnet.toml`), or in `--pubfile-path`, not in `Published.toml`. `--build-env` is required the first time, when the pubfile does not exist yet. Upgrade an ephemeral copy with `sui client test-upgrade`.
 
 **Hello-world starter:** in `sui-stack-hello-world/move/hello-world`, run `sui move build && sui client publish`. Put the resulting package ID in `ui/src/constants.ts` as `TESTNET_HELLO_WORLD_PACKAGE_ID`. Do not publish a separate counter package, and do not create a second project directory.
 
@@ -54,7 +54,7 @@ sui client switch --env mainnet
 sui client publish
 ```
 
-Packages define `testnet` and `mainnet` environments implicitly. For devnet or localnet, either add the environment to `[environments]` in `Move.toml`, or use `sui client test-publish --build-env testnet`.
+Packages define `testnet` and `mainnet` environments implicitly. For devnet, either add a `devnet` entry (chain ID from `sui client chain-identifier`) to `[environments]` in `Move.toml`, or use `sui client test-publish --build-env testnet`. For localnet, use `test-publish`.
 
 `Published.toml` tracks published addresses for every environment, so do not delete it. If you see "Your package is already published", that environment already has an entry: use `sui client upgrade` to upgrade it, or, to publish a fresh copy on the same network, remove only that environment's `[published.<env>]` entry.
 
@@ -105,7 +105,7 @@ tx.moveCall({ target: '0x5678...::module::my_function' }); // latest ID
 
 ## Serializing for external / multisig signing
 
-`--serialize-unsigned-transaction` outputs base64 transaction bytes instead of executing (`--serialize-signed-transaction` outputs signed bytes for the active key). A multisig publish or upgrade:
+`--serialize-unsigned-transaction` outputs base64 transaction bytes instead of executing (`--serialize-signed-transaction` outputs bytes signed by the sender's key in the keystore). A multisig publish or upgrade:
 
 ```bash
 sui client publish --sender <MULTISIG_ADDRESS> --serialize-unsigned-transaction
@@ -123,7 +123,7 @@ sui client switch --env localnet
 
 - `--force-regenesis` resets all on-chain state on every restart.
 - `--with-faucet` starts a local faucet at `127.0.0.1:9123` (POST `/v2/gas`). `sui client faucet` also works.
-- Add a `localnet` entry to `[environments]` in `Move.toml` to use `sui client publish`, or use `sui client test-publish --build-env testnet`.
+- Use `sui client test-publish --build-env testnet` on localnet. Do not add `localnet` to `[environments]`: its chain ID changes on every regenesis.
 - Localnet suits offline development and rapid iteration on publish, upgrade and `init` flows.
 
 ## Debugging dry runs

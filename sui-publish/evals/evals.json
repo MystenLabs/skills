@@ -27,7 +27,7 @@
         "The response instructs the user to switch environments: sui client switch --env devnet",
         "The response explains that Published.toml tracks published addresses per environment",
         "The response mentions getting Devnet tokens from the faucet before publishing",
-        "The response explains that devnet is not a default package environment, so the user must add it to [environments] in Move.toml or use sui client test-publish --build-env testnet",
+        "The response explains that devnet is not a default package environment, so the user must add a devnet entry (chain ID from sui client chain-identifier) to [environments] in Move.toml or use sui client test-publish --build-env testnet",
         "The response does not suggest deleting Published.toml (it tracks every environment)"
       ],
       "sources": [
