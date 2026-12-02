@@ -21,7 +21,7 @@ Pay-per-call agent payments on Sui follow the 402 pattern: the client requests a
 
 ## Sui-specific reminders
 
-- **Buyers never need SUI.** Gas is sponsored by the facilitator or free (Sui settles stablecoin transfers natively at zero cost). The buyer's cost is the service price in USDC — nothing else.
+- **Buyers usually don't hold SUI.** A plain transfer of an allowlisted stablecoin (USDC among them) at or above the per-token minimum (`0.01` on mainnet) can settle gasless; it must use only the restricted set of balance/coin transfer calls that gasless transactions allow. Sub-minimum payments, other coins, and anything outside that command set need the facilitator to sponsor gas. Either way the buyer's cost is the service price in USDC.
 - **Sellers pay nothing to receive.** The payer's transaction covers gas; a payTo address costs nothing to create and nothing to own.
 - Every payment on Sui is its own object-level transaction with its own digest — receipts are per-call and independently verifiable.
 - Read chain state via GraphQL or gRPC. The public Sui JSON-RPC endpoint has been retired; older code calling it fails with `-32601`.

@@ -12,10 +12,10 @@ Hosted, free facilitator at `https://facilitator.tentaclepay.com`, registering t
 - Sellers never touch an RPC node; wire the standard x402 server middleware at it and use `HTTPFacilitatorClient` from `@x402/core/server`.
 - Self-host the same stack via `@tentaclepay/sui-x402`: register `ExactSuiScheme` with a `FacilitatorSuiSigner` whose address sponsors gas.
 
-## Gas sponsorship mechanics (why buyers need no SUI)
+## Gas sponsorship mechanics (how buyers avoid holding SUI)
 
 - A Sui transaction names a sender and a gas owner separately. In a sponsored payment the buyer is the sender, the facilitator is the gas owner.
-- Sui settles stablecoin transfers natively at zero cost at or above the token's native minimum (e.g. `0.01` USDC), so those payments need no sponsorship at all — `gasPrice = 0`, empty gas payment.
+- Sui settles gasless transfers of allowlisted stablecoins (USDC among them) at or above the per-token minimum (`0.01` on mainnet), so those payments need no sponsorship — `gasPrice = 0`, empty gas payment. Gasless transactions may contain only `SplitCoins`, `MergeCoins`, and Move calls to a fixed set of `sui::balance` / `sui::coin` / funds-accumulator functions (such as `send_funds`, `redeem_funds`, `split`, `into_balance`, `put`) on allowlisted token types; `TransferObjects`, any other Move call, or a `Receiving` input disqualifies the transaction.
 - Sub-cent stablecoin payments and non-stablecoin coins draw gas from the facilitator's address balance. The buyer signs first; the facilitator co-signs the same bytes — fully asynchronous, no pre-flight round trip, no fund redirection possible.
 - Sponsors can rotate across an address pool to spread load.
 
