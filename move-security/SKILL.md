@@ -103,9 +103,10 @@ Answer in this order:
 For example, `public fun draw_winner(lottery: &mut Lottery, rng: &mut RandomGenerator, ...)` fails twice: it is `public`, and it accepts the generator. The correct shape:
 
 ```move
-entry fun draw_winner(lottery: &mut Lottery, r: &Random, ctx: &mut TxContext) {
+entry fun draw_winner(_lottery: &mut Lottery, r: &Random, ctx: &mut TxContext) {
     let mut gen = r.new_generator(ctx);
     // use gen here, or pass to public(package)/private helpers
+    let _winner = gen.generate_u64();
 }
 ```
 
