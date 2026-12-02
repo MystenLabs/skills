@@ -17,7 +17,7 @@ The ratio changes with market price movements (oracle-valued, not execution pric
 
 ## Four risk thresholds
 
-All thresholds are stored per-pool in the `MarginRegistry` and set by governance. The ordering always holds: `liquidation < target_liquidation <= min_borrow < min_withdraw`.
+All thresholds are stored per-pool in the `MarginRegistry` and set by governance. Move enforces `liquidation < min_borrow < min_withdraw` and `liquidation < target_liquidation`.
 
 | Threshold | Typical value | Controls |
 |-----------|--------------|----------|
@@ -124,7 +124,7 @@ Liquidation becomes permissionless when `risk_ratio <= liquidation_risk_ratio`. 
 
 1. Liquidator checks eligibility via `can_liquidate`
 2. Capital sourced from shared liquidation vault
-3. `margin_manager::liquidate` repays part of the borrower's debt
+3. `margin_manager_upgraded::liquidate` repays part of the borrower's debt
 4. Liquidator receives collateral reward (typically 2%)
 5. Margin pool receives additional reward (typically 3%)
 6. Position restored toward `target_liquidation_risk_ratio` (partial liquidation)

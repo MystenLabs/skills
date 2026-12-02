@@ -8,7 +8,7 @@
       "expected_output": "An explanation of risk_ratio = total_assets / total_debt, the four thresholds (min withdraw, min borrow, target liquidation, liquidation), and what each controls.",
       "expectations": [
         "The response defines risk ratio as total_assets / total_debt",
-        "The response explains all four thresholds and their ordering: liquidation < target_liquidation <= min_borrow < min_withdraw",
+        "The response explains all four thresholds and their enforced ordering: liquidation < min_borrow < min_withdraw, and liquidation < target_liquidation",
         "The response explains that min borrow ratio determines maximum leverage",
         "The response mentions that liquidation is permissionless with no grace period",
         "The response notes that thresholds are governance-set and should be read on-chain"

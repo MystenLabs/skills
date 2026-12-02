@@ -17,10 +17,10 @@ description: >
 ## Quick start
 
 - **Risk ratio = `total_assets / total_debt`.** It gates every operation.
-- **Read thresholds on-chain** (`readRiskParams`). Governance sets them; never hardcode them.
-- **Reuse the MarginManager** for a pool (`findMarginManagerId`). Never create one per session.
-- **Pass Pyth `PriceInfoObject`s** to every margin operation. Stale prices cause reverts.
-- **Place orders via the pool proxy** with `place_limit_order_v2` / `place_market_order_v2`. `clientOrderId` must be a numeric string (u64).
+- **Read thresholds on-chain** (`readRiskParams`, a helper in `trading-workflow.md` wrapping SDK getters such as `getMinWithdrawRiskRatio` / `getLiquidationRiskRatio`). Governance sets them; never hardcode them.
+- **Reuse the MarginManager** for a pool (`findMarginManagerId`, a `trading-workflow.md` helper over the SDK's `getMarginManagerIdsForOwner`). Never create one per session.
+- **Pass upgraded Pyth `PriceInfoObject`s** to every oracle-taking margin operation. Stale prices cause reverts.
+- **Place orders via `pool_proxy_upgraded::place_limit_order_v2` / `place_market_order_v2`** (the SDK routes there). The legacy `pool_proxy::*_v2` entries (and `margin_manager::deposit`/`liquidate`; use `margin_manager_upgraded::*`) abort with `EDeprecatedUseUpgradedPyth`. `clientOrderId` must be a numeric string (u64).
 
 Source of truth: https://docs.sui.io/onchain-finance/deepbook/deepbook-margin and the deepbookv3 repo (`packages/deepbook_margin`). If available, verify with the Sui docs MCP server (`https://sui.mcp.kapa.ai`). Do not borrow assumptions from other leverage protocols.
 
@@ -28,9 +28,9 @@ Source of truth: https://docs.sui.io/onchain-finance/deepbook/deepbook-margin an
 
 Risk ratio = `total_assets / total_debt`. It falls when prices move against the position or when interest accrues.
 
-Thresholds are per pool, stored in the MarginRegistry and set by governance. Ordering:
+Thresholds are per pool, stored in the MarginRegistry and set by governance. Move enforces:
 
-`liquidation < target_liquidation <= min_borrow < min_withdraw`
+`liquidation < min_borrow < min_withdraw` and `liquidation < target_liquidation`
 
 | Threshold | Effect |
 |---|---|
@@ -57,12 +57,12 @@ Per-pool parameters are in `risk-model.md`.
 Copy this checklist:
 
 ```
-- [ ] findMarginManagerId for the SUI/USDC pool; create a manager only if none exists (one manager per pool)
-- [ ] readRiskParams → min_borrow, min_withdraw, liquidation thresholds
-- [ ] readBorrowLiquidity → confirm the pool can lend the amount
+- [ ] findMarginManagerId (trading-workflow.md helper) for the SUI/USDC pool; create a manager only if none exists (one manager per pool)
+- [ ] readRiskParams (helper) → min_borrow, min_withdraw, liquidation thresholds
+- [ ] readBorrowLiquidity (helper) → confirm the pool can lend the amount
 - [ ] Deposit collateral
 - [ ] Borrow, sized from the min borrow ratio (not trial and error)
-- [ ] Place the order via pool proxy (_v2), numeric-string clientOrderId, fresh Pyth prices
+- [ ] Place the order via pool_proxy_upgraded (_v2), numeric-string clientOrderId, fresh upgraded Pyth prices
 - [ ] Monitor the risk ratio; to close: reduce-only order → repay → withdraw
 ```
 
@@ -93,7 +93,7 @@ Example status readout to show users:
 
 ```
 Risk ratio: 1.42  (liquidation 1.10 · target 1.25 · min borrow 1.25 · min withdraw 2.00)
-Status: WARNING ZONE — borrowing and withdrawals blocked; 22% price drop to liquidation
+Status: CAUTION — withdrawals blocked (below 2.00); borrowing allowed (above 1.25); ~22% adverse move to liquidation (1.42 → 1.10)
 ```
 
-(The values above are illustrative. Read the real thresholds with `readRiskParams`.)
+(The values above are illustrative. Read the real thresholds with `readRiskParams` or the SDK getters.)
