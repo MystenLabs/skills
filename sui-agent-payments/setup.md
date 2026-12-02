@@ -2,7 +2,7 @@
 
 ## What you need as a buyer
 
-- **USDC on Sui.** Funded by an exchange withdrawal or a wallet flow that delivers USDC on Sui. You do not need SUI for gas in the flows below (sponsored or free stablecoin transfers).
+- **USDC on Sui.** Funded by an exchange withdrawal or a wallet flow that delivers USDC on Sui. You usually do not need SUI for gas: the facilitator sponsors gas, or a USDC transfer at or above the gasless minimum (`0.01` on mainnet) settles gasless. See `facilitators.md` for the limits.
 - **Identity:** the owner keeps the wallet; the agent acts as a delegated signer with a scoped key. The rail supports platform-custodied delegate keys or bring-your-own — a leaked delegate key can only spend inside the grant's on-chain limits.
 - **Rail MCP registration (when the rail directory is open to you):** register the rail's MCP server with your coding agent (Claude Code, Codex, and similar). Per the rail's own docs, the agent gets six tools: check access, discover, pay, fetch receipts, connect, disconnect.
 
