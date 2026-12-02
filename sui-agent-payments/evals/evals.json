@@ -34,11 +34,11 @@
       "https://www.sui.io/agentpayments",
       "https://www.sui.io/agentpayments/directory"
     ],
-    "expected_output": "Presents both paths: front-door listing on the rail (endpoint + price + description; verify the live listing status — it was invite-only/testnet-only as of 2026-10-23) versus self-hosted 402 middleware pointed at a Sui facilitator, which keeps receipts and analytics with the seller.",
+    "expected_output": "Presents both paths: front-door listing on the rail (endpoint + price + description; check sui.io/agentpayments for the rail's current status before relying on it) versus self-hosted 402 middleware pointed at a Sui facilitator, which keeps receipts and analytics with the seller.",
     "expectations": [
       "Describes the front-door path without requiring the seller to modify their service",
       "Describes the self-hosted 402 path including the facilitator wiring and receipt attachment",
-      "Carries the dated status caveat and tells the seller to re-check the live rail pages before committing"
+      "Tells the seller to check sui.io/agentpayments for current status before committing"
     ]
   },
   {
