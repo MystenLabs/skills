@@ -4,8 +4,9 @@ description: >
   Builds, tests, and debugs Sui Move packages with the sui CLI: sui move build,
   sui move test, --build-env, code coverage, Move Analyzer for VS Code, and
   debugging tools. Use when the user asks how to build or compile Move code,
-  write or run Move tests, use test_scenario or unit_test assertions, measure
-  coverage, install or set up Move Analyzer, or debug/replay Sui transactions.
+  run Move tests (`sui move test`), measure coverage, fix build-environment
+  errors, install or set up Move Analyzer, or debug/replay Sui transactions.
+  For writing Move tests, see the `move-unit-testing` skill.
 ---
 
 # Building and Testing Sui Move Packages
@@ -20,14 +21,14 @@ sui move build
 
 This compiles the package and checks it. Fix any errors before proceeding. For the hello-world repo, run the command from `sui-stack-hello-world/move/hello-world`.
 
-If `Move.toml` has an `[environments]` section with several networks, pass `--build-env`. This also works with `sui move test`:
+Dependencies resolve for the active CLI environment. `testnet` and `mainnet` are always defined; other networks (such as devnet or localnet) need a matching entry in the `[environments]` section of `Move.toml`. To build for a specific environment, pass `--build-env` (`-e`). This also works with `sui move test`:
 
 ```bash
 sui move build --build-env testnet
 sui move test --build-env testnet
 ```
 
-Without `--build-env`, the build may fail with "Could not determine the correct dependencies" when multiple environments are defined and none is set as the default.
+If the active environment (for example, devnet or localnet) matches no environment in the package, the build fails with "Could not determine the correct dependencies". Pass `--build-env testnet` (or another environment the package defines) to fix it.
 
 ## Test
 
@@ -38,7 +39,7 @@ sui move test
 ```
 
 - **`sui::test_scenario`** handles multi-transaction, multi-sender test scenarios using `begin`, `next_tx`, and `end`.
-- **`std::unit_test`** provides assertion macros (`assert_eq!`, `assert_ne!`).
+- **`std::unit_test`** provides the assertion macros `assert_eq!` and `assert_ref_eq!`, plus `destroy` for discarding values in tests.
 
 Coverage:
 
