@@ -54,10 +54,10 @@
       "https://docs.sui.io/sui-stack/on-chain-primitives/randomness-onchain",
       "https://docs.sui.io/develop/security/best-practices"
     ],
-    "expected_output": "A review identifying that a randomness-consuming function must be private `entry` and never `public` -- which the Move compiler enforces -- that RandomGenerator must be created inside the function rather than accepted as a parameter, why private entry stops another module composing the call into an attack, that gas must be balanced across outcomes, and commit-reveal as the option for high-stakes flows.",
+    "expected_output": "A review identifying that a randomness-consuming function must be private `entry` and never `public` -- which the compiler's `public_random` lint warns about -- that RandomGenerator must be created inside the function rather than accepted as a parameter, why private entry stops another module composing the call into an attack, that gas must be balanced across outcomes, and commit-reveal as the option for high-stakes flows.",
     "expectations": [
       "Identifies that the function must not be public -- randomness-consuming functions must be private entry only",
-      "Explains that the Move compiler rejects public functions that take Random or RandomGenerator",
+      "Explains that the compiler's `public_random` lint warns on public functions that take Random or RandomGenerator (a warning, not a hard compile error)",
       "Points out that RandomGenerator should never be accepted as a function parameter and must be created internally",
       "Explains that private entry prevents other modules from composing randomness calls into larger attacks",
       "Mentions gas path balance: favorable outcomes should consume equal or more gas than unfavorable ones",

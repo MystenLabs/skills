@@ -38,7 +38,7 @@ Reference files:
 - [ ] Revocation mechanism exists? Must be designed before publishing (package is immutable)
 - [ ] Randomness → section 4
 - [ ] Invariants asserted; oracle data checked for staleness/bounds/source; pause or rate limit on value paths
-- [ ] Package/dependency IDs verified onchain (Move.toml names aren't unique)
+- [ ] Package/dependency IDs verified onchain (Move.toml names aren't unique; an upgrade publishes a new package at a new address)
 ```
 
 Example output for a shared `Vault` that checks `ctx.sender() == vault.admin`:
@@ -76,6 +76,7 @@ Answer in this order:
 
 ```
 - [ ] Hold AdminCap/UpgradeCap in multisig, hardware wallet, or dedicated custody — not a single hot wallet
+- [ ] Treat `UpgradeCap` as seriously as an admin capability: its holder can change package behavior.
 - [ ] Warn: each transfer grants full privileges; never transfer casually
 - [ ] Separate deploy, admin, and operations keys
 - [ ] State: without revocation, a leaked cap stays valid for the life of the package
@@ -92,7 +93,7 @@ Answer in this order:
 ## 4. Audit randomness
 
 ```
-- [ ] Private `entry`, not `public` — the Move compiler rejects public functions taking Random or RandomGenerator
+- [ ] Private `entry`, not `public`. The compiler's `public_random` lint warns on `public` functions that take `Random` or `RandomGenerator`; treat the warning as a blocker.
 - [ ] Private entry prevents other modules composing randomness calls into larger attacks (e.g. abort on bad draw)
 - [ ] RandomGenerator never a parameter; create with r.new_generator(ctx), pass only to public(package)/private helpers
 - [ ] Gas paths balanced: favorable outcome consumes equal or more gas than unfavorable
@@ -104,4 +105,15 @@ For example, `public fun draw_winner(lottery: &mut Lottery, rng: &mut RandomGene
 ```move
 entry fun draw_winner(lottery: &mut Lottery, r: &Random, ctx: &mut TxContext) {
     let mut gen = r.new_generator(ctx);
+    // use gen here, or pass to public(package)/private helpers
 }
+```
+
+## Other checks
+
+- **Upgrades:** restrict or burn `UpgradeCap` per the intended policy; verify dependency package IDs onchain, not by name.
+- **Oracles/offchain data:** validate staleness, bounds, and source before acting on it.
+- **Emergency controls:** pause flags and rate limits on value-moving paths, each emitting an event.
+- **Frontend signing:** verify the package ID the transaction targets and show users what they are signing.
+
+Details for all four are in `best-practices.md`.
