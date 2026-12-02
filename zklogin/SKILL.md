@@ -55,7 +55,7 @@ addr_seed = Poseidon_BN254(kc_name_F, kc_value_F, aud_F, Poseidon_BN254(user_sal
 zk_login_address = Blake2b_256(zk_login_flag, iss_L, iss, addr_seed)
 ```
 
-Each `*_F` is `hashBytesToField(...)` of the key claim name, key claim value (sub) or aud (see `architecture.md`). `iss_L` is the length of `iss`. The `Poseidon_BN254` hash used here will change with the zkLogin v2 migration.
+Each `*_F` is `hashBytesToField(...)` of the key claim name, key claim value (sub) or aud (see `architecture.md`). `iss_L` is the length of `iss`.
 
 - Always state that `zk_login_flag` = **0x05** is the domain separator.
 - The address is permanent. It changes only if sub, iss, aud or user_salt changes.
