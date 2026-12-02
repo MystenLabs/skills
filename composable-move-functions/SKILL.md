@@ -79,8 +79,8 @@ public fun timed_action(app: &mut App, cap: &AppCap, value: u8, clock: &Clock, c
 
 ```bash
 sui client ptb \
-  --move-call @pkg::module::create_thing --assign thing \
-  --transfer-objects "[thing]" @<your-address-or-alias>
+  --move-call <PACKAGE_ID>::module::create_thing --assign thing \
+  --transfer-objects "[thing]" @<YOUR_ADDRESS>
 ```
 
 If the function is called frequently from the CLI, provide an `entry` wrapper.
