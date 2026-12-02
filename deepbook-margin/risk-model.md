@@ -24,7 +24,7 @@ All thresholds are stored per-pool in the `MarginRegistry` and set by governance
 | Min withdraw risk ratio | 2.0 | Withdrawals blocked below this |
 | Min borrow risk ratio | 1.25–1.5 | Borrowing blocked below this; sets max leverage |
 | Target liquidation risk ratio | 1.25–1.5 | Liquidation restores position to this level |
-| Liquidation risk ratio | 1.0–1.2 | Permissionless liquidation triggered at or below this |
+| Liquidation risk ratio | 1.0–1.2 | Permissionless liquidation triggered below this (strictly `<`) |
 
 ## Leverage calculation
 
@@ -118,7 +118,7 @@ Both borrower and supplier positions use share-based accounting where accrual in
 
 ### Trigger
 
-Liquidation becomes permissionless when `risk_ratio <= liquidation_risk_ratio`. There is no grace period and no protocol intervention.
+Liquidation becomes permissionless when `risk_ratio < liquidation_risk_ratio`. There is no grace period and no protocol intervention.
 
 ### Process
 

@@ -20,7 +20,7 @@ description: >
 - **Read thresholds on-chain** (`readRiskParams`, a helper in `trading-workflow.md` wrapping SDK getters such as `getMinWithdrawRiskRatio` / `getLiquidationRiskRatio`). Governance sets them; never hardcode them.
 - **Reuse the MarginManager** for a pool (`findMarginManagerId`, a `trading-workflow.md` helper over the SDK's `getMarginManagerIdsForOwner`). Never create one per session.
 - **Pass upgraded Pyth `PriceInfoObject`s** to every oracle-taking margin operation. Stale prices cause reverts.
-- **Place orders via `pool_proxy_upgraded::place_limit_order_v2` / `place_market_order_v2`** (the SDK routes there). The legacy `pool_proxy::*_v2` entries (and `margin_manager::deposit`/`liquidate`; use `margin_manager_upgraded::*`) abort with `EDeprecatedUseUpgradedPyth`. `clientOrderId` must be a numeric string (u64).
+- **Place orders via `pool_proxy_upgraded::place_limit_order_v2` / `place_market_order_v2`** (the SDK routes there). The legacy oracle-taking entries in `pool_proxy` and `margin_manager` (for example `deposit`, `withdraw`, `borrow_*`, `liquidate`, `place_*_v2`) abort with `EDeprecatedUseUpgradedPyth`; call the same-named function in `pool_proxy_upgraded` / `margin_manager_upgraded`. `clientOrderId` must be a numeric string (u64).
 
 Source of truth: https://docs.sui.io/onchain-finance/deepbook/deepbook-margin and the deepbookv3 repo (`packages/deepbook_margin`). If available, verify with the Sui docs MCP server (`https://sui.mcp.kapa.ai`). Do not borrow assumptions from other leverage protocols.
 
@@ -37,7 +37,7 @@ Thresholds are per pool, stored in the MarginRegistry and set by governance. Mov
 | Min withdraw (typically 2.0) | Withdrawals are blocked below it |
 | Min borrow | Borrowing is blocked below it; **defines maximum leverage** |
 | Target liquidation | Liquidation restores the ratio to this level |
-| Liquidation | At or below it, **anyone can liquidate, with no grace period**. Liquidator gets about 2% of collateral; the pool gets about 3% |
+| Liquidation | Below it (strictly `<`), **anyone can liquidate, with no grace period**. Liquidator gets about 2% of collateral; the pool gets about 3% |
 
 Leverage tables and liquidation detail are in `risk-model.md`.
 
@@ -93,7 +93,7 @@ Example status readout to show users:
 
 ```
 Risk ratio: 1.42  (liquidation 1.10 · target 1.25 · min borrow 1.25 · min withdraw 2.00)
-Status: CAUTION — withdrawals blocked (below 2.00); borrowing allowed (above 1.25); ~22% adverse move to liquidation (1.42 → 1.10)
+Status: CAUTION — withdrawals blocked (below 2.00); borrowing allowed while the post-borrow ratio stays ≥ 1.25; ~22% drop in the risk ratio to liquidation (1.42 → 1.10; equals the price drop for a SUI-collateral / USDC-debt long)
 ```
 
 (The values above are illustrative. Read the real thresholds with `readRiskParams` or the SDK getters.)
