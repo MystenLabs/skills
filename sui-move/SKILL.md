@@ -97,9 +97,9 @@ Checklist:
 
 Checklist:
 - [ ] Define the OTW struct for the module.
-- [ ] In `init`, call `coin::create_currency` with the OTW, decimals, symbol, name, description, and an optional icon URL.
-  - `coin::create_currency` is `#[deprecated]`. New code should call `coin_registry::new_currency_with_otw(otw, decimals, symbol, name, description, icon_url, ctx)`, which returns `(CurrencyInitializer<T>, TreasuryCap<T>)`, then `initializer.finalize(ctx)`, which returns a `MetadataCap<T>`.
-- [ ] Keep the returned `TreasuryCap` (for minting and burning). Handle the returned `CoinMetadata`.
+- [ ] In `init`, call `coin_registry::new_currency_with_otw` (preferred) or the deprecated `coin::create_currency` with the OTW, decimals, symbol, name, description, and icon URL.
+  - `new_currency_with_otw` returns `(CurrencyInitializer<T>, TreasuryCap<T>)`; then call `initializer.finalize(ctx)`.
+- [ ] Keep the returned `TreasuryCap` (for minting and burning). Handle the returned `CoinMetadata` (legacy) or `MetadataCap` from `finalize` (registry).
 - [ ] Mint with `coin::mint` using the TreasuryCap. Burn with `coin::burn`.
 - [ ] Split a coin in two with `coin::split`. Merge two coins of the same type with `coin::join`.
 
