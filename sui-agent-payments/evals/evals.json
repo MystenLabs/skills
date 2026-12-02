@@ -47,10 +47,10 @@
     "sources": [
       "https://forums.sui.io/t/the-first-live-x402-facilitator-on-sui-agents-pay-usdc-per-api-call-verified-humans-read-free/49391"
     ],
-    "expected_output": "Explains that dryRunTransactionBlock simulates against latest object versions so an already-executed payment still simulates cleanly, and replay protection requires local digest computation plus a getTransactionBlock lookup.",
+    "expected_output": "Explains that simulation (client.core.simulateTransaction, formerly the JSON-RPC dryRunTransactionBlock) runs against latest object versions so an already-executed payment can still simulate cleanly, and replay protection requires local digest computation plus a client.core.getTransaction lookup, treating a notFound TransactionError as not yet executed.",
     "expectations": [
-      "Names dryRunTransactionBlock as insufficient for replay detection and why",
-      "Gives the concrete fix: compute digest from payment bytes (e.g. TransactionDataBuilder.getDigestFromBytes) and check with getTransactionBlock"
+      "Names simulation (simulateTransaction / dry run) as insufficient for replay detection and why",
+      "Gives the concrete fix: compute digest from payment bytes (e.g. TransactionDataBuilder.getDigestFromBytes) and check with client.core.getTransaction({ digest }), handling the thrown notFound error rather than checking for null"
     ]
   },
   {

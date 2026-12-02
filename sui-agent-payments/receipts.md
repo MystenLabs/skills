@@ -12,13 +12,13 @@ The community stack (x402-sui-stack, x402-pilot) ships exactly this as a conform
 
 ## Replay-protection pitfall (the one that bites integrators)
 
-`dryRunTransactionBlock` simulates against the latest object versions — **an already-executed payment still simulates cleanly**, so dry-run alone cannot detect replays (documented in the Sui facilitator forum thread, 2026-07/08).
+Simulation (`client.core.simulateTransaction`, the successor to the retired JSON-RPC `dryRunTransactionBlock`) runs against the latest object versions — **an already-executed payment can still simulate cleanly**, so simulation alone cannot detect replays (documented in the Sui facilitator forum thread, 2026-07/08).
 
 Correct protection:
 
-1. Compute the digest locally from the payment bytes (`TransactionDataBuilder.getDigestFromBytes`).
-2. Look it up with `getTransactionBlock`.
-3. If found, the payment already executed — treat as a replay, do not settle again.
+1. Compute the digest locally from the payment bytes (`TransactionDataBuilder.getDigestFromBytes` from `@mysten/sui/transactions`).
+2. Look it up with `client.core.getTransaction({ digest })` (gRPC or GraphQL client). It throws a `TransactionError` with `reason: 'notFound'` when the digest is unknown, rather than returning `null`.
+3. If found, the payment already executed — treat as a replay, do not settle again. If not found, proceed to settle.
 
 ## Read chain state the surviving way
 
@@ -31,8 +31,17 @@ The public Sui JSON-RPC endpoint has been retired — old snippets calling it fa
 - Refund only through refundable-offer semantics (RefundVault with a decision window); an ordinary immediate payment is final.
 
 ```js
-// Sketch: replay-safe verify (facilitator implementers)
+// Sketch: replay-safe verify (facilitator implementers), @mysten/sui 3.x
+import { TransactionError } from '@mysten/sui/client';
+import { TransactionDataBuilder } from '@mysten/sui/transactions';
+
 const digest = TransactionDataBuilder.getDigestFromBytes(paymentBytes);
-const tx = await client.getTransactionBlock({ digest, options: { showEffects: true } });
-if (tx) return { replay: true, alreadySettledDigest: digest };
+try {
+  await client.core.getTransaction({ digest });
+  // Found: the payment already executed.
+  return { replay: true, alreadySettledDigest: digest };
+} catch (error) {
+  if (!(error instanceof TransactionError && error.reason === 'notFound')) throw error;
+  // Not found: not yet executed, safe to settle.
+}
 ```
