@@ -24,12 +24,12 @@ Items in a Kiosk exist in one of four states:
 |-------|-------------|----------------|------------------|----------|
 | **PLACED** | Yes | Yes | Yes | Yes |
 | **LOCKED** | No | Yes | Yes | Yes |
-| **LISTED** | No | No | Yes | No (can delist) |
-| **LISTED EXCLUSIVELY** | No | No | No | Extension-managed |
+| **LISTED** | Yes (`take` delists it), unless also LOCKED | No | Yes | No (can delist) |
+| **LISTED EXCLUSIVELY** | No | No | Yes | Extension-managed |
 
 - **PLACED**: Set via `kiosk::place`. Items are withdrawable, borrowable (mutable and immutable), and listable.
 - **LOCKED**: Set via `kiosk::lock`. Items are non-withdrawable but mutable-borrowable and listable. Requires an associated TransferPolicy.
-- **LISTED**: Set via `kiosk::list`. Items are immutably borrowable only. Modifications are prohibited. Can be delisted.
+- **LISTED**: Set via `kiosk::list`. Items are immutably borrowable only. Modifications are prohibited. Can be delisted, or taken (which removes the listing) unless also LOCKED.
 - **LISTED EXCLUSIVELY**: Extension-managed via `kiosk::list_with_purchase_cap`.
 
 ## Placing items
@@ -38,7 +38,7 @@ Items in a Kiosk exist in one of four states:
 
 ## Taking items
 
-`kiosk::take` returns the asset to the owner. Unavailable for listed items.
+`kiosk::take` returns the asset to the owner. Taking a listed item removes its listing. Unavailable for LOCKED or exclusively listed items.
 
 ## Locking items
 
