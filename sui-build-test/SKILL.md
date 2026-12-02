@@ -4,9 +4,10 @@ description: >
   Builds, tests, and debugs Sui Move packages with the sui CLI: sui move build,
   sui move test, --build-env, code coverage, Move Analyzer for VS Code, and
   debugging tools. Use when the user asks how to build or compile Move code,
-  run Move tests (`sui move test`), measure coverage, fix build-environment
-  errors, install or set up Move Analyzer, or debug/replay Sui transactions.
-  For writing Move tests, see the `move-unit-testing` skill.
+  write or run Move tests (`sui move test`), use test_scenario or unit_test
+  assertions, measure coverage, fix build-environment errors, install or set
+  up Move Analyzer, or debug/replay Sui transactions. For in-depth test
+  writing, see the `move-unit-testing` skill.
 ---
 
 # Building and Testing Sui Move Packages
@@ -21,7 +22,7 @@ sui move build
 
 This compiles the package and checks it. Fix any errors before proceeding. For the hello-world repo, run the command from `sui-stack-hello-world/move/hello-world`.
 
-Dependencies resolve for the active CLI environment. `testnet` and `mainnet` are always defined; other networks (such as devnet or localnet) need a matching entry in the `[environments]` section of `Move.toml`. To build for a specific environment, pass `--build-env` (`-e`). This also works with `sui move test`:
+Dependencies resolve for the active CLI environment. `testnet` and `mainnet` are always defined; other networks (such as devnet or localnet) need a matching entry in the `[environments]` section of `Move.toml`. Devnet and localnet chain IDs change when the network resets; for those, prefer `sui client test-publish` or update the entry after a reset. To build for a specific environment, pass `--build-env` (`-e`). This also works with `sui move test`:
 
 ```bash
 sui move build --build-env testnet
