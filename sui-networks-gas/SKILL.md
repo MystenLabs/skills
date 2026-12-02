@@ -31,7 +31,7 @@ If available, use the Sui docs MCP server (`https://sui.mcp.kapa.ai`) to verify 
 
 `--gas-budget` is the maximum the user is willing to pay. If execution exceeds it, the transaction fails and part of the budget is still charged. Gas prices can vary per epoch; query the current gas price via RPC.
 
-Do not state specific gas prices, costs, or numeric examples. Point the user to the RPC or the docs instead.
+Do not quote current gas prices or the cost of a specific transaction; query the reference gas price. Documented protocol constants (1 SUI = 10^9 MIST, min/max budget) are fine.
 
 ## Epochs
 
@@ -43,6 +43,6 @@ An epoch is a period during which the validator set and the gas price stay const
 In Move, `ctx.epoch()` returns the current epoch number and `ctx.epoch_timestamp_ms()` returns the epoch start time. These are Sui epochs, not Walrus storage epochs or epochs on other chains.
 
 ## Rules and common mistakes
-- Always pass `--gas-budget` when submitting transactions from the CLI.
+- `--gas-budget` (in MIST) caps what you pay; if you omit it, the CLI dry-runs the transaction to estimate a budget.
 - Change networks with `sui client switch --env <ENV>`, not by editing `client.yaml`. Check with `sui client active-env` before publishing so you don't hit Mainnet by mistake.
 - Out of gas on Testnet/Devnet: get free tokens from the faucet (see `sui-client`).
