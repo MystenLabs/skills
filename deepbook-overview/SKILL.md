@@ -49,14 +49,14 @@ A Pool is one market as a Sui shared object, built from three components:
 ## Mainnet addresses
 
 - Latest package (**v9**, `published-at` in `deepbookv3/packages/deepbook/Published.toml`, and the SDK's mainnet `DEEPBOOK_PACKAGE_ID`): `0xbca0cefe720330e7bb4f2283438b68de6a0e656688db4ac90d61e71fe6151fe8`. Move calls target this ID.
-- Original package (v1, `original-id`): `0x2c8d603bc51326b8c13cef9dd07031a408a48dddb541963357661df5d3204809`. Type names (`Pool`, `BalanceManager`, events) always use this ID.
-- The package upgrades often. Check `Published.toml` or the SDK constants (`@mysten/deepbook-v3` `utils/constants.ts`) before integrating; calls through a disabled version abort with `EPackageVersionDisabled`.
+- Original package (v1, `original-id`): `0x2c8d603bc51326b8c13cef9dd07031a408a48dddb541963357661df5d3204809`. Types defined in v1 (`Pool`, `BalanceManager`, and the original events) use this ID; types added by later upgrades use the ID of the version that introduced them.
+- The package upgrades often. Check `Published.toml` or the SDK constants (`@mysten/deepbook-v3` `utils/constants.ts`) before integrating; pool calls through a disabled version abort with `EPackageVersionDisabled`.
 - SUI/USDC pool: `0xe05dafb5133bcffb8d59f4e12465dc0e9faeaa05e3e342a08fe135800e3e4407` (**1 bps taker, 0 bps maker**)
 
 Give full IDs without truncating them. For any other address, load `contract-info.md`. Never guess an ID.
 
 ## Pitfalls
 
-- Fund the BalanceManager with DEEP for fees on non-whitelisted pools, or trades fail.
+- On non-whitelisted pools, fees are paid in DEEP by default (`payWithDeep: true`): fund the BalanceManager with DEEP, or orders fail. Otherwise set `payWithDeep: false` to pay in the input token at a 25% premium.
 - Fees are set by governance and can change each epoch. Read them onchain; don't hardcode them.
 - Reference pools and coins by SDK pool/coin keys, not hardcoded IDs.
