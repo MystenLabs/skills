@@ -115,7 +115,7 @@ await signAndExecute(tx);
 
 - **Base to quote:** `base_in` must be positive; `quote_in` must be zero
 - **Quote to base:** `quote_in` must be positive; `base_in` must be zero
-- A `deepAmount` (the Move `deep_in`) is necessary to cover trading fees — overestimating is safe since unused DEEP is returned
+- `deepAmount` (the Move `deep_in`) pays trading fees in DEEP; overestimating is safe since unused DEEP is returned. With `deepAmount: 0` on a non-whitelisted pool, the fee is taken from the input coin at a 25% premium.
 - Whitelisted pools (DEEP/SUI, DEEP/USDC) have 0% fees, so `deepAmount` can be 0
 
 ### Swap with BalanceManager

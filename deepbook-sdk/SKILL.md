@@ -79,6 +79,6 @@ Price must respect the pool's tick size and quantity must respect its lot size. 
 3. Reuse one BalanceManager. Never create one per run.
 4. Size deposits to the wallet balance. The SDK checks at build time and throws `Insufficient balance` before the transaction is submitted.
 5. Do not use `POST_ONLY` for taker orders, because a crossing `POST_ONLY` order aborts with `EPOSTOrderCrossesOrderbook`.
-6. On non-whitelisted pools, the BalanceManager must hold DEEP for fees, or trades fail.
+6. On non-whitelisted pools, when paying with DEEP (the default), the BalanceManager must hold DEEP for fees, or trades fail.
 7. Self-matching: `selfMatchingOption` defaults to `SelfMatchingOptions.SELF_MATCHING_ALLOWED`, which lets your taker orders fill against your own resting orders. Set `SelfMatchingOptions.CANCEL_TAKER` or `SelfMatchingOptions.CANCEL_MAKER` to prevent this.
 8. On localnet/sandbox, the market maker rebalances about every 15 seconds and liquidity briefly disappears. Wrap market orders and swaps in retry helpers.
