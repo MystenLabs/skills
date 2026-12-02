@@ -1,6 +1,13 @@
 ---
 name: composable-move-functions
-description: Designs Sui Move function signatures for PTB composability: visibility (`public` vs `entry`, never `public entry`), returning objects instead of transferring them, and parameter order (object, capability, primitives, Clock, ctx). Use when writing or reviewing any Sui Move module or smart contract: AMMs/DEXes (create pool, add/remove liquidity, swap, LP tokens), NFTs and game profiles, coins/tokens (mint, burn, TreasuryCap), admin-cap functions, or when the user asks whether a function should transfer or return an object.
+description: >
+  Designs Sui Move function signatures for PTB composability: visibility (`public` vs
+  `entry`, never `public entry`), returning objects instead of transferring them, and
+  parameter order (object, capability, primitives, Clock, ctx). Use when writing or
+  reviewing any Sui Move module or smart contract: AMMs/DEXes (create pool, add/remove
+  liquidity, swap, LP tokens), NFTs and game profiles, coins/tokens (mint, burn,
+  TreasuryCap), admin-cap functions, or when the user asks whether a function should
+  transfer or return an object.
 ---
 
 # composable-move-functions
@@ -9,7 +16,7 @@ If the Sui docs MCP server (`https://sui.mcp.kapa.ai`) is available, use it to v
 
 ## Quick start
 
-1. **Never `public entry`.** Use `public fun` for composable logic and `entry fun` only for wrappers that transfer to the sender.
+1. **Never `public entry`** (the default `public_entry` lint warns on it). Use `public fun` for composable logic and `entry fun` only for wrappers that transfer to the sender, or for functions that must not be composed (for example ones taking `&Random`).
 2. **Public functions return objects** (coins, LP tokens, NFTs) instead of calling `transfer::*` to `ctx.sender()`.
 3. **Parameter order:** primary object → capability → primitives → `Clock` → `ctx: &mut TxContext` (always last).
 4. If a convenience endpoint is needed, add an `entry` wrapper:
@@ -73,7 +80,7 @@ public fun timed_action(app: &mut App, cap: &AppCap, value: u8, clock: &Clock, c
 ```bash
 sui client ptb \
   --move-call @pkg::module::create_thing --assign thing \
-  --transfer-objects "[thing]" @sender
+  --transfer-objects "[thing]" @<your-address-or-alias>
 ```
 
 If the function is called frequently from the CLI, provide an `entry` wrapper.
@@ -83,4 +90,4 @@ If the function is called frequently from the CLI, provide an `entry` wrapper.
 - [ ] Search the output for `public entry`. There must be zero matches.
 - [ ] Every `public fun` that creates or releases value returns it instead of transferring it.
 - [ ] Every signature follows object → cap → primitives → Clock → ctx.
-- [ ] `entry` functions are only thin wrappers around `public` functions.
+- [ ] `entry` functions are thin wrappers around `public` functions, except private `entry` functions that take `Random` (see the `onchain-randomness` skill).
