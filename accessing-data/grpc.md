@@ -196,7 +196,7 @@ try {
 - Using `options: { showEffects: true }` — v1. v2 is `include: { effects: true }`. Note that `include` option keys differ by method — see the table above.
 - Filter `listOwnedObjects` by type with `type: '0xpkg::m::T'`; there is no `filter: { StructType }` in the Core API.
 - Passing `parent:` to `listDynamicFields` — wrong. It's `parentId:`.
-- Using `lastPage.hasNextPage` / `lastPage.nextCursor` on core API results — core `list*` methods return a single `cursor` field (null when done). `hasNextPage` / `pageInfo` is the GraphQL shape, not Core API.
+- Using `lastPage.nextCursor` on core API results — `nextCursor` is the JSON-RPC shape. Collection `list*` methods (`listOwnedObjects`, `listCoins`, `listBalances`, `listDynamicFields`) return `hasNextPage` and `cursor`; loop on `hasNextPage`, because on `SuiGraphQLClient` the last page's `cursor` is not null. `listTransactions`, `listEvents` and `listCheckpoints` return `hasNextPage` with `startCursor` / `endCursor`.
 - Using `getFullnodeUrl` helper — removed v1 API. For gRPC, pass the URL directly as `baseUrl`.
 - Instantiating `SuiClient` — removed in v2. Use `SuiGrpcClient`.
 - Checking `result.effects?.status?.status` — v1. v2 uses `$kind` discriminant.
