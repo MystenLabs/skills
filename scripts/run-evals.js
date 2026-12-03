@@ -379,6 +379,12 @@ async function main() {
     const baseline = JSON.parse(readFileSync(baselinePath, "utf-8"));
     ({ confirmedRegressions, confirmedFixes, unsupported, compared } =
       compareToBaseline(baseline, allResults));
+    // What failed the check, for the pull request comment (lib/comment.js):
+    // eval-results.json alone cannot tell a regression from an older miss.
+    writeFileSync(
+      join(ROOT, "scripts", "eval-gate.json"),
+      JSON.stringify({ baseline: baselinePath, compared, confirmedRegressions, confirmedFixes, unsupported }, null, 2),
+    );
   }
 
   console.log(`Samples per eval: ${REPEAT}`);
