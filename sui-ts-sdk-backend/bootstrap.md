@@ -94,9 +94,10 @@ const address = keypair.toSuiAddress();
 ### Programmatic faucet request
 
 ```typescript
-import { requestSuiFromFaucetV2, getFaucetHost } from '@mysten/sui/faucet';
+import { requestSuiFromFaucetV3, getFaucetHost } from '@mysten/sui/faucet';
 
-await requestSuiFromFaucetV2({
+// Devnet and Testnet faucets require proof of work; V3 solves it and credits the address balance.
+await requestSuiFromFaucetV3({
   host: getFaucetHost('testnet'),
   recipient: keypair.toSuiAddress(),
 });
@@ -124,26 +125,20 @@ await requestSuiFromFaucetV2({
 ```typescript
 import { SuiGrpcClient } from '@mysten/sui/grpc';
 
-// Testnet
-const client = new SuiGrpcClient({ network: 'testnet' });
-
-// Mainnet
-const client = new SuiGrpcClient({ network: 'mainnet' });
-
-// Devnet
-const client = new SuiGrpcClient({ network: 'devnet' });
-
-// Localnet
-const client = new SuiGrpcClient({ network: 'localnet' });
+// baseUrl is required; the constructor throws without it.
+const testnet = new SuiGrpcClient({ network: 'testnet', baseUrl: 'https://fullnode.testnet.sui.io:443' });
+const mainnet = new SuiGrpcClient({ network: 'mainnet', baseUrl: 'https://fullnode.mainnet.sui.io:443' });
+const devnet = new SuiGrpcClient({ network: 'devnet', baseUrl: 'https://fullnode.devnet.sui.io:443' });
+const localnet = new SuiGrpcClient({ network: 'localnet', baseUrl: 'http://127.0.0.1:9000' });
 
 // Custom endpoint
-const client = new SuiGrpcClient({
+const custom = new SuiGrpcClient({
   network: 'mainnet',
   baseUrl: 'https://your-custom-fullnode.example.com:443',
 });
 ```
 
-`SuiGrpcClient` reads from a full node and is the only client with real-time streaming subscriptions.
+`SuiGrpcClient` reads from a full node. Both it and `SuiGraphQLClient` offer resumable `streamCheckpoints`, `streamTransactions` and `streamEvents`.
 
 ### SuiGraphQLClient (for flexible queries)
 
@@ -171,7 +166,7 @@ import { deepbook } from '@mysten/deepbook-v3';
 import { walrus } from '@mysten/walrus';
 import { seal } from '@mysten/seal';
 
-const client = new SuiGrpcClient({ network: 'mainnet' })
+const client = new SuiGrpcClient({ network: 'mainnet', baseUrl: 'https://fullnode.mainnet.sui.io:443' })
   .$extend(deepbook({ address: '0x...' }))
   .$extend(walrus())
   .$extend(seal());
@@ -186,21 +181,24 @@ End-to-end: create a keypair, fund it on testnet, connect, and verify the balanc
 ```typescript
 import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519';
 import { SuiGrpcClient } from '@mysten/sui/grpc';
-import { requestSuiFromFaucetV2, getFaucetHost } from '@mysten/sui/faucet';
+import { requestSuiFromFaucetV3, getFaucetHost } from '@mysten/sui/faucet';
 
 // 1. Create keypair
 const keypair = new Ed25519Keypair();
 const address = keypair.toSuiAddress();
 console.log('Address:', address);
 
-// 2. Fund from faucet
-await requestSuiFromFaucetV2({
+// 2. Fund from faucet (proof of work; credits the address balance)
+await requestSuiFromFaucetV3({
   host: getFaucetHost('testnet'),
   recipient: address,
 });
 
 // 3. Connect
-const client = new SuiGrpcClient({ network: 'testnet' });
+const client = new SuiGrpcClient({
+  network: 'testnet',
+  baseUrl: 'https://fullnode.testnet.sui.io:443',
+});
 
 // 4. Verify balance
 const { balance } = await client.getBalance({ owner: address });

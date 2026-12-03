@@ -45,7 +45,7 @@ const usdcCoin = tx.coin({
 });
 ```
 
-For transfers, prefer `balance::send_funds` over `transferObjects` — it deposits directly into the recipient's address balance, avoiding versioned coin objects on the receiving side.
+For transfers, `tx.transferObjects([tx.coin({ balance })], recipient)` is the SDK's standard pattern; `balance::send_funds` deposits into the recipient's address balance instead of creating a coin object.
 
 ### `tx.balance()` — produces a `Balance<T>`
 
@@ -166,7 +166,7 @@ import { SuiGrpcClient } from '@mysten/sui/grpc';
 import { Transaction } from '@mysten/sui/transactions';
 
 const keypair = Ed25519Keypair.fromSecretKey('suiprivkey1...');
-const client = new SuiGrpcClient({ network: 'testnet' });
+const client = new SuiGrpcClient({ network: 'testnet', baseUrl: 'https://fullnode.testnet.sui.io:443' });
 
 const tx = new Transaction();
 tx.moveCall({

@@ -92,12 +92,12 @@ If unsure about any API, fetch the relevant page before answering. Do not guess 
 
 ## Rules
 
-- Always use `@mysten/sui` v2 (`@mysten/sui/grpc`, `@mysten/sui/keypairs/ed25519`, etc.). Never use the deprecated `@mysten/sui.js` v1.
+- Always use `@mysten/sui` 2.x or later (current: 3.x) (`@mysten/sui/grpc`, `@mysten/sui/keypairs/ed25519`, etc.). Never use the deprecated `@mysten/sui.js` v1.
 - Always use `SuiGrpcClient` as the default client. Use `SuiGraphQLClient` only when you need flexible relational queries.
 - Always check `result.$kind` after transaction execution. A result that is not `Rejected` can still be `FailedTransaction` (executed on-chain but aborted — gas is still consumed).
 - Always call `await client.waitForTransaction({ result })` before reading state that depends on a transaction's effects.
 - Use `tx.coin()` and `tx.balance()` as the primary way to access funds. They automatically resolve from both address balances and coin objects. Specify `type` for non-SUI tokens.
-- For transfers, prefer `balance::send_funds` over `transferObjects`. It deposits directly into the recipient's address balance, avoiding versioned coin objects on the receiving side.
+- For transfers, `tx.transferObjects([tx.coin({ balance })], recipient)` is the SDK's standard pattern. To deposit into the recipient's address balance instead of creating a coin object, use `balance::send_funds` with `tx.balance()`.
 - For sponsored transactions where the sender needs to transfer their own tokens, set `useGasCoin: false` on `tx.coin()` / `tx.balance()` calls to source from the sender's balance instead of the sponsor's gas coin.
 - For scale, use `SerialTransactionExecutor` or `ParallelTransactionExecutor` instead of manual gas management loops.
 - For production backends, use AWS KMS or GCP KMS signers instead of storing raw private keys.
