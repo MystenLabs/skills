@@ -31,7 +31,7 @@ function Balance() {
 
 ## Paginated queries
 
-`client.core.list*` methods return a single nullable `cursor` field — iterate while it's non-null. The response shape also contains the results under a method-specific key: `objects` for `listOwnedObjects`, `coins` for `listCoins`, `dynamicFields` for `listDynamicFields`, etc. Use TanStack's `useInfiniteQuery`:
+Collection `list*` methods (`listOwnedObjects`, `listCoins`, `listBalances`, `listDynamicFields`) return `hasNextPage` and a nullable `cursor` — iterate while `hasNextPage` is true. The response shape also contains the results under a method-specific key: `objects` for `listOwnedObjects` and `listCoins`, `dynamicFields` for `listDynamicFields`, etc. Use TanStack's `useInfiniteQuery`:
 
 ```tsx
 import { useCurrentClient, useCurrentAccount } from '@mysten/dapp-kit-react';
@@ -80,7 +80,7 @@ All hang off `client.core`:
 | `getObject({ objectId, include })` | `{ object }` |
 | `getObjects({ objectIds, include })` | `{ objects }` — elements can be `Object` or `Error` (see note below) |
 | `listOwnedObjects({ owner, type?, cursor?, limit?, include? })` | `{ objects, cursor }` |
-| `listCoins({ owner, coinType?, cursor?, limit? })` | `{ coins, cursor }` |
+| `listCoins({ owner, coinType?, cursor?, limit? })` | `{ objects, hasNextPage, cursor }` |
 | `listBalances({ owner })` | `{ balances }` |
 | `listDynamicFields({ parentId, cursor?, limit? })` | `{ dynamicFields, cursor }` |
 | `getDynamicField({ parentId, name })` | `{ dynamicField }` |

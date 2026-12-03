@@ -26,7 +26,7 @@ const GRPC_URLS = {
 export const dAppKit = createDAppKit({
   networks: ['testnet', 'mainnet'],
   defaultNetwork: 'testnet',
-  createClient: (network) => new SuiGrpcClient({ network, url: GRPC_URLS[network] }),
+  createClient: (network) => new SuiGrpcClient({ network, baseUrl: GRPC_URLS[network] }),
 });
 
 // React only: gives every hook the right types without passing the instance around.
@@ -40,7 +40,6 @@ declare module '@mysten/dapp-kit-react' {
 ```tsx
 // src/main.tsx
 import { DAppKitProvider } from '@mysten/dapp-kit-react';
-import '@mysten/dapp-kit-react/ui/styles.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { dAppKit } from './dapp-kit';
 
@@ -89,7 +88,7 @@ export function Balance() {
 }
 ```
 
-Pagination uses `useInfiniteQuery` and the v2 single nullable `cursor` (there is no `nextCursor` / `hasNextPage` on the response):
+Pagination uses `useInfiniteQuery` with the v2 `hasNextPage` and nullable `cursor` fields (there is no JSON-RPC `nextCursor`):
 
 ```tsx
 const q = useInfiniteQuery({
@@ -173,6 +172,12 @@ There is no mutation hook — manage `isPending` / `error` with `useState`.
 ## Sponsored gas (wallet signs, backend pays and submits)
 
 ```tsx
+// The signature covers the gas data, so the sponsor must be set before signing.
+const { sponsor } = await fetch('/api/sponsor/config').then((r) => r.json());
+tx.setSender(account.address);
+tx.setGasOwner(sponsor);
+tx.setGasPayment([]); // sponsor pays from its address balance
+
 const { bytes, signature } = await dAppKit.signTransaction({ transaction: tx });
 
 const { digest } = await fetch('/api/sponsor', {
@@ -184,7 +189,7 @@ const { digest } = await fetch('/api/sponsor', {
 await client.waitForTransaction({ digest }); // then invalidate queries
 ```
 
-The backend sets the gas owner, gas payment and sponsor signature and executes. The frontend sets no gas fields and holds no keys. See `transactions.md` and the `ptbs` skill for the sponsor side.
+The gas owner and payment must be in the transaction before the wallet signs, because the user's signature covers the gas data: set them on the frontend as above, or send `tx.build({ client, onlyTransactionKind: true })` bytes to the sponsor and sign the full bytes it returns. The backend validates the bytes, co-signs and executes. The frontend holds no sponsor keys. See `transactions.md` and the `ptbs` skill for the sponsor side.
 
 ## Next.js App Router
 
@@ -212,7 +217,7 @@ npm i @mysten/dapp-kit-core @mysten/sui @nanostores/vue
 
 ```ts
 // src/dapp-kit.ts — identical to the React instance, but import createDAppKit from '@mysten/dapp-kit-core'
-// and omit the `declare module` augmentation (React-only).
+// The `declare module` augmentation is optional here; if you add it, target '@mysten/dapp-kit-core'.
 
 // src/main.ts
 import '@mysten/dapp-kit-core/web'; // registers the Web Components once, at app entry
