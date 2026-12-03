@@ -43,7 +43,7 @@ public fun place_limit_order<BaseAsset, QuoteAsset>(
     pay_with_deep: bool,
     expire_timestamp: u64,
     clock: &Clock,
-    ctx: &mut TxContext,
+    ctx: &TxContext,
 ): OrderInfo
 ```
 
@@ -72,7 +72,7 @@ public fun place_market_order<BaseAsset, QuoteAsset>(
     is_bid: bool,
     pay_with_deep: bool,
     clock: &Clock,
-    ctx: &mut TxContext,
+    ctx: &TxContext,
 ): OrderInfo
 ```
 
@@ -87,7 +87,7 @@ public fun cancel_order<BaseAsset, QuoteAsset>(
     trade_proof: &TradeProof,
     order_id: u128,
     clock: &Clock,
-    ctx: &mut TxContext,
+    ctx: &TxContext,
 )
 ```
 
@@ -99,7 +99,7 @@ public fun cancel_all_orders<BaseAsset, QuoteAsset>(
     balance_manager: &mut BalanceManager,
     trade_proof: &TradeProof,
     clock: &Clock,
-    ctx: &mut TxContext,
+    ctx: &TxContext,
 )
 ```
 
@@ -122,7 +122,7 @@ public fun swap_exact_base_for_quote<BaseAsset, QuoteAsset>(
 ): (Coin<BaseAsset>, Coin<QuoteAsset>, Coin<DEEP>)
 ```
 
-Returns three coins: remaining base, received quote, and remaining DEEP. The `deep_in` amount covers fees — overestimate is safe since unused DEEP is returned.
+Returns three coins: remaining base, received quote, and remaining DEEP. A non-zero `deep_in` pays the fee in DEEP (overestimating is safe; unused DEEP is returned). A zero-value `deep_in` makes the pool take the fee from the input coin at a 25% higher rate.
 
 ```move
 public fun swap_exact_quote_for_base<BaseAsset, QuoteAsset>(
