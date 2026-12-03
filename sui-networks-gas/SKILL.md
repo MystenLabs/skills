@@ -56,7 +56,7 @@ An epoch is a fixed time period during which the validator set and gas price rem
 
 ## Rules
 
-- Always specify `--gas-budget` when submitting transactions from the CLI.
+- `--gas-budget` is optional in the CLI: without it, the CLI simulates the transaction to estimate a budget. Set it explicitly only when you need a fixed cap.
 - Use `sui client switch --env <ENV>` to change networks. Do not edit `client.yaml` manually.
 
 ## Common mistakes
