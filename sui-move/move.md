@@ -12,14 +12,14 @@ Every struct in Move has a set of abilities that control what you can do with it
 |---|---|---|
 | `key` | The struct is a Sui object with a globally unique ID. Must have an `id: UID` field. | Every onchain object needs this. |
 | `store` | The struct can be stored inside other objects and transferred using `public_transfer`. | Add when other modules need to transfer or wrap this object. |
-| `copy` | The struct can be duplicated. | Rarely used for objects. Useful for config values or read-only data. |
-| `drop` | The struct can be silently discarded at the end of a scope. | Useful for ephemeral data like events or receipts. Objects with `key` typically should not have `drop` because you want to force explicit handling. |
+| `copy` | The struct can be duplicated. | Never on objects (`UID` has no `copy`). Useful for config values or read-only data. |
+| `drop` | The struct can be silently discarded at the end of a scope. | Useful for ephemeral data like events or receipts. Never on objects: `UID` has no `drop`, so a struct with `key` cannot have it. |
 
 Common combinations:
 
 - `has key` alone: The object can only be transferred by functions in its own module. Use when you want strict access control.
 - `has key, store`: The object can be transferred, wrapped, or stored by any module. Use for assets that should be freely composable.
-- `has key, store, drop`: Rare for objects, but used for ephemeral, disposable items.
+- `has key, store, drop`: Not possible. `UID` has only `store`, so a struct with `key` cannot have `copy` or `drop`.
 - `has copy, drop`: Not an object (no `key`). A plain data struct that can be passed around freely. Used for events, configs, or intermediate values.
 - `has store`: Not an object on its own, but can be stored as a field inside an object.
 
@@ -30,7 +30,7 @@ Abilities are enforced at compile time. You cannot add abilities to a struct aft
 `TxContext` is a special parameter that the Sui runtime automatically provides when a transaction calls a Move function that declares it. Callers never pass it explicitly — the runtime injects it behind the scenes. It provides access to transaction metadata:
 
 - `ctx.sender()`: The address that submitted the transaction.
-- `ctx.epoch()`: The current epoch number (useful for time-based logic). Since TxContext is automatically provided by the runtime as the last parameter, you can call `ctx.epoch()` in any function that declares `ctx: &mut TxContext` without the caller needing to pass it.
+- `ctx.epoch()`: The current epoch number (useful for time-based logic). Since TxContext is automatically provided by the runtime, you can call `ctx.epoch()` in any function that declares `ctx: &mut TxContext` without the caller needing to pass it.
 - `ctx.epoch_timestamp_ms()`: The epoch start timestamp in milliseconds. Less precise than the Clock object but does not require passing an additional object.
 - `object::new(ctx)`: Generates a fresh unique ID for a new object. (`derived_object::claim` creates a UID derived from a parent UID and a key.)
 
@@ -128,7 +128,7 @@ A Move package is a set of compiled bytecode modules published to the Sui networ
 A package contains:
 
 - `sources/` directory with `.move` module files
-- `Move.toml` configuration file defining the package name, edition, dependencies, and named addresses
+- `Move.toml` configuration file defining the package name, edition, and dependencies
 
 ## Package upgrades
 
@@ -332,7 +332,7 @@ When reviewing a Move package's access control:
 2. **Shared object entry points.** Every `public` or `entry` function that takes a `&mut SharedObject` is callable by any address. Verify that each one either (a) checks a capability, (b) checks `ctx.sender()` against a stored admin address, or (c) is intentionally permissionless.
 3. **`entry` vs `public` visibility.** `entry` functions are callable from PTBs (at any position, not just the first command) but cannot be called from other Move packages — they restrict cross-package composability, not PTB ordering. `public` functions are callable from other Move code and PTBs. Prefer `public` for composability, but be aware that `public` functions can be called by any other package.
 4. **Admin rotation.** Is there a way to transfer admin authority? If so, does it use a two-step pattern? A single-step transfer risks permanent loss if the recipient address is wrong.
-5. **Deny list / blocklist.** For regulated tokens, is `create_regulated_currency_v2` used? Is the `DenyCapV2` custody secured? For custom deny lists, are blocked addresses checked in all relevant entry points?
+5. **Deny list / blocklist.** For regulated tokens, is the currency made regulated (`coin_registry::make_regulated`, or the deprecated `coin::create_regulated_currency_v2`)? Is the `DenyCapV2` custody secured? For custom deny lists, are blocked addresses checked in all relevant entry points?
 6. **Event emission.** Are security-critical actions (admin changes, deny list modifications, object deletions, configuration updates) emitting events? Events are the only way for offchain monitoring to detect these actions.
 7. **Object deletion.** Can shared objects be deleted? If so, who can delete them? Deleting a shared object with dynamic fields renders those fields permanently inaccessible.
 8. **Upgrade policy.** Is the `UpgradeCap` held by a multisig or has the package been made immutable? An unrestricted `UpgradeCap` held by a single key means the entire package can be rewritten.

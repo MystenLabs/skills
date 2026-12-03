@@ -214,7 +214,7 @@ fun non_owner_cannot_update_item() {
     scenario.next_tx(attacker);
     let mut item = scenario.take_shared<Item>();
     app::admin_update(&mut item, b"hacked".to_string(), scenario.ctx());
-    // no cleanup — test aborts above
+    abort // never reached; lets `item` and `scenario` go unconsumed
 }
 ```
 
@@ -284,6 +284,6 @@ destroy(app);
 | Equality assertions | `assert_eq!(x, 100)` | `assert!(x == 100, 0)` |
 | Boolean assertions | `assert!(is_valid)` | `assert!(is_valid, 0)` |
 | Test attributes | `#[test, expected_failure(...)]` | Separate `#[test]` and `#[expected_failure]` |
-| Expected failure cleanup | Let it abort, no cleanup | Calling `.end()` after abort |
+| Expected failure cleanup | No cleanup after the aborting call; end with a bare `abort` | Calling `.end()` after abort |
 | Simple test context | `tx_context::dummy()` | Full `test_scenario` for simple tests |
 | Object cleanup | `std::unit_test::destroy(obj)` | `sui::test_utils::destroy(obj)` (deprecated), `obj.destroy_for_testing()` |

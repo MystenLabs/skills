@@ -22,7 +22,7 @@ An attacker writes a wrapper that aborts on losing outcomes:
 ```move
 public fun attack(guess: u8, r: &Random, ctx: &mut TxContext): Ticket {
     let t = dice::play_dice(guess, r, ctx);
-    assert!(!dice::is_winner(&t), 0);
+    assert!(dice::is_winner(&t), 0); // abort unless the ticket won
     t
 }
 ```

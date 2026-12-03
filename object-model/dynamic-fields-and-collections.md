@@ -40,7 +40,7 @@ let val: V = dynamic_field::remove(&mut parent.id, name);
 let exists: bool = dynamic_field::exists(&parent.id, name);
 ```
 
-Use plain function calls (`dynamic_field::add`, `table::add`, etc.) instead of receiver syntax for dynamic field and collection operations.
+Dynamic field functions have no method form on `UID`, so call them as module functions (`dynamic_field::add(&mut parent.id, ...)`). Collections such as `Table` and `Bag` do support method syntax (`table.add(k, v)`).
 
 Replace `dynamic_field` with `dynamic_object_field` for object fields. The API is identical.
 
@@ -153,21 +153,23 @@ Collections lack the `drop` ability. You must explicitly clean them up:
 `Table<K, V>`, `ObjectTable`, `Bag`, and `ObjectBag` each have their own `UID`. Entries are stored as dynamic fields under the **collection's own UID**, not the parent struct's UID. When querying entries from a frontend, you must resolve the collection's ID first:
 
 ```typescript
+import { bcs } from "@mysten/sui/bcs";
+
 // Step 1: Read the parent object to get the Table's ID
-const registry = await client.core.getObject({
+const { object: registry } = await client.core.getObject({
   objectId: registryId,
   include: { json: true },
 });
-const tableId = registry.json.attestations; // Table's UID, NOT registryId
+const tableId = (registry.json?.attestations as { id: string }).id; // Table's UID, NOT registryId
 
 // Step 2: Use the Table's ID for dynamic field lookup
 const entry = await client.core.getDynamicField({
   parentId: tableId, // collection ID, not parent object ID
-  name: { type: "address", value: userAddr },
+  name: { type: "address", bcs: bcs.Address.serialize(userAddr).toBytes() },
 });
 ```
 
-A common mistake is passing the parent struct's ID directly to `getDynamicField`. This returns nothing because the entries live under the collection's own object, not the struct that contains it.
+A common mistake is passing the parent struct's ID directly to `getDynamicField`. This finds nothing because the entries live under the collection's own object, not the struct that contains it.
 
 ## System limits
 

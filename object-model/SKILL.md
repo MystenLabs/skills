@@ -40,7 +40,7 @@ This skill routes to focused reference files. Load only the ones relevant to the
 ### dynamic-fields-and-collections — Dynamic Fields and Collections
 **Path:** `dynamic-fields-and-collections.md`
 **Load when:** using dynamic fields, choosing between `dynamic_field` and `dynamic_object_field`, working with collections (`Table`, `Bag`, `VecMap`, `LinkedTable`), or designing storage for large datasets.
-**Covers:** dynamic field vs dynamic object field visibility, field naming, core API (add/borrow/remove/exists), all collection types with decision table, cleanup requirements, system limits (256 KB object size, 2048 objects/txn).
+**Covers:** dynamic field vs dynamic object field visibility, field naming, core API (add/borrow/remove/exists), all collection types with decision table, cleanup requirements, system limits (256 KB object size, 2048 input objects/txn, 1000 dynamic fields accessed/txn).
 
 ### patterns — Common Patterns and Derived Objects
 **Path:** `patterns.md`

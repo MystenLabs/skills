@@ -48,6 +48,7 @@ Permissioned apps use the `kiosk_extension` module for restricted actions withou
 
 ```move
 module examples::letterbox_ext;
+use sui::kiosk::{Kiosk, KioskOwnerCap};
 use sui::kiosk_extension;
 
 const PERMISSIONS: u128 = 1;

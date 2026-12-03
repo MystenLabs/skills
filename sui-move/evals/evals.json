@@ -72,7 +72,7 @@
     {
       "id": "sui-move-events",
       "prompt": "What are Sui Move events and how do I emit events in smart contracts? How do I subscribe to them offchain?",
-      "expected_output": "An explanation of Move events including how to define event structs, emit them, and subscribe to them using the TypeScript SDK or GraphQL.",
+      "expected_output": "An explanation of Move events including how to define event structs, emit them, and read them offchain: stream them with the TypeScript SDK over gRPC, or query past events with GraphQL.",
       "expectations": [
         "The response explains that events are emitted using sui::event::emit()",
         "The response states that event structs must have 'copy' and 'drop' abilities",

@@ -30,7 +30,7 @@ Items in a Kiosk exist in one of four states:
 - **PLACED**: Set via `kiosk::place`. Items are withdrawable, borrowable (mutable and immutable), and listable.
 - **LOCKED**: Set via `kiosk::lock`. Items are non-withdrawable but mutable-borrowable and listable. Requires an associated TransferPolicy.
 - **LISTED**: Set via `kiosk::list`. Items are immutably borrowable only. Modifications are prohibited. Can be delisted.
-- **LISTED EXCLUSIVELY**: Extension-managed via `kiosk::list_with_purchase_cap`.
+- **LISTED EXCLUSIVELY**: Set via `kiosk::list_with_purchase_cap`. Only the resulting `PurchaseCap` can buy the item (`purchase_with_cap`) or end the listing (`return_purchase_cap`).
 
 ## Placing items
 
@@ -52,7 +52,7 @@ Items in a Kiosk exist in one of four states:
 
 ## TransferPolicy and purchase flow
 
-For an asset type `T` to be tradeable, it must have an associated shared `TransferPolicy`. Without one, items of type `T` cannot be traded (storage via `kiosk::place` is still possible).
+For an asset type `T` to be tradeable, it must have an associated `TransferPolicy`. Without one, items of type `T` cannot be traded (storage via `kiosk::place` is still possible).
 
 ### Purchase process
 

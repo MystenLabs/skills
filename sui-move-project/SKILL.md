@@ -5,7 +5,7 @@ description: >
   to create a Move project, configure Move.toml, resolve dependency or build errors,
   set up the canonical sui-stack-hello-world project, use MVR dependencies, or
   migrate from old Move.toml formats. Also use when the user sees errors about
-  "legacy system name", "old dependencies", "Cannot upgrade package without having
+  "legacy system name", "Updating dependencies", "Cannot upgrade package without having
   a published id", edition mismatches, or asks about Move.toml, Published.toml,
   Move.lock, or the [environments] section.
 ---
@@ -200,7 +200,7 @@ Sui = { local = "../sui-framework" }
 sui = { package = "sui", version = "0.1.0" }
 ```
 
-Only add `[dependencies]` when you need third-party or local packages (e.g., MVR or sibling workspace packages). The `[environments]` section is optional — only add it when deploying to multiple networks (see migration section below).
+Only add `[dependencies]` when you need third-party or local packages (e.g., MVR or sibling workspace packages). The `[environments]` section is optional — add it only for a persistent environment that is not built in; `testnet` and `mainnet` are built in (see the migration note below).
 
 **Migrating from `[addresses]`:** The old `[addresses]` section with `my_project = "0x0"` is no longer used and should be removed. Your package's name in code comes from `[package] name`, and each dependency's name comes from its key in `[dependencies]`; published addresses move to `Published.toml`, which the CLI writes on publish. `testnet` and `mainnet` are built-in environments; do NOT list them in `[environments]` (redeclaring them is an error). Add `[environments]` only for another persistent deployment (a network that is not built in, such as a custom devnet, or a second named deployment on the same chain), mapping a new name to its chain ID:
 
@@ -229,7 +229,7 @@ After publishing, the toolchain creates or updates:
 - **`Published.toml`:** Tracks your published package addresses per environment. Each `[published.<env>]` entry contains `chain-id`, `published-at`, `original-id`, `version` and `upgrade-capability` (plus toolchain/build metadata). Commit it to version control.
 - **`Move.lock`:** Auto-generated lock file that pins every resolved dependency to a specific git revision and records manifest digests. **Do not edit manually.** Commit this to version control.
 
-To publish to a different environment (for example, after publishing to Testnet, now deploying to Devnet), switch environments and publish again. Each network gives the package a separate ID. The `Published.toml` tracks both.
+To publish to another persistent environment (for example, after publishing to Testnet, now deploying to Mainnet), switch environments and publish again. Each network gives the package a separate ID. The `Published.toml` tracks both. For Devnet or a local network, use `sui client test-publish --build-env <env>`, which writes the addresses to an ephemeral `Pub.*.toml` file instead of `Published.toml` (do not commit it).
 
 ### Inspecting Move.lock
 
