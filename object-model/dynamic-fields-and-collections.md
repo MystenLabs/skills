@@ -37,7 +37,7 @@ let val: &mut V = dynamic_field::borrow_mut(&mut parent.id, name);
 let val: V = dynamic_field::remove(&mut parent.id, name);
 
 // Check existence
-let exists: bool = dynamic_field::exists_(&parent.id, name);
+let exists: bool = dynamic_field::exists(&parent.id, name);
 ```
 
 Use plain function calls (`dynamic_field::add`, `table::add`, etc.) instead of receiver syntax for dynamic field and collection operations.
@@ -85,9 +85,9 @@ public fun has_item<T: key + store>(inventory: &Inventory, name: String): bool {
 }
 ```
 
-Accessing a nonexistent field aborts the transaction — use `exists_` to check first when the field's presence is uncertain. Adding a field with a name that already exists (same name and type) also aborts.
+Accessing a nonexistent field aborts the transaction — use `exists` to check first when the field's presence is uncertain. Adding a field with a name that already exists (same name and type) also aborts.
 
-> **Important:** Accessing a nonexistent dynamic field (via `borrow`, `borrow_mut`, or `remove`) aborts the transaction. Always use `exists_` to check before accessing a dynamic field whose presence is uncertain.
+> **Important:** Accessing a nonexistent dynamic field (via `borrow`, `borrow_mut`, or `remove`) aborts the transaction. Always use `exists` to check before accessing a dynamic field whose presence is uncertain.
 
 **Warning:** Deleting an object that still has dynamic fields attached renders those fields permanently inaccessible (orphaned storage). Always remove all dynamic fields before destroying the parent object.
 
@@ -172,7 +172,8 @@ A common mistake is passing the parent struct's ID directly to `getDynamicField`
 ## System limits
 
 - Maximum single object size: 256 KB
-- Maximum objects per transaction: 2,048
+- Maximum input objects per transaction: 2,048
+- Maximum dynamic fields (child objects) accessed per transaction: 1,000
 - Maximum transaction size: 128 KB
 - Maximum dynamic fields per object: No hard limit, but each field is a separate storage operation
 
