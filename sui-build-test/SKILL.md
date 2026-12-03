@@ -23,14 +23,14 @@ For the canonical hello-world repository, run build commands from `sui-stack-hel
 
 ### `--build-env` flag
 
-When a package has an `[environments]` section in `Move.toml` with multiple networks, use `--build-env` to target a specific environment:
+Use `--build-env` (`-e`) to build for a specific environment, either a built-in one (`testnet`, `mainnet`) or one declared in `[environments]`:
 
 ```bash
 sui move build --build-env testnet
 sui move build --build-env mainnet
 ```
 
-This resolves dependencies and package addresses for the specified environment. Without `--build-env`, the build uses the default environment or may fail with "Could not determine the correct dependencies" if multiple environments are defined and no default is set.
+This resolves dependencies and package addresses for the specified environment. Without `--build-env`, the build uses the environment whose chain ID matches the active CLI environment. If none matches (for example, the CLI points at localnet or devnet and `Move.toml` does not declare it), the build fails with "Could not determine the correct dependencies to use for `<env>`; pass one of `--build-env testnet` or `--build-env mainnet`". `testnet` and `mainnet` are built in and must not be redeclared in `[environments]`.
 
 The `--build-env` flag also applies to `sui move test`:
 
@@ -47,7 +47,7 @@ sui move test
 ### Key testing modules
 
 - **`sui::test_scenario`** — Multi-transaction, multi-sender test scenarios. Simulates realistic transaction flows with `begin`, `next_tx`, and `end`.
-- **`std::unit_test`** — Assertion macros for unit tests (`assert_eq!`, `assert_ne!`).
+- **`std::unit_test`** — Test helpers: the `assert_eq!` and `assert_ref_eq!` macros and `destroy` for cleanup. There is no `assert_ne!`; use `assert!(a != b)`.
 
 ### Code coverage
 
@@ -65,13 +65,9 @@ sui move coverage source --module <name>
 
 ### Move Analyzer
 
-Install via suiup:
+Install the **Move** extension by Mysten Labs (`mysten.move`) from the VS Code Marketplace (`code --install-extension mysten.move`). The extension installs its bundled `move-analyzer` binary into `~/.sui/bin`, so no separate install is needed. It provides code completion, go-to-definition, inline diagnostics, and hover documentation, and activates for `.move` files and `Move.toml` workspaces.
 
-```bash
-suiup install move-analyzer
-```
-
-Then install the **Move Analyzer** extension in VS Code. It provides code completion, go-to-definition, inline diagnostics, and hover documentation. It activates automatically for `.move` files — no additional configuration needed.
+To use a standalone binary instead (for example from `suiup install move-analyzer`, which installs to `~/.local/bin`), set the `move.server.path` setting to its path. Install the `sui` CLI for the extension's build, test and trace commands.
 
 ### Debugging
 
