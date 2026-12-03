@@ -1,76 +1,62 @@
 ---
 name: sui-build
 description: >
-  Use this skill when the user needs to build Move code, or when when the user 
-  asks about sui move build.
+  Builds, tests, and debugs Sui Move packages with the sui CLI: sui move build,
+  sui move test, --build-env, code coverage, Move Analyzer for VS Code, and
+  debugging tools. Use when the user asks how to build or compile Move code,
+  write or run Move tests (`sui move test`), use test_scenario or unit_test
+  assertions, measure coverage, fix build-environment errors, install or set
+  up Move Analyzer, or debug/replay Sui transactions. For in-depth test
+  writing, see the `move-unit-testing` skill.
 ---
 
-# Building Packages
+# Building and Testing Sui Move Packages
 
-> **MCP tool:** When available in your environment, also query the Sui documentation MCP server (`https://sui.mcp.kapa.ai`) for up-to-date answers. Use it for verification and for details not covered by these reference files.
+If the Sui docs MCP server (`https://sui.mcp.kapa.ai`) is available, use it to verify details. Sources: docs.sui.io and move-book.com.
 
-> **Source constraint:** All information sourced exclusively from [docs.sui.io](https://docs.sui.io) and [move-book.com](https://move-book.com).
-
-## Building
+## Build
 
 ```bash
 sui move build
 ```
 
-This compiles all modules, validates types, enforces resource safety, and produces bytecode. Fix any errors before proceeding.
+This compiles the package and checks it. Fix any errors before proceeding. For the hello-world repo, run the command from `sui-stack-hello-world/move/hello-world`.
 
-For the canonical hello-world repository, run build commands from `sui-stack-hello-world/move/hello-world`.
-
-### `--build-env` flag
-
-Use `--build-env` (`-e`) to build for a specific environment, either a built-in one (`testnet`, `mainnet`) or one declared in `[environments]`:
+Dependencies resolve for the active CLI environment. `testnet` and `mainnet` are always defined; other networks (such as devnet or localnet) need a matching entry in the `[environments]` section of `Move.toml`. Devnet and localnet chain IDs change when the network resets; for those, prefer `sui client test-publish` or update the entry after a reset. To build for a specific environment, pass `--build-env` (`-e`). This also works with `sui move test`:
 
 ```bash
 sui move build --build-env testnet
-sui move build --build-env mainnet
-```
-
-This resolves dependencies and package addresses for the specified environment. Without `--build-env`, the build uses the environment whose chain ID matches the active CLI environment. If none matches (for example, the CLI points at localnet or devnet and `Move.toml` does not declare it), the build fails with "Could not determine the correct dependencies to use for `<env>`; pass one of `--build-env testnet` or `--build-env mainnet`". `testnet` and `mainnet` are built in and must not be redeclared in `[environments]`.
-
-The `--build-env` flag also applies to `sui move test`:
-
-```bash
 sui move test --build-env testnet
 ```
 
-## Testing
+If the active environment (for example, devnet or localnet) matches no environment in the package, the build fails with "Could not determine the correct dependencies". Pass `--build-env testnet` (or another environment the package defines) to fix it.
+
+## Test
+
+Mark test functions with `#[test]`, then run:
 
 ```bash
 sui move test
 ```
 
-### Key testing modules
+- **`sui::test_scenario`** handles multi-transaction, multi-sender test scenarios using `begin`, `next_tx`, and `end`.
+- **`std::unit_test`** provides the assertion macros `assert_eq!` and `assert_ref_eq!`, plus `destroy` for discarding values in tests.
 
-- **`sui::test_scenario`** — Multi-transaction, multi-sender test scenarios. Simulates realistic transaction flows with `begin`, `next_tx`, and `end`.
-- **`std::unit_test`** — Test helpers: the `assert_eq!` and `assert_ref_eq!` macros and `destroy` for cleanup. There is no `assert_ne!`; use `assert!(a != b)`.
-
-### Code coverage
-
-Track which lines your tests exercise:
+Coverage:
 
 ```bash
 sui move test --coverage
-```
-
-View coverage results for a specific module:
-
-```bash
 sui move coverage source --module <name>
 ```
 
-### Move Analyzer
+## Move Analyzer (VS Code)
 
 Install the **Move** extension by Mysten Labs (`mysten.move`) from the VS Code Marketplace (`code --install-extension mysten.move`). The extension installs its bundled `move-analyzer` binary into `~/.sui/bin`, so no separate install is needed. It provides code completion, go-to-definition, inline diagnostics, and hover documentation, and activates for `.move` files and `Move.toml` workspaces.
 
 To use a standalone binary instead (for example from `suiup install move-analyzer`, which installs to `~/.local/bin`), set the `move.server.path` setting to its path. Install the `sui` CLI for the extension's build, test and trace commands.
 
-### Debugging
+## Debugging
 
-- **Move Trace Debugger:** Step-through debugger for Move execution traces with variable inspection.
-- **`sui replay`:** Locally re-execute any past onchain transaction and compare effects. Useful for diagnosing production issues.
-- **`std::debug::print`:** Print values during test execution.
+- **Move Trace Debugger** steps through execution traces and lets you inspect variables.
+- **`sui replay`** re-executes a past onchain transaction locally and compares its effects.
+- **`std::debug::print`** prints values during tests.
