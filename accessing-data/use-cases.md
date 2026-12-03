@@ -54,7 +54,7 @@ First file to load when a user describes what they want to do. Pick the right da
 | Client type | Frontends, dashboards, developer tools, scripts, dynamic languages | Backends, indexers, exchanges, low-latency services, typed systems languages |
 | Query patterns | Flexible, nested, filtered, or historical queries combining transactions, objects, events, balances in one request | Point lookups, transaction execution, simulation, workflows modeled around protobuf messages |
 | Historical access | Can use configured Archival Service for supported historical point lookups; supports filtered pagination over historical txs and events | Does not implicitly fall back to archival; clients need a separate Archival Service endpoint for historical data beyond full-node retention |
-| Streaming | Subscriptions are defined but off unless the operator enables them (schema: not yet available); `SuiGraphQLClient` streams can poll | gRPC SubscriptionService (`streamTransactions` / `streamEvents`) for live checkpoint, transaction and event streams |
+| Streaming | The public endpoints serve subscriptions from the staging schema; production status unconfirmed | gRPC SubscriptionService (`streamTransactions` / `streamEvents`) for live checkpoint, transaction and event streams |
 | Consistency | Execution-attached and simulation-attached queries provide read-after-write for fields that don't require indexed history | Use `waitForTransaction` or read from the same node you wrote to |
 
 A good default: **GraphQL for frontends, tools, and flexible query workloads**; **gRPC for backend systems, indexers, streaming, and performance-sensitive typed clients**. You can use both in one application when different components have different requirements.

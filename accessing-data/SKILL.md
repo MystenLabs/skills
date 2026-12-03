@@ -26,7 +26,7 @@ const balances = await client.listBalances({ owner: address });
 const objects  = await client.listOwnedObjects({ owner: address });
 ```
 
-Default by client type: **backend / indexer / typed systems language → gRPC**; **frontend / wallet / dashboard / dynamic language → GraphQL RPC**. Switch only when you hit a real limitation. Caveats: use gRPC for live streams (GraphQL RPC defines subscriptions, but they are off unless the operator enables them and the schema still marks them not yet available; `SuiGraphQLClient` has the same stream methods and can poll with `delivery: 'poll'`); prefer GraphQL for filtered pagination over historical transactions and events beyond a full node's retention.
+Default by client type: **backend / indexer / typed systems language → gRPC**; **frontend / wallet / dashboard / dynamic language → GraphQL RPC**. Switch only when you hit a real limitation. Caveats: use gRPC for live streams in production (the public GraphQL endpoints also serve `checkpoints`, `transactions` and `events` subscriptions, but from the service's staging schema, and their production status is unconfirmed; `SuiGraphQLClient` has the same stream methods); prefer GraphQL for filtered pagination over historical transactions and events beyond a full node's retention.
 
 ---
 
@@ -67,7 +67,7 @@ GraphQL also submits transactions and dry-runs them. **Read-after-write:** selec
 
 Use **gRPC streaming**: `client.streamTransactions({ filter, include })` or `client.streamEvents({ filter: { eventType } })` on `SuiGrpcClient`, built on the gRPC SubscriptionService and resumable with each frame's `resumeToken`. The node pushes each new transaction/effect as it lands.
 
-Do not poll `listEvents` or transaction lists in a loop: polling pays full query cost on every tick, adds up to a poll-interval of latency, and still misses nothing more than the stream would. Do not use GraphQL RPC here: its subscriptions are off unless the operator enables them, and the schema still marks them not yet available, so `SuiGraphQLClient` streams would have to poll (`delivery: 'poll'`).
+Do not poll `listEvents` or transaction lists in a loop: polling pays full query cost on every tick, adds up to a poll-interval of latency, and still misses nothing more than the stream would. Prefer gRPC streaming to GraphQL RPC here: the public GraphQL endpoints serve subscriptions, but from the service's staging schema, and their production status is unconfirmed.
 
 ## Task: read an object as it was months ago
 

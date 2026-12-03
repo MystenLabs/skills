@@ -26,7 +26,7 @@ Typical fit:
 
 ## When not to use
 
-- Real-time / streaming subscriptions. → gRPC. GraphQL RPC defines subscriptions, but they are off unless the operator enables them and the schema still marks them not yet available; `SuiGraphQLClient` has the same stream methods as `SuiGrpcClient` and can poll instead (`delivery: 'poll'`).
+- Real-time / streaming subscriptions in production. → gRPC. The public GraphQL endpoints serve `checkpoints`, `transactions` and `events` subscriptions from the service's staging schema; their production status is unconfirmed, and another operator's deployment may not enable them. `SuiGraphQLClient` has the same stream methods as `SuiGrpcClient`.
 - Ultra-low-latency trading. → gRPC.
 - App-specific analytics over millions of rows. → Custom indexer (`sui-indexer-alt`).
 
@@ -215,7 +215,7 @@ GraphQL RPC doesn't exist without the General-Purpose Indexer. If you need a que
 
 ## Common mistakes
 
-- **Using it for real-time feeds.** GraphQL subscriptions are off unless the operator enables them, and the schema still marks them not yet available. Use gRPC streaming (`streamTransactions` / `streamEvents` on `SuiGrpcClient`).
+- **Using it for production real-time feeds.** GraphQL subscriptions come from the service's staging schema, and their production status is unconfirmed. Use gRPC streaming (`streamTransactions` / `streamEvents` on `SuiGrpcClient`).
 - **Importing from `@mysten/sui/graphql/schemas/latest`** — v1. v2 is `@mysten/sui/graphql/schema`.
 - **Treating pagination as offset-based.** GraphQL uses cursors. Don't pass integer offsets.
 - **Over-fetching by selecting every field.** GraphQL's whole point is "ask for only what you need." Trim queries to the fields actually used.
