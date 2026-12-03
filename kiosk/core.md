@@ -24,8 +24,8 @@ Items in a Kiosk exist in one of four states:
 |-------|-------------|----------------|------------------|----------|
 | **PLACED** | Yes | Yes | Yes | Yes |
 | **LOCKED** | No | Yes | Yes | Yes |
-| **LISTED** | No | No | Yes | No (can delist) |
-| **LISTED EXCLUSIVELY** | No | No | No | Extension-managed |
+| **LISTED** | Yes, unless locked (`take` removes the listing) | No | Yes | No (can delist) |
+| **LISTED EXCLUSIVELY** | No | No | Yes | No (bought or delisted only through the `PurchaseCap`) |
 
 - **PLACED**: Set via `kiosk::place`. Items are withdrawable, borrowable (mutable and immutable), and listable.
 - **LOCKED**: Set via `kiosk::lock`. Items are non-withdrawable but mutable-borrowable and listable. Requires an associated TransferPolicy.
@@ -38,7 +38,7 @@ Items in a Kiosk exist in one of four states:
 
 ## Taking items
 
-`kiosk::take` returns the asset to the owner. Unavailable for listed items.
+`kiosk::take` returns the asset to the owner. It aborts for LOCKED items and for items listed with a `PurchaseCap`; taking an item that has a plain listing removes the listing.
 
 ## Locking items
 
@@ -68,7 +68,7 @@ Three borrowing patterns are available:
 
 ### Immutable borrow (`kiosk::borrow`)
 
-Always available for PLACED, LOCKED, and LISTED items. Requires a Move module.
+Available in every state, including LISTED and LISTED EXCLUSIVELY. Returns `&T`; since protocol version 140 a PTB can call it directly and pass the reference to a later Move call that takes `&T`, so no custom module is needed.
 
 ```move
 module examples::immutable_borrow;
@@ -81,7 +81,7 @@ public fun immutable_borrow_example<T>(self: &Kiosk, cap: &KioskOwnerCap, item_i
 
 ### Mutable borrow (`kiosk::borrow_mut`)
 
-Available for PLACED and LOCKED items. Unavailable for LISTED items. Requires a Move module.
+Available for PLACED and LOCKED items; aborts with `EItemIsListed` for LISTED and LISTED EXCLUSIVELY items. Returns `&mut T`, which a PTB can pass to a later Move call (protocol version 140 and later).
 
 ```move
 module examples::mutable_borrow;
@@ -96,7 +96,7 @@ public fun mutable_borrow_example<T>(
 
 ### PTB-friendly mutable borrow (`kiosk::borrow_val`)
 
-Uses the hot potato pattern. The borrowed value must be returned via `kiosk::return_val` in the same transaction or the transaction aborts.
+Uses the hot potato pattern. The borrowed value must be returned via `kiosk::return_val` in the same transaction or the transaction fails. Aborts with `EItemIsListed` if the item is listed.
 
 ## Withdrawal
 
