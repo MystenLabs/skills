@@ -35,7 +35,7 @@ This skill routes to focused reference files. Load only the ones relevant to the
 ### events-coins — Events and Coins
 **Path:** `events-coins.md`
 **Load when:** emitting events, subscribing to events offchain, creating fungible tokens, or working with coin operations (mint, burn, split, join).
-**Covers:** event emission, event struct requirements, coin::create_currency, TreasuryCap, CoinMetadata, standard coin operations.
+**Covers:** event emission, event struct requirements, `coin_registry::new_currency_with_otw`, TreasuryCap, `Currency`/`MetadataCap`, standard coin operations.
 
 ---
 
@@ -84,10 +84,10 @@ This skill routes to focused reference files. Load only the ones relevant to the
 
 ## Rules
 
-- Always use `object::new(ctx)` to create UIDs. There is no other way.
+- Create UIDs with `object::new(ctx)`, or with `derived_object::claim(&mut parent_uid, key)` when the object's ID should be derived from a parent and a key.
 - Use `public_transfer` (not `transfer`) when the object has `store` and the call originates outside the defining module.
 - Event structs must have `copy` and `drop` abilities.
-- No `as` casts on numeric types. Use `from`/`into` or `try_from`/`try_into`.
+- Cast integers with `as` (`(x as u8)`); a down-cast that does not fit aborts. For a non-aborting down-cast use `std::u64::try_as_u8` and similar, which return `Option`. Move has no `from`/`into`/`try_from`/`try_into`.
 - To destroy an object without `drop`, unpack the struct and call `object::delete(id)` on the UID.
 
 ## Common mistakes

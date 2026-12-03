@@ -27,14 +27,14 @@ Abilities are enforced at compile time. You cannot add abilities to a struct aft
 
 ## TxContext
 
-`TxContext` is a special parameter that the Sui runtime automatically provides as the last parameter to any Move function that declares it. Callers never pass it explicitly — the runtime injects it behind the scenes. It provides access to transaction metadata:
+`TxContext` is a special parameter that the Sui runtime automatically provides when a transaction calls a Move function that declares it. Callers never pass it explicitly — the runtime injects it behind the scenes. It provides access to transaction metadata:
 
 - `ctx.sender()`: The address that submitted the transaction.
 - `ctx.epoch()`: The current epoch number (useful for time-based logic). Since TxContext is automatically provided by the runtime as the last parameter, you can call `ctx.epoch()` in any function that declares `ctx: &mut TxContext` without the caller needing to pass it.
 - `ctx.epoch_timestamp_ms()`: The epoch start timestamp in milliseconds. Less precise than the Clock object but does not require passing an additional object.
-- `object::new(ctx)`: Generates a fresh unique ID for a new object. This is the only way to create a `UID`.
+- `object::new(ctx)`: Generates a fresh unique ID for a new object. (`derived_object::claim` creates a UID derived from a parent UID and a key.)
 
-`TxContext` is always the last parameter in a function signature as `ctx: &mut TxContext`. The Sui runtime automatically injects it — callers (whether PTBs, CLI commands, or SDK calls) never pass `TxContext` explicitly. The runtime supplies it as the final argument behind the scenes. When you see `ctx: &mut TxContext` in a function signature, treat it as an implicit parameter that the runtime fills in, not something you provide as an input.
+By convention `ctx: &mut TxContext` is the last parameter, and `init` must take it last. Callers (PTBs, CLI commands, SDK calls) never pass `TxContext` explicitly: the runtime injects it wherever a `&TxContext` or `&mut TxContext` parameter appears (at most one `&mut TxContext`, which must then be the only `TxContext` parameter; never by value). When you see `ctx: &mut TxContext` in a function signature, treat it as an implicit parameter that the runtime fills in, not something you provide as an input.
 
 ## Clock object
 
@@ -51,7 +51,7 @@ public fun check_deadline(clock: &Clock) {
 
 The Clock is more precise than `ctx.epoch_timestamp_ms()` (which returns only the epoch start time). Use the Clock for time-sensitive logic like auctions or deadlines. Use `ctx.epoch()` for epoch-level checks like staking windows.
 
-**Important:** The Clock is a shared object, so a transaction that reads it has a shared-object input whose version consensus assigns. The Clock updates approximately every 1/4 second, at the checkpoint rate. If your transaction only touches owned objects and does not need sub-epoch time precision, prefer `ctx.epoch_timestamp_ms()`, which needs no extra input.
+**Important:** The Clock advances with each consensus commit, roughly every 1/4 second. Passing it as a `&Clock` input makes it a shared-object input. From protocol version 142, `sui::clock::borrow()` returns the same `&Clock` without a Clock input, and the framework recommends it for new code so that signatures do not change when a function starts to need the time. If you only need epoch-level time, `ctx.epoch_timestamp_ms()` is enough.
 
 ## Init functions and One-Time Witness
 
@@ -79,20 +79,25 @@ A One-Time Witness is a special struct that the runtime creates exactly once and
 - Have no fields.
 
 ```move
-module my_package::my_token {
-    public struct MY_TOKEN has drop {}
+module my_package::my_token;
 
-    fun init(witness: MY_TOKEN, ctx: &mut TxContext) {
-        // Use the witness to create a currency, for example
-        let (treasury_cap, metadata) = coin::create_currency(
-            witness, 9, b"MYT", b"My Token", b"", option::none(), ctx
-        );
-        // ...
-    }
+use sui::coin_registry;
+
+public struct MY_TOKEN has drop {}
+
+fun init(witness: MY_TOKEN, ctx: &mut TxContext) {
+    let (initializer, treasury_cap) = coin_registry::new_currency_with_otw(
+        witness, 9, "MYT", "My Token", "", "", ctx,
+    );
+    let metadata_cap = initializer.finalize(ctx);
+    transfer::public_transfer(treasury_cap, ctx.sender());
+    transfer::public_transfer(metadata_cap, ctx.sender());
 }
 ```
 
-OTW is required by `coin::create_currency` and other framework functions that need proof of module authority.
+After publishing, call `coin_registry::finalize_registration` to promote the `Currency<MY_TOKEN>` that `finalize` sent to the registry (`0xc`) into a shared object.
+
+`coin_registry::new_currency_with_otw` takes the OTW as proof of uniqueness. `coin::create_currency` is deprecated. `coin_registry::new_currency` creates a currency without an OTW, from the module that defines the type, after publishing. Other framework functions that need proof of module authority also take the OTW, such as `package::claim`, which returns a `Publisher`.
 
 ### `internal::Permit<T>` — type-level authorization
 
@@ -254,7 +259,7 @@ The new admin must actively call `accept_admin_transfer`, proving they control t
 
 ### Deny lists (regulated coins)
 
-Sui provides a system-level `DenyList` shared object (`0x403`) for regulated coins. Use `coin::create_regulated_currency_v2` instead of `coin::create_currency` to enable address-based transfer restrictions:
+Sui provides a system-level `DenyList` shared object (`0x403`) for regulated coins. `coin::create_regulated_currency_v2` is deprecated: create the currency with `coin_registry::new_currency_with_otw` and make it regulated on the initializer with `coin_registry::make_regulated(&mut initializer, allow_global_pause, ctx)`, which returns the same `DenyCapV2<T>` the functions below use. From protocol version 145, `make_regulated` is in turn deprecated in favour of `coin_registry::make_compliance_regulated`, which returns a `ComplianceCap<T>`. The legacy example below still compiles, with deprecation warnings, once `DenyCapV2` is imported (`use sui::coin::{Self, DenyCapV2};`):
 
 ```move
 use sui::coin;
@@ -407,10 +412,9 @@ These are frequently hallucinated or confused APIs. **Always use the correct ver
 | `vector::empty()` | `vector[]` | Use literal syntax in Move 2024. |
 | `vector::push_back(&mut v, x)` | `v.push_back(x)` | Use method syntax in Move 2024. |
 | `coin::mint_for_testing(...)` | `coin::mint_for_testing<T>(amount, ctx)` | Needs explicit type parameter `<T>` and `&mut TxContext`. |
-| `object::new(ctx)` inside struct literal | `let id = object::new(ctx);` then use `id` | Create the UID first, then use it in the struct. |
 | `borrow_global<T>(addr)` | Not available — use object references | Sui Move does NOT have `borrow_global`. This is an Aptos/Diem function. In Sui, pass objects as function parameters (`&T` or `&mut T`). |
 | `create_signer(addr)` | Not available — use `TxContext` | Sui does NOT have `create_signer`. The signer is implicit via `ctx: &mut TxContext`. Use `ctx.sender()` for the sender address. |
-| `create_clock()` | Pass `&Clock` as a parameter | Sui does NOT have `create_clock`. The Clock is a shared object at `0x6`. Pass it as `clock: &Clock` in function params. In tests, use `clock::create_for_testing(ctx)`. |
+| `create_clock()` | `sui::clock::borrow()` or a `&Clock` parameter | Sui does NOT have `create_clock`. The Clock is a shared object at `0x6`; read it with `clock::borrow()` (protocol 142+) or take `clock: &Clock`. In tests, use `clock::borrow()` and set the time through a `TxContextBuilder`: `let b = scenario.ctx_builder().set_clock_timestamp(ms); scenario.next_with_context(b);` (or `increment_clock_timestamp`). `clock::create_for_testing` is deprecated. |
 | `vector::matches(...)` | Use `vector::contains(&v, &elem)` or loop | There is no `matches` function on vectors. Use `v.contains(&elem)` or iterate manually. |
 | `table::keys(...)` | Iterate with known keys or use a separate vector | Sui `Table` does not have a `keys()` method. Track keys separately in a `vector` if you need enumeration. |
 
@@ -422,7 +426,7 @@ Sui Move and Aptos Move diverged significantly. **Do not use Aptos/Diem patterns
 - **No `create_signer`** — Sui uses `TxContext` for sender identity. `ctx.sender()` returns the sender address.
 - **No `acquires` keyword** — Sui functions don't acquire resources. Objects are passed explicitly.
 - **No global storage operators** — In Sui, objects are owned, shared, or immutable. Access them via transfer, dynamic fields, or function parameters.
-- **The Clock is shared, not created** — Pass `clock: &sui::clock::Clock` as a parameter. The Clock lives at address `0x6`. In tests, create with `sui::clock::create_for_testing(ctx)`.
+- **The Clock is shared, not created** — Read it with `sui::clock::borrow()` (protocol 142+) or take `clock: &sui::clock::Clock` as a parameter. The Clock lives at address `0x6`. In tests, set its time through a `TxContextBuilder` (`scenario.ctx_builder().set_clock_timestamp(ms)`, passed to `scenario.next_with_context`); `clock::create_for_testing` is deprecated.
 
 ### Correct event emission pattern
 
