@@ -82,20 +82,20 @@ Do not guess or extrapolate from other leverage protocols.
 
 - **Risk ratio.** The central metric: `total_assets / total_debt`. This single number controls what operations are allowed. It changes with market price movements and interest accrual.
 
-- **Four risk thresholds.** All stored per-pool in the MarginRegistry and set by governance:
+- **Four risk thresholds.** All stored per pool in the MarginRegistry and set by the margin admin (`MarginAdminCap`); read them on-chain:
   - **Min withdraw risk ratio** — withdrawal blocked below this (typically 2.0)
   - **Min borrow risk ratio** — borrowing blocked below this; sets max leverage
   - **Target liquidation risk ratio** — liquidation restores position to this level
   - **Liquidation risk ratio** — permissionless liquidation triggered at or below this
 
-- **Kinked interest model.** Borrow rates rise gently below optimal utilization (typically 80%), then spike sharply above it. Interest accrues at event-driven intervals (whenever pool state changes), not continuously — but the effect is that debt grows over time even when prices are stable.
+- **Kinked interest model.** Borrow rates rise gently below optimal utilization (typically 80%), then spike sharply above it. Interest is charged for elapsed time: the pool applies it to its totals on every supply, borrow, repay or withdraw, and every debt read (including the risk ratio) adds interest up to the current clock, so debt grows over time even when prices are stable.
 
 - **Permissionless liquidation.** Once risk ratio reaches the liquidation threshold, anyone can liquidate the position. There is no grace period. Liquidators receive collateral rewards (typically 2%) and the pool takes additional rewards (typically 3%).
 
 ### Rules
 
 1. **Read risk parameters on-chain.** All thresholds are governance-set and can change. Never hardcode them.
-2. **Use `_v2` functions for margin orders** (`place_limit_order_v2`, `place_market_order_v2`). The unsuffixed originals are deprecated.
+2. **Use the `_v2` functions in `pool_proxy_upgraded` for margin orders** (`place_limit_order_v2`, `place_market_order_v2`, reduce-only variants), which take the upgraded Pyth `PriceInfoObject`. The unsuffixed `pool_proxy` functions abort `EDeprecatedUseV2`, and the `pool_proxy::*_v2` versions abort `EDeprecatedUseUpgradedPyth`. The SDK's `poolProxy` builders handle this.
 3. **Every margin operation requires Pyth `PriceInfoObject` arguments.** Unlike spot trading, margin has an oracle dependency for all operations (borrow, withdraw, risk reads, trading).
 4. **Reuse MarginManagers.** Creating a new one per session fragments collateral across orphaned shared objects. Discover existing managers via the registry.
 5. **Size borrows from risk parameters, not trial and error.** The min borrow risk ratio defines your maximum leverage per unit of collateral.
