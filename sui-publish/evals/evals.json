@@ -22,11 +22,11 @@
     {
       "id": "sui-publish-fresh-copy-to-devnet",
       "prompt": "I published to Testnet but now I want to publish a fresh copy to Devnet for development. How do I publish it again to another package ID?",
-      "expected_output": "Instructions for publishing a separate copy on Devnet: switch to the devnet environment and, because Devnet is not a default package environment, publish with `sui client test-publish --build-env testnet` (or add a devnet entry to `[environments]` in Move.toml), explaining that each network gives a separate package ID.",
+      "expected_output": "Instructions for publishing a separate copy on Devnet: switch to the devnet environment and, because Devnet is not a default package environment, publish with `sui client test-publish --build-env testnet`, explaining that each network gives a separate package ID. Adding a devnet entry to `[environments]` in Move.toml is an equally valid alternative; an answer needs only one of the two.",
       "expectations": [
         "The response explains that each network gives the package a separate, independent package ID",
         "The response instructs the user to switch environments: sui client switch --env devnet",
-        "The response explains that Devnet is not a default package environment, so the user should publish with `sui client test-publish --build-env testnet` (or add a `devnet` entry to `[environments]` in Move.toml)",
+        "The response explains that Devnet is not a default package environment and gives one working way to publish there: either `sui client test-publish --build-env testnet` or a `devnet` entry under `[environments]` in Move.toml (one is enough)",
         "The response does NOT suggest deleting Published.toml or its Testnet entry in order to publish on Devnet"
       ],
       "sources": [
