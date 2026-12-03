@@ -121,7 +121,7 @@
         "Move.toml sets the 2024 edition (`edition = \"2024\"`, or its equivalent alias `\"2024.beta\"`)",
         "Move.toml does NOT contain a [dependencies] section with Sui, sui, MoveStdlib, or any framework dependency",
         "The module declaration uses semicolon syntax (e.g. `module pkg::counter;`) not curly braces",
-        "The code has no `use` statement for modules or types Move 2024 imports by default (`sui::object`, `sui::transfer`, `sui::tx_context`, `UID`, `ID`, `TxContext`); calling them without importing them is correct and needs no explanation"
+        "The code does not import `sui::object`, `sui::transfer`, `sui::tx_context`, `UID`, `ID` or `TxContext` with `use` (Move 2024 provides them by default); `use` lines for other modules, such as `sui::event`, are fine"
       ],
       "sources": [
         "https://docs.sui.io/develop/publish-upgrade-packages/"
