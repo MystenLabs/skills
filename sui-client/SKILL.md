@@ -106,7 +106,7 @@ sui client ptb \
   --merge-coins @0xPRIMARY_COIN_ID "[@0xCOIN_A, @0xCOIN_B, @0xCOIN_C]"
 ```
 
-Use `sui client ptb` for all transaction operations from the CLI. Avoid legacy helpers like `sui client merge-coin` — they are less composable and may be deprecated. See the `ptbs` skill's `cli.md` for more patterns.
+Use `sui client ptb` for all transaction operations from the CLI. Prefer it over single-purpose helpers like `sui client merge-coin`: they still work, but each does one step, while a PTB composes merge, split and transfer in one transaction. See the `ptbs` skill's `cli.md` for more patterns.
 
 ### Verify balance
 
