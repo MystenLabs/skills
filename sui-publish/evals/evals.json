@@ -60,7 +60,8 @@
         "The response does NOT recommend `devInspectTransactionBlock` or `dryRunTransactionBlock` (JSON-RPC methods; current SDKs use `simulateTransaction`)"
       ],
       "sources": [
-        "https://docs.sui.io/getting-started/dev-cheat-sheet"
+        "https://docs.sui.io/develop/publish-upgrade-packages/deploy",
+        "https://docs.sui.io/develop/accessing-data/grpc/grpc-migration-cookbook#simulate-a-transaction-dry-run"
       ]
     },
     {

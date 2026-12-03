@@ -55,7 +55,7 @@ Objects have one of five ownership types:
 - **Wrapped:** Stored inside another object's fields. Accessible only through the parent.
 - **Consensus-Address Owned (Party Objects):** Owned by a specific address but require consensus to access. Party objects combine the access control of address-owned objects with the consensus ordering of shared objects, enabling use cases like controlled shared state where only a designated party can mutate the object but concurrent transactions involving it are ordered through consensus.
 
-This ownership model is what enables Sui's parallel execution: every transaction declares its input objects, so validators execute transactions with non-overlapping inputs in parallel. For example, coin transfers between addresses, single-player game actions, and personal asset management all operate on owned objects and can run concurrently. All transactions are sequenced through Mysticeti; for shared objects (like a DEX pool or a shared marketplace), consensus also assigns the object versions. For example, coin transfers between addresses, single-player game actions, and personal asset management all operate on owned objects and can run concurrently. Only shared-object transactions (like interacting with a DEX pool or a shared marketplace) go through Mysticeti consensus ordering.
+This ownership model is what enables Sui's parallel execution: every transaction declares its input objects, so validators execute transactions with non-overlapping inputs in parallel. For example, coin transfers between addresses, single-player game actions, and personal asset management all operate on owned objects and can run concurrently. All transactions are sequenced through Mysticeti; for shared objects (like a DEX pool or a shared marketplace), consensus also assigns the object versions.
 
 ## Move instead of Solidity
 
@@ -73,8 +73,8 @@ Programmable transaction blocks (PTBs) batch multiple commands into a single ato
 | Smart contract language | Solidity (EVM bytecode) | Move (compile-time resource safety) |
 | State storage | Shared global state in contract storage slots | Individual objects with unique IDs and ownership |
 | Transaction composition | Separate transactions or internal calls | PTBs batch multiple operations atomically |
-| Parallel execution | Sequential execution of all transactions | Parallel execution of owned-object transactions |
-| Safety model | Gas-based runtime abuse prevention | Compile-time resource safety guarantees |
+| Parallel execution | Sequential execution of all transactions | Parallel execution of non-conflicting transactions (ones that use different objects) |
+| Safety model | No language-level asset safety: a token is a balance in contract storage | Resource safety enforced by the compiler and bytecode verifier |
 
 ## Rules
 

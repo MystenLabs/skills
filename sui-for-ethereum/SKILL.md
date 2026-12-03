@@ -60,7 +60,7 @@ Objects store data in Move and everything in Move is an object. This includes sm
 - **Shared objects:** Publicly accessible objects anyone can use.
 
 ### Programmable transaction blocks (PTBs)
-PTBs give builders the ability to chain contract calls together with atomicity guarantees during runtime. A Sui PTB can have up to 1,024 different contract calls. This replaces the pattern in Ethereum where each call is its own transaction and is not atomic.
+PTBs give builders the ability to chain contract calls together with atomicity guarantees during runtime. A Sui PTB can have up to 1,023 commands (Move calls and other commands). This replaces the pattern in Ethereum where chaining calls atomically needs a contract function that composes them, and calls sent as separate transactions are not atomic.
 
 ---
 
@@ -80,5 +80,5 @@ PTBs give builders the ability to chain contract calls together with atomicity g
 - **Assuming only role-based access control works.** Sui can implement role-based access control, but the idiomatic pattern is capability-based access through owned objects (e.g., `AdminCap`). Capabilities cheaply objectify ownership transfer rules.
 - **Thinking data is stored in the contract like Solidity.** In Sui, logic lives in the contract (package) but data lives in Move objects.
 - **Expecting proxy-based contract upgrades.** Sui can have proxy-like patterns, but they must operate on the same object types across upgrades. Layout compatibility is required — new contracts must be layout-compatible with the old one. Upgrades are controlled through `UpgradeCap`.
-- **Treating each Move function call as a separate transaction.** Use PTBs to chain up to 1,024 contract calls into a single atomic transaction.
+- **Treating each Move function call as a separate transaction.** Use PTBs to chain up to 1,023 commands (Move calls and other commands) into a single atomic transaction.
 - **Assuming tokens are bound to a smart contract like in Solidity.** On Sui, anyone can access shared objects, and owned objects are directly accessible by their owner without going through a contract.

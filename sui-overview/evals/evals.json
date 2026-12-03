@@ -14,7 +14,7 @@
         "The response explains that shared objects require consensus ordering (Mysticeti)"
       ],
       "sources": [
-        "https://docs.sui.io/concepts/object-model",
+        "https://docs.sui.io/develop/sui-architecture/object-model",
         "https://docs.sui.io/develop/objects/object-ownership"
       ]
     },
@@ -45,7 +45,7 @@
         "The response explains that Sui executes non-conflicting transactions (ones that use different objects) in parallel, whereas Ethereum executes transactions sequentially"
       ],
       "sources": [
-        "https://docs.sui.io/concepts/object-model",
+        "https://docs.sui.io/develop/sui-architecture/object-model",
         "https://docs.sui.io/concepts/sui-move-concepts"
       ]
     },

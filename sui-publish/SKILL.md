@@ -6,9 +6,9 @@ description: >
   networks, serialize transactions for multisig signing, run a local Sui network
   (localnet), prepare for Mainnet launch, monitor production deployments, or debug
   dry run failures. Also use when the user asks about sui client publish, sui client
-  upgrade, UpgradeCap, upgrade policies, Published.toml, --serialize-output, localnet,
+  upgrade, UpgradeCap, upgrade policies, Published.toml, --serialize-unsigned-transaction, localnet,
   mainnet launch checklist, gas estimation, multisig publishing, production monitoring,
-  rollback, incident response, devInspectTransactionBlock, or --dry-run.
+  rollback, incident response, simulateTransaction, or --dry-run.
 ---
 
 # Publishing, Deploying & Local Network
@@ -51,16 +51,16 @@ This deploys the package to the active network and returns:
 
 ### Test publishing (ephemeral networks)
 
-Use `sui client test-publish` to publish a package to an ephemeral environment for testing without persisting state to a real network:
+Use `sui client test-publish` to publish a package on the active network without recording it in `Published.toml`; the addresses go to an ephemeral `Pub.<env>.toml` file instead:
 
 ```bash
 sui client test-publish
 ```
 
-This publishes the package, runs `init` functions, and returns the same output as `sui client publish` (package ID, UpgradeCap, created objects), but the deployment is not permanent. Use it to:
+This publishes the package, runs `init` functions, and returns the same output as `sui client publish` (package ID, UpgradeCap, created objects); the publish is a real transaction on the active network. Use it to:
 
-- Verify that `init` functions execute correctly before committing to a real publish
-- Test publish + upgrade flows in CI without consuming Testnet/Devnet resources
+- Verify that `init` functions execute correctly before publishing to Testnet or Mainnet
+- Test publish + upgrade flows (with `sui client test-upgrade`) on Localnet or Devnet without touching `Published.toml`
 - Validate gas costs and object creation before a Mainnet deploy
 
 `test-publish` respects `--build-env` for multi-environment packages:
@@ -172,13 +172,13 @@ tx.moveCall({
 
 ### Publishing to multiple networks
 
-To publish to a different network (for example, from Testnet to Devnet), switch environments and publish again. Each network gives the package a different ID. The `Published.toml` file tracks published addresses per environment.
+To publish to a different network (for example, from Testnet to Mainnet), switch environments and publish again. Each network gives the package a different ID. The `Published.toml` file tracks published addresses per environment.
 
 Before publishing to a new network, ensure you have tokens for that network:
 
 - **Testnet:** Free tokens through `sui client faucet`, the web faucet at `faucet.sui.io`, Discord (`!faucet <ADDRESS>` in `#testnet-faucet`), or the TypeScript SDK (`requestSuiFromFaucetV3()`, proof-of-work faucet).
 - **Devnet:** Free tokens via `sui client faucet`, the web faucet at `faucet.sui.io`, Discord (`!faucet <ADDRESS>` in `#devnet-faucet`), or the TypeScript SDK.
-- **Localnet:** Free tokens via `sui client faucet` or the local faucet at `127.0.0.1:5003/gas` or `127.0.0.1:9123/gas` (started with `sui start --with-faucet --force-regenesis`).
+- **Localnet:** Free tokens via `sui client faucet` or the local faucet at `127.0.0.1:9123/v2/gas` (started with `sui start --with-faucet --force-regenesis`).
 - **Mainnet:** SUI tokens with real monetary value. Acquire through exchanges or transfers. No faucet available.
 
 ### Serializing for external signing
@@ -238,7 +238,7 @@ Fix any failing tests before proceeding. Do not publish untested code to Mainnet
 ### 2. Dependencies and addresses
 
 - Verify `Move.toml` uses `edition = "2024"` and has no legacy `[addresses]` section or git-based Sui framework dependency.
-- Confirm `[environments]` includes a `mainnet` entry with the correct chain ID.
+- Do not declare `mainnet` (or `testnet`) under `[environments]`: both are built-in package environments and cannot be redeclared.
 - If using MVR dependencies (`{ r.mvr = "@org/package" }`), verify they resolve on Mainnet.
 - Run `sui move build` to confirm clean compilation with no warnings.
 
@@ -249,7 +249,7 @@ Decide your upgrade policy **before** publishing — you cannot widen it later:
 | Policy | What you can change | When to use |
 |---|---|---|
 | **Compatible** (default) | Add functions, add modules, update implementations. Cannot remove functions or change struct layouts. | Most packages — gives flexibility for bug fixes while preserving type safety. |
-| **Additive** | Add new modules only. Existing modules are frozen. | Packages where you want to extend functionality but guarantee existing code never changes. |
+| **Additive** | Add new functions, types and modules, and change dependencies. Existing functions cannot change. | Packages where you want to extend functionality but guarantee existing code never changes. |
 | **Dependency-only** | Only update dependency versions. | Nearly-finalized packages that should only track framework updates. |
 | **Immutable** | Nothing. Package is permanently frozen. | Fully audited packages where immutability is a trust guarantee (e.g., token contracts). |
 
@@ -270,14 +270,14 @@ The dry-run output includes `computationCost`, `storageCost`, and `storageRebate
 Decide who controls the publish address and the `UpgradeCap`:
 
 - **Single signer:** Simplest. One key publishes and holds the `UpgradeCap`. Suitable for personal projects or early-stage development.
-- **Multisig:** For teams or high-value packages. Create a multisig address, publish using `--serialize-output`, and have the required signers sign offline. Transfer the `UpgradeCap` to the multisig address in the same PTB as publish.
+- **Multisig:** For teams or high-value packages. Create a multisig address, publish using `--serialize-unsigned-transaction`, and have the required signers sign offline. Transfer the `UpgradeCap` to the multisig address in the same PTB as publish.
 - **Immutable on publish:** If no upgrades will ever be needed, destroy the `UpgradeCap` in the publish PTB (`sui::package::make_immutable`). This removes custody concerns entirely.
 
 For multisig publishing:
 
 ```bash
 # Generate unsigned transaction bytes
-sui client publish --serialize-output
+sui client publish --serialize-unsigned-transaction
 
 # Each signer signs the bytes, then combine and execute
 ```

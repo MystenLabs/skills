@@ -124,4 +124,4 @@ Use SuiVision (`suivision.xyz`) or Suiscan (`suiscan.xyz`) to inspect transactio
 
 - Submit writes and reads to the same fullnode for consistency.
 - Let wallets manage gas budget, gas price, and coin selection. Do not hardcode gas budgets in frontends.
-- Use `sui client ptb` for all CLI transaction operations instead of legacy single-purpose commands (`merge-coin`, `split-coin`, `transfer`, etc.).
+- Prefer `sui client ptb` for CLI transaction operations over single-purpose commands (`merge-coin`, `split-coin`, `transfer`, etc.), which still work but each do one step.

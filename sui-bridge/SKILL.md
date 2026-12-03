@@ -76,5 +76,5 @@ If unsure about any detail, fetch the relevant page before answering. Do not gue
 
 - **Assuming any ERC-20 token can be bridged.** Only the specifically supported assets (WBTC, LBTC, ETH, WETH, USDT) are available on Sui Bridge.
 - **Ignoring the global limiter.** Large transfers may be constrained by the 24-hour rolling limit.
-- **Not accounting for finality delays.** Transfers are not instant. Ethereum-to-Sui requires Ethereum block confirmations; Sui-to-Ethereum requires Sui transaction finality.
+- **Not accounting for finality delays.** Transfers are not instant. Ethereum-to-Sui waits until the deposit is in a finalized Ethereum block; Sui-to-Ethereum requires Sui transaction finality.
 - **Confusing transfer precision.** ETH/WETH transfers use 8-decimal precision on the bridge.
