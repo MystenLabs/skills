@@ -1,80 +1,41 @@
 ---
 name: sui-bridge
 description: >
-  Sui Bridge — the native bridge for the Sui network. Use when explaining how
-  Sui Bridge works, looking up supported assets, querying package IDs or contract
-  addresses, understanding the global limiter, transfer parameters, finality
-  requirements, or governance model. Also use when the user asks about bridging
-  assets between Sui and Ethereum.
+  Answers questions about Sui Bridge, the native validator-operated bridge between
+  Sui and Ethereum. Covers supported assets, daily transfer limits and the global
+  limiter, governance and validator voting thresholds, finality requirements,
+  package ID, bridge object ID, Ethereum contract address, minimum transfer amount
+  and decimal precision. Use when the user asks about bridging tokens between Sui
+  and Ethereum, what can be bridged, bridge limits, bridge contract addresses or
+  IDs, how long a bridge transfer takes, or how the bridge is secured or governed.
 ---
 
 # Sui Bridge
 
-> **MCP tool:** When available in your environment, also query the Sui documentation MCP server (`https://sui.mcp.kapa.ai`) for up-to-date answers. Use it for verification and for details not covered by these reference files.
+Facts come only from https://docs.sui.io/onchain-finance/fungible-tokens/sui-bridging. If the Sui docs MCP server (`https://sui.mcp.kapa.ai`) is available, use it to verify details. `overview.md` has more detail: coin types, the WETH address on Ethereum, security architecture and audits.
 
-> **Source constraint:** All information in this skill is sourced exclusively from [docs.sui.io/onchain-finance/fungible-tokens/sui-bridging](https://docs.sui.io/onchain-finance/fungible-tokens/sui-bridging). When extending or updating this skill, only pull from this source. Do not use third-party blogs, tutorials, or unofficial documentation.
+## Facts
 
-Sui Bridge is the native bridge for the Sui network, integrated into its core architecture. It enables asset movement between Sui and other blockchains. Sui validators operate and govern Sui Bridge. Bridge transfers and other actions require validator signatures with a threshold of voting power. Common mistakes include assuming any token can be bridged (only specific supported assets are available), misunderstanding the global limiter constraints, and not accounting for finality requirements on both chains.
+- **What it is:** The native bridge for Sui, built into its core architecture. Users bridge tokens at bridge.sui.io.
+- **Governance:** Sui validators operate and govern the bridge. Transfers and governance actions require validator signatures that reach a threshold of voting power.
+- **Supported assets:** WBTC, LBTC, ETH, WETH, USDT. No other tokens can be bridged through Sui Bridge.
+- **Global limiter:** Caps the total asset value leaving the bridge within 24 hours.
+  - Ethereum → Sui: $16 million per day.
+  - Sui → Ethereum: $7 million per day.
+  - ETH is priced at $2,600 for limit calculations.
+- **Finality:**
+  - Ethereum → Sui: the bridge waits until the Ethereum deposit is in a finalized Ethereum block before the committee signs and tokens are minted on Sui.
+  - Sui → Ethereum: the bridge waits for Sui transaction finality before releasing tokens.
+- **IDs and addresses:**
+  - Sui Bridge package ID: `0xb`
+  - Sui Bridge object ID: `0x9`
+  - Ethereum contract address: `0xda3bD1fE1973470312db04551B65f401Bc8a92fD`
+  - ETH coin type on Sui: `0xd0e89b2af5e4910726fbcd8b8dd37bb79b29e5f83f7491bca830e94f7f226d29::eth::ETH`
+- **Transfer parameters:** There is no minimum transfer requirement. The minimal value is 0.00000001 ETH/WETH because ETH/WETH use 8-decimal precision on the bridge.
+- **Audits:** The code is open source. OtterSec and Zellic audited it.
 
-This skill routes to focused reference files. Load only the ones relevant to the current task.
+## Answer rules
 
-All patterns in this skill are derived from:
-  https://docs.sui.io/onchain-finance/fungible-tokens/sui-bridging
-
-If unsure about any detail, fetch the relevant page before answering. Do not guess or extrapolate.
-
----
-
-## Reference files
-
-### overview -- Architecture and Usage
-**Path:** `overview.md`
-**Load when:** the user asks about bridge architecture, governance, supported assets, package IDs and contract addresses, the global limiter, transfer parameters, finality requirements, or security audits.
-**Covers:** operation and governance, supported assets, package IDs and addresses, global limiter, transfer parameters, finality requirements, security architecture.
-
----
-
-## Routing guide
-
-| Task | Load |
-|------|------|
-| Explaining what Sui Bridge is | SKILL.md only |
-| Understanding governance and validator operation | overview |
-| Looking up supported assets | overview |
-| Looking up package IDs or contract addresses | overview |
-| Understanding the global limiter | overview |
-| Understanding transfer parameters and limits | overview |
-| Understanding finality requirements | overview |
-| Understanding security architecture and audits | overview |
-| Full deep dive on Sui Bridge | **all reference files** |
-
----
-
-## Skill Content
-
-### Key concepts
-
-- **Native bridge.** Sui Bridge is the native bridge for the Sui network, integrated into core architecture. It is not a third-party bridge. Bridge tokens at bridge.sui.io.
-
-- **Validator-operated.** Sui validators (the same entities securing the network) operate and govern Sui Bridge. Bridge transfers and other actions require validator signatures with a threshold of voting power.
-
-- **Governance.** Governance occurs through validator voting. Actions require a threshold of validator voting power.
-
-- **Supported assets.** The bridge supports a specific set of assets: WBTC, LBTC, ETH, WETH, and USDT.
-
-- **Global limiter.** The bridge constrains total asset value leaving the bridge within 24 hours. Current limits are $16 million (Ethereum to Sui) and $7 million (Sui to Ethereum) daily, with ETH priced at $2,600 for limit calculations.
-
-- **Open source and audited.** The bridge source code is open source (Move, Solidity, bridged ETH, bridge node, and bridge indexer implementations). Third-party security audits have been conducted by OtterSec and Zellic.
-
-### Rules
-
-1. **Always specify the direction when discussing limits.** The global limiter has different limits for Ethereum-to-Sui ($16 million) vs Sui-to-Ethereum ($7 million).
-2. **Always note finality requirements.** Ethereum-to-Sui waits until the Ethereum deposit is in a finalized Ethereum block before the committee signs and tokens are minted on Sui. Sui-to-Ethereum requires Sui transaction finality before releasing tokens. Do not credit the user until the bridge transfer is fully confirmed on the destination chain.
-3. **Only reference supported assets.** The bridge supports WBTC, LBTC, ETH, WETH, and USDT. Do not suggest other tokens can be bridged.
-
-### Common mistakes
-
-- **Assuming any ERC-20 token can be bridged.** Only the specifically supported assets (WBTC, LBTC, ETH, WETH, USDT) are available on Sui Bridge.
-- **Ignoring the global limiter.** Large transfers may be constrained by the 24-hour rolling limit.
-- **Not accounting for finality delays.** Transfers are not instant. Ethereum-to-Sui waits until the deposit is in a finalized Ethereum block; Sui-to-Ethereum requires Sui transaction finality.
-- **Confusing transfer precision.** ETH/WETH transfers use 8-decimal precision on the bridge.
+1. When stating limits, always give both directions.
+2. When discussing transfers, always state the finality requirement for each direction.
+3. Always say that users should not be credited until the transfer is fully confirmed on the destination chain.
