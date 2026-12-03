@@ -68,7 +68,7 @@ PTBs give builders the ability to chain contract calls together with atomicity g
 
 - Always frame migration advice around the shift from account-centric to object-centric thinking.
 - When comparing access control, emphasize that Sui uses capability-based access control through owned objects, not identity/role-based access control through Ownable or AccessControl contracts.
-- When discussing token standards, map ERC-20 and ERC-721 to the Sui Currency Standard and Closed-Loop Token. Do not invent Sui equivalents for standards not covered in the source material.
+- When discussing token standards, map ERC-20 to the Currency Standard (`Coin<T>`, with Closed-Loop Token for fungible tokens whose actions need policy approval) and ERC-721 to ordinary objects with `key` (see Kiosk and Display for trading and presentation). Do not invent Sui equivalents for standards not covered in the source material.
 - When discussing contract upgrades, explain that Sui requires layout compatibility, not proxy contracts.
 - When discussing composability, emphasize PTBs as the mechanism for atomic multi-call transactions.
 - Do not describe Sui as "just another EVM chain." The programming model is fundamentally different.
@@ -76,7 +76,7 @@ PTBs give builders the ability to chain contract calls together with atomicity g
 
 ## Common mistakes
 
-- **Assuming Solidity inheritance patterns work in Move.** Move has no interfaces, no polymorphism, and no dynamic dispatch. It uses composition through module imports and generics (`Type<T>`) instead.
+- **Assuming Solidity inheritance patterns work in Move.** Move has no inheritance, no interfaces, and no dynamic dispatch (generics give parametric polymorphism). It uses composition through module imports and generics (`Type<T>`) instead.
 - **Assuming only role-based access control works.** Sui can implement role-based access control, but the idiomatic pattern is capability-based access through owned objects (e.g., `AdminCap`). Capabilities cheaply objectify ownership transfer rules.
 - **Thinking data is stored in the contract like Solidity.** In Sui, logic lives in the contract (package) but data lives in Move objects.
 - **Expecting proxy-based contract upgrades.** Sui can have proxy-like patterns, but they must operate on the same object types across upgrades. Layout compatibility is required — new contracts must be layout-compatible with the old one. Upgrades are controlled through `UpgradeCap`.

@@ -80,7 +80,7 @@ Logic is defined in the contract (package). Data is stored in Move objects. Obje
 
 ## Programmable transaction blocks (PTBs)
 
-PTBs give builders the ability to chain contract calls together with atomicity guarantees during runtime. A Sui PTB can have up to 1,024 different contract calls.
+PTBs give builders the ability to chain contract calls together with atomicity guarantees during runtime. A Sui PTB can have up to 1,024 commands (Move calls and other commands).
 
 On Ethereum, each call is its own transaction and is not atomic across calls. On Sui, PTBs allow calling any number of functions within a single transaction, and the entire batch is atomic.
 
