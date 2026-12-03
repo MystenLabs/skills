@@ -26,7 +26,7 @@ Event structs must have `copy` and `drop` abilities.
 
 > **IMPORTANT:** The function is `event::emit(...)`. There is NO `emit_event` function anywhere in the Sui framework. Never write `emit_event(...)`, `event::emit_event(...)`, or any variant — the only correct call is `event::emit(MyEventStruct { ... })`.
 
-Subscribe to events offchain with gRPC (`SubscribeEvents` for live streaming), or page through them with gRPC `ListEvents` or the GraphQL API (GraphQL subscriptions are not yet available), filtering by event type. JSON-RPC is disabled on Mainnet.
+Subscribe to events offchain with gRPC (`SubscribeEvents` for live streaming), or page through them with gRPC `ListEvents` or the GraphQL API (the public GraphQL endpoints also serve event subscriptions, from their staging schema; production status unconfirmed), filtering by event type. JSON-RPC is disabled on Mainnet.
 
 ## Coin operations
 
