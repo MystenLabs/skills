@@ -90,7 +90,7 @@ fun invalid_input_aborts() { /* ... */ }
 
 ## `expected_failure` with `location` for cross-module aborts
 
-When the abort happens in a different module than the test, you **must** specify `location`. Without it, the test framework expects the abort to originate in the test module and the test fails.
+When `abort_code` names a constant from the aborting module (`abort_code = app::ENotAuthorized`), the compiler takes `location` from that constant's module, so you can omit it. You need `location` when `abort_code` is a number or a constant mirrored in the test module. A numeric code without `location` matches an abort from any module and the compiler warns.
 
 ```move
 // Test module: my_package::app_tests
@@ -98,16 +98,16 @@ When the abort happens in a different module than the test, you **must** specify
 
 const ENotAuthorized: u64 = 0;  // mirror the constant value from app module
 
-// WRONG — no location; test fails because abort comes from `app`, not `app_tests`
+// WRONG — a mirrored local constant defaults the location to `app_tests`
 #[test, expected_failure(abort_code = ENotAuthorized)]
 fun unauthorized_call_aborts() { /* ... */ }
 
-// CORRECT — location points to the module where the abort originates
-#[test, expected_failure(abort_code = ENotAuthorized, location = app)]
+// CORRECT — reference the app's constant; location is inferred as `app`
+#[test, expected_failure(abort_code = my_package::app::ENotAuthorized)]
 fun unauthorized_call_aborts() { /* ... */ }
 ```
 
-The `location` value is just the module name (e.g., `app`), not the fully qualified path (`my_package::app`). Using the fully qualified form causes a compile error: "Unexpected module member identifier."
+`location` is a module path: the fully qualified form (`location = my_package::app`) always works, and a bare name (`location = app`) works when a `use my_package::app;` alias is in scope. `location = Self` means the current module.
 
 ## Skip Cleanup in `expected_failure` Tests
 
@@ -122,12 +122,13 @@ fun withdraw_more_than_balance_aborts() {
     scenario.end(); // never reached
 }
 
-// CORRECT — let it abort naturally
+// CORRECT — end with a bare `abort`: it is never reached, and it lets the test
+// leave non-`drop` values (the `Scenario`, the returned coin) unconsumed
 #[test, expected_failure(abort_code = my_app::EInsufficientBalance)]
 fun withdraw_more_than_balance_aborts() {
     let mut scenario = test_scenario::begin(@0xA);
-    my_app::withdraw(1000, scenario.ctx());
-    // no cleanup needed — test aborts above
+    let _coin = my_app::withdraw(1000, scenario.ctx());
+    abort // never reached; differs from EInsufficientBalance
 }
 ```
 
@@ -245,8 +246,7 @@ fun shared_counter_increments() {
 fun init_creates_admin_cap() {
     let mut scenario = test_scenario::begin(@0xA);
 
-    // init is called automatically for the first tx in begin()
-    // if the module has an init function — but in tests you call it explicitly:
+    // test_scenario::begin does not run `init`; call a #[test_only] wrapper explicitly:
     app::init_for_testing(scenario.ctx());
 
     scenario.next_tx(@0xA);
