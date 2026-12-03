@@ -12,14 +12,14 @@ description: >
 
 > **MCP tool:** When available in your environment, also query the Sui documentation MCP server (`https://sui.mcp.kapa.ai`) for up-to-date answers. Use it for verification and for details not covered by these reference files.
 
-> **Source constraint:** All information in this skill is sourced exclusively from [docs.sui.io/concepts/tokenomics/sui-bridging](https://docs.sui.io/concepts/tokenomics/sui-bridging). When extending or updating this skill, only pull from this source. Do not use third-party blogs, tutorials, or unofficial documentation.
+> **Source constraint:** All information in this skill is sourced exclusively from [docs.sui.io/onchain-finance/fungible-tokens/sui-bridging](https://docs.sui.io/onchain-finance/fungible-tokens/sui-bridging). When extending or updating this skill, only pull from this source. Do not use third-party blogs, tutorials, or unofficial documentation.
 
 Sui Bridge is the native bridge for the Sui network, integrated into its core architecture. It enables asset movement between Sui and other blockchains. Sui validators operate and govern Sui Bridge. Bridge transfers and other actions require validator signatures with a threshold of voting power. Common mistakes include assuming any token can be bridged (only specific supported assets are available), misunderstanding the global limiter constraints, and not accounting for finality requirements on both chains.
 
 This skill routes to focused reference files. Load only the ones relevant to the current task.
 
 All patterns in this skill are derived from:
-  https://docs.sui.io/concepts/tokenomics/sui-bridging
+  https://docs.sui.io/onchain-finance/fungible-tokens/sui-bridging
 
 If unsure about any detail, fetch the relevant page before answering. Do not guess or extrapolate.
 
@@ -69,7 +69,7 @@ If unsure about any detail, fetch the relevant page before answering. Do not gue
 ### Rules
 
 1. **Always specify the direction when discussing limits.** The global limiter has different limits for Ethereum-to-Sui ($16 million) vs Sui-to-Ethereum ($7 million).
-2. **Always note finality requirements.** Ethereum-to-Sui requires configurable Ethereum block confirmations before minting. Sui-to-Ethereum requires Sui transaction finality before releasing tokens. Do not credit the user until the bridge transfer is fully confirmed on the destination chain.
+2. **Always note finality requirements.** Ethereum-to-Sui waits until the Ethereum deposit is in a finalized Ethereum block before the committee signs and tokens are minted on Sui. Sui-to-Ethereum requires Sui transaction finality before releasing tokens. Do not credit the user until the bridge transfer is fully confirmed on the destination chain.
 3. **Only reference supported assets.** The bridge supports WBTC, LBTC, ETH, WETH, and USDT. Do not suggest other tokens can be bridged.
 
 ### Common mistakes
