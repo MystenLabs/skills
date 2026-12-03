@@ -16,7 +16,7 @@ Onchain verifiable random number generation, built into the Sui framework. Use `
 - Access via `random::new_generator(random, ctx)` in a Move function that takes `&Random`
 - Generates random u8/u16/u32/u64/u128/u256, bytes, and values within ranges
 - Functions using randomness must be `entry` only (not `public`) to prevent test-and-abort attacks
-- Cannot be used in `public` functions — this is enforced by the framework
+- The `public_random` compiler lint warns on `public` functions that take `Random`; keep them private `entry` functions
 
 ### zkLogin
 
