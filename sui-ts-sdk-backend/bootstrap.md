@@ -140,7 +140,7 @@ const custom = new SuiGrpcClient({
 });
 ```
 
-`SuiGrpcClient` reads from a full node. Both it and `SuiGraphQLClient` offer resumable `streamCheckpoints`, `streamTransactions` and `streamEvents`.
+`SuiGrpcClient` reads from a full node and is the default for real-time streams (`streamEvents`, `streamTransactions`, `streamCheckpoints`); `SuiGraphQLClient` has the same methods.
 
 ### SuiGraphQLClient (for flexible queries)
 
