@@ -169,5 +169,5 @@ Load the file for detail rather than guessing:
 - `graphql.md`: schema, pagination, execution reads.
 - `indexers.md`: pipelines, TOML, concurrency.
 - `archival.md`: retention and routing.
-- `walrus.md`: blob lifecycle.
+- `walrus.md`: blob lifecycle, erasure coding, availability certificates, and the `@mysten/walrus` client.
 - `use-cases.md`: use case to API table.
