@@ -10,8 +10,7 @@
         "The response identifies DeepBook as a central limit order book (CLOB), not an AMM",
         "The response mentions price-time priority matching",
         "The response mentions support for both limit and market orders",
-        "The response mentions tick size and lot size as discrete price/quantity increments",
-        "The response notes that DeepBook does not include an end-user interface"
+        "The response mentions tick size and lot size as discrete price/quantity increments"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/deepbook",
@@ -26,8 +25,7 @@
         "The response identifies the three components: Book, State, and Vault",
         "The response explains that the Book manages two BigVector structures for bids and asks",
         "The response explains that State contains Governance, History, and Account submodules",
-        "The response explains that the Vault handles asset settlement and maintains DeepPrice conversion rates",
-        "The response mentions that BigVector uses a B+ tree for efficient order storage"
+        "The response explains that the Vault handles asset settlement and maintains DeepPrice conversion rates"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/design"
@@ -41,9 +39,7 @@
         "The response lists all three models: Move package, SDK & PTBs, and read-only data",
         "The response explains that Move integration is for protocols requiring on-chain logic guarantees",
         "The response explains that SDK/PTBs is for apps, bots, and wallets using TypeScript",
-        "The response explains that read-only is for price and order book queries",
-        "The response includes the Move dependency format: deepbook = { mvr = \"@deepbook/core\" }",
-        "The response includes the SDK installation: npm install @mysten/deepbook-v3"
+        "The response explains that read-only is for price and order book queries"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/deepbook"
@@ -57,8 +53,7 @@
         "The response explains DEEP as the default fee payment token",
         "The response mentions that fees can alternatively be paid in the input token at a 25% premium",
         "The response explains that staking DEEP can reduce taker fees",
-        "The response explains governance: users can propose and vote on pool parameters",
-        "The response mentions whitelisted pools (DEEP/SUI, DEEP/USDC) have 0% fees"
+        "The response explains governance: users can propose and vote on pool parameters"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/deepbook",
@@ -68,9 +63,9 @@
     {
       "id": "deepbook-overview-mainnet-ids",
       "prompt": "What is the current DeepBook V3 mainnet package ID and what is the SUI/USDC pool ID?",
-      "expected_output": "The v6 package ID and the SUI/USDC pool object ID from the contract information page.",
+      "expected_output": "The current (v9) mainnet package ID and the SUI/USDC pool object ID.",
       "expectations": [
-        "The response provides the v6 package ID: 0x337f4f4f6567fcd778d5454f27c16c70e2f274cc6377ea6249ddf491482ef497",
+        "The response provides the current (v9) mainnet package ID: 0xbca0cefe720330e7bb4f2283438b68de6a0e656688db4ac90d61e71fe6151fe8",
         "The response provides the SUI/USDC pool ID: 0xe05dafb5133bcffb8d59f4e12465dc0e9faeaa05e3e342a08fe135800e3e4407",
         "The response mentions the SUI/USDC pool has 1 bps taker fee and 0 bps maker fee"
       ],

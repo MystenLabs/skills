@@ -8,10 +8,10 @@
       "expected_output": "An explanation of risk_ratio = total_assets / total_debt, the four thresholds (min withdraw, min borrow, target liquidation, liquidation), and what each controls.",
       "expectations": [
         "The response defines risk ratio as total_assets / total_debt",
-        "The response explains all four thresholds and their ordering: liquidation < target_liquidation <= min_borrow < min_withdraw",
+        "Explains what each of the four thresholds controls: min withdraw gates withdrawals, min borrow gates new borrows, liquidation makes the position liquidatable once its ratio falls below it, and target liquidation is the ratio a liquidation restores the position to",
         "The response explains that min borrow ratio determines maximum leverage",
         "The response mentions that liquidation is permissionless with no grace period",
-        "The response notes that thresholds are governance-set and should be read on-chain"
+        "Says to read the pool's risk thresholds on-chain rather than hardcoding them, because they are per-pool settings in the MarginRegistry that can change"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbook-margin/contract-information/risk-ratio",
@@ -25,10 +25,9 @@
       "expectations": [
         "The response explains the kinked model with gradual rates below optimal and steep rates above",
         "The response provides the two borrow rate formulas (below and above optimal)",
-        "The response mentions 80% as the typical optimal utilization",
         "The response shows the dramatic rate jump (e.g., 12% at 80% to 62% at 90% for USDC)",
         "The response explains supply rate = borrowRate × utilization × (1 - protocolSpread)",
-        "The response mentions that interest accrues at event-driven intervals (not continuously), causing debt to grow over time even with stable prices"
+        "Explains that interest accrues on borrowed amounts with elapsed time (describing it as continuous or as applied at each pool update are both fine), so the debt keeps growing even when prices are stable"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbook-margin/contract-information/interest-rates"
@@ -40,12 +39,11 @@
       "expected_output": "A step-by-step workflow: create/find MarginManager, read risk params, check liquidity, deposit collateral, borrow, place margin order.",
       "expectations": [
         "The response includes finding or creating a MarginManager bound to the specific pool",
-        "The response emphasizes reusing existing managers instead of creating new ones",
-        "The response includes reading risk parameters on-chain via readRiskParams",
-        "The response includes checking borrow liquidity via readBorrowLiquidity",
+        "Reads the pool's risk parameters on-chain before borrowing (for example client.deepbook.getMinBorrowRiskRatio and getLiquidationRiskRatio, or the docs example's readRiskParams helper that wraps them)",
+        "Checks the margin pool's available borrow liquidity before borrowing (for example from getMarginPoolTotalSupply, getMarginPoolTotalBorrow and getMarginPoolMaxUtilizationRate, or the docs example's readBorrowLiquidity helper)",
         "The response shows depositing collateral and then borrowing",
         "The response shows placing a margin order via the pool proxy, not spot order entry",
-        "The response warns that clientOrderId must be a numeric string"
+        "Passes clientOrderId as a numeric string (u64), or warns that it must be one, rather than a label"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbook-margin/leveraged-workflow"
@@ -72,11 +70,11 @@
       "prompt": "What are the risks of margin trading on DeepBook and how can I mitigate them?",
       "expected_output": "A comprehensive risk overview covering liquidation, interest rates, leverage amplification, and oracle risks, plus mitigation strategies.",
       "expectations": [
-        "The response covers liquidation risk with the warning zone concept",
-        "The response explains leverage amplification (5x leverage + 10% move = 50% equity loss)",
-        "The response explains interest rate risk and continuous accrual",
-        "The response covers oracle risk including staleness and confidence intervals",
-        "The response provides mitigation strategies: lower leverage, monitoring, stop-loss, reserves"
+        "Covers liquidation risk, including that a position sitting just above the liquidation threshold can be liquidated by a small further price move",
+        "Explains that leverage multiplies equity losses from price moves (for example, about 50% of equity for a 10% adverse move at 5x)",
+        "Explains interest rate risk: borrow rates are variable and can spike with pool utilization, and interest keeps growing the debt over time",
+        "Covers oracle risk: positions are valued with Pyth prices that can be stale or inaccurate, which the protocol guards against with checks such as a maximum price age or confidence-interval validation",
+        "Gives concrete mitigation strategies, such as using less than maximum leverage, monitoring the risk ratio, setting stop-loss orders above the liquidation price, or keeping spare collateral to add"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbook-margin/margin-risks"

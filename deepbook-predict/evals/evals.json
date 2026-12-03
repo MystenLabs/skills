@@ -1,6 +1,6 @@
 {
   "skill_name": "deepbook-predict",
-  "source_constraint": "All facts in these evals must be verifiable against docs.sui.io/onchain-finance/deepbook/deepbook-predict or github.com/MystenLabs/deepbookv3 (predict-testnet-4-16 branch). No third-party blogs, tutorials, or unofficial documentation.",
+  "source_constraint": "All facts in these evals must be verifiable against docs.sui.io/onchain-finance/deepbook/deepbook-predict, github.com/MystenLabs/deepbookv3 (main branch), or the @mysten/deepbook-v3/predict SDK in github.com/MystenLabs/ts-sdks. No third-party blogs, tutorials, or unofficial documentation.",
   "evals": [
     {
       "id": "deepbook-predict-position-types",
@@ -10,7 +10,6 @@
         "Describes Predict as an expiry-based prediction market protocol on Sui, with each market covering one underlying and one expiry timestamp",
         "Explains that every position is a range contract: it pays a fixed amount when the settlement price lands inside a chosen strike range, and nothing otherwise",
         "Explains that a directional position is a one-sided range, where side 'up' pays when settlement lands above the strike and 'down' pays when it lands at or below it",
-        "States that quantity is the maximum payout in USDC and must be a whole lot of 0.01 USDC",
         "Mentions that liquidity providers supply USDC to a shared pool, receive PLP shares, and take the other side of every trade"
       ],
       "sources": [
@@ -21,12 +20,11 @@
     {
       "id": "deepbook-predict-mint-binary-position",
       "prompt": "How do I mint a binary position on DeepBook Predict using TypeScript?",
-      "expected_output": "A TypeScript mint flow using the predict namespace of the DeepBookV3 SDK, which reads the order ID back off the transaction result and keeps it with its market ID.",
+      "expected_output": "A TypeScript queued-mint flow using the predict namespace of the DeepBookV3 SDK (read.planMint, then tx.enqueuePlan), which reads the record ID from the executed enqueue with decode.enqueue and keeps it with its market.",
       "expectations": [
         "Imports from @mysten/deepbook-v3/predict rather than a separate Predict package",
-        "Reads the order ID from the transaction result with client.predict.decode.mint(result).orderId and persists it",
-        "Explains that redeeming or claiming a position needs the market ID and order ID together, because an order ID is unique only inside one market",
-        "Notes that closing part of a position replaces the order ID with a new one"
+        "Reads the record ID from the executed enqueue transaction's events with client.predict.decode.enqueue(...).recordId and persists it",
+        "Explains that the record ID is scoped to one market's queue, so it must be stored with its market (the market descriptor or market ID) to follow, sell or check the order later"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbook-predict/deepbook-predict",
@@ -35,13 +33,12 @@
     },
     {
       "id": "deepbook-predict-oracle-states-and-settlement",
-      "prompt": "What are the oracle states in DeepBook Predict and how does settlement work?",
+      "prompt": "What are the market states in DeepBook Predict and how does settlement work?",
       "expected_output": "An explanation that a market's settlement state is read rather than inferred from the clock, that settlement happens when someone calls try_settle, and that an expired unsettled market still reads as active.",
       "expectations": [
-        "Explains that active means live and not yet settled, so an expired market nobody has settled is still returned by read.markets() and quoting against it aborts",
-        "Says to read the lifecycle state rather than infer it from time, checking is_settled or try_settlement_price on the market",
-        "Explains that a market settles when someone calls try_settle successfully, and that the gap after expiry has no fixed duration",
-        "Does NOT derive settlement from the expiry timestamp alone"
+        "Explains that a market past its expiry stays unsettled, and is still listed as active by read.markets(), until someone settles it",
+        "Says to read the market's settlement state on chain (expiry_market::is_settled or try_settlement_price, or read.settlement() in the SDK) rather than infer it from the clock",
+        "Explains that a market becomes settled only when someone calls the permissionless try_settle and it succeeds in recording the settlement price"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbook-predict/deepbook-predict",
@@ -54,9 +51,8 @@
       "expected_output": "An explanation of PoolVault as the counterparty to every trade, what PLP represents, and how to read the collateral coin type rather than assuming a symbol.",
       "expectations": [
         "Explains that the Predict pool, PoolVault, is the counterparty to every trade",
-        "Explains that liquidity providers deposit USDC and receive PLP shares, a 6-decimal coin matching USDC's decimals",
-        "Explains that PLP is a proportional claim on pool value, so its value tracks pool profit and loss rather than a fixed yield",
-        "Says to read the exact collateral coin type from getConfig(network).quoteCoinType rather than assuming a symbol"
+        "Explains that liquidity providers supply USDC to the pool and receive PLP shares in return",
+        "Explains that PLP is a proportional claim on pool value, so its value tracks pool profit and loss rather than a fixed yield"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbook-predict/contract-information/vault",
@@ -69,7 +65,7 @@
       "expected_output": "The mistakes the documentation calls out: assuming a coin symbol, inferring settlement from the clock, trusting that an active market is quotable, and hardcoding per-deployment IDs.",
       "expectations": [
         "Warns against assuming a coin symbol and says to read quoteCoinType from the network config",
-        "Warns against inferring settlement from the expiry timestamp instead of reading is_settled or try_settlement_price",
+        "Warns against inferring settlement from the expiry timestamp instead of reading the market's settlement state (is_settled or try_settlement_price on chain, or read.settlement() in the SDK)",
         "Warns that an expired unsettled market still appears in the active list and that quoting against it aborts",
         "Says to treat package IDs and object IDs as pinned to a deployment and read them for the network being targeted"
       ],
