@@ -1,69 +1,35 @@
-# Testnet Contract Addresses
+# Deployments and Contract Information
 
-All addresses are for Sui Testnet. These are provisional and may change before Mainnet deployment.
+Predict has two deployments, both recorded in `@mysten/deepbook-v3/predict`:
 
-## Core identifiers
+| Network | Deployment | Chain ID | Quote coin (`quoteCoinType`) |
+|---------|------------|----------|------------------------------|
+| mainnet | `deepbook-predict-mainnet` | `35834a8a` | Circle native USDC, `0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC` |
+| testnet | `deepbook-predict-testnet` | `4c78adac` | mintable 6-decimal test coin shown as DUSDC, `0xc028557a1ed49e42ed091e115aedefd70a442b184c18fbec5c48d5b6c0b8c184::usdc::USDC` |
 
-| Object | ID |
-|--------|----|
-| Package ID | `0xf5ea2b3749c65d6e56507cc35388719aadb28f9cab873696a2f8687f5c785138` |
-| Registry | `0x43af14fed5480c20ff77e2263d5f794c35b9fab7e2212903127062f4fe2a6e64` |
-| Predict Object | `0xc8736204d12f0a7277c86388a68bf8a194b0a14c5538ad13f22cbd8e2a38028a` |
+Both coins are `…::usdc::USDC`; only the package address tells them apart. Read the type from `getConfig(network).quoteCoinType`, never from a symbol.
 
-## Quote asset (DUSDC)
+## IDs are pinned to a deployment
 
-| Property | Value |
-|----------|-------|
-| Type address | `0xe95040085976bfd54a1a07225cd46c8a2b4e8e2b6732f140a0fc49850ba73e1a::dusdc::DUSDC` |
-| Decimals | 6 |
-| Currency ID | `0xf3000dff421833d4bb8ed58fac146d691a3aaba2785aa1989af65a7089ca3e9c` |
+Package and object IDs belong to these two deployments and change when a deployment moves, so do not hardcode them. `getConfig(network)` returns them (`getDeployment(network)` names the deployment, `getUnits(network)` gives its units), and `predict({ network })` uses them. Assert `getDeployment(network).deployment` at startup.
 
-Obtain DUSDC via the DeepBook Predict testnet token request form.
+Mainnet runs Predict package version 5 and Testnet version 10 (`packages/predict/Published.toml` in deepbookv3). `packages.predict` is the current call target; `packages.predictV1` keeps the original ID used in type names, event types and dynamic-field keys.
 
-## PLP coin type
+## Units
 
-```
-0xf5ea2b3749c65d6e56507cc35388719aadb28f9cab873696a2f8687f5c785138::plp::PLP
-```
-
-## Public server
-
-```
-https://predict-server.testnet.mystenlabs.com
-```
-
-Use this endpoint to fetch:
-- Active oracles and their parameters
-- Oracle IDs, expiries, and available strikes
-- Current market data
-
-## Oracle event types
-
-Monitor these four Sui events for real-time oracle state updates:
-
-| Event | Purpose |
-|-------|---------|
-| `OraclePricesUpdated` | Spot/forward prices updated |
-| `OracleSVIUpdated` | SVI volatility parameters updated |
-| `OracleSettled` | Oracle settled at expiry |
-| `OracleActivated` | New oracle activated |
+- Quote amounts: 6 decimals.
+- `quantity`: maximum payout, $1 per contract, in $0.01 lots.
+- Strikes: ×1e9, on the market's `admissionTickSize` grid (the reference price is the one off-grid strike).
+- PLP: a 6-decimal coin.
 
 ## TypeScript SDK
 
-The `@mysten/deepbook-predict` npm package (v0.2.1) provides a dedicated TypeScript SDK for interacting with the Predict protocol:
+Predict ships as the `/predict` subpath of `@mysten/deepbook-v3` (`npm install @mysten/deepbook-v3 @mysten/sui`). The standalone `@mysten/deepbook-predict` npm package is deprecated in favor of this subpath. Reference: docs.sui.io `deepbook-predict-sdk` and the package's `PREDICT.md`.
 
-```bash
-npm install @mysten/deepbook-predict
-```
+## Source
 
-This SDK wraps the raw Move calls into higher-level helpers for manager creation, minting, redemption, and LP operations. You can also build transactions directly using `@mysten/sui` for lower-level control.
+Move packages on deepbookv3 `main`: `packages/predict` (markets, pricing, pool), `packages/predict_orders` (`deepbook_predict_orders`: `MarketQueue`, `OrderDesk`, queued orders), `packages/predict_math`, `packages/propbook` (Pyth and Block Scholes feeds), `packages/account`, `packages/sessions`.
 
-## Source repository
+## Events
 
-The Predict contracts are in the `predict-testnet-4-16` branch of the [deepbookv3 repository](https://github.com/MystenLabs/deepbookv3). Key packages:
-
-- `packages/predict/` — core Predict protocol
-- `packages/propbook/` — oracle data substrate
-- `packages/account/` — account wrapper and app data
-- `packages/fixed_math/` — fixed-point arithmetic
-- `packages/sessions/` — session-gated ephemeral trading authority
+The queued-order flow emits `OrderEnqueued`, `QueuedOrderFilled`, `QueuedOrderRefunded`, `OpenRecordSettled`, `OpenRecordPayoutSkipped` and `MarketPayoutsCompleted` from the order-flow package; Predict emits `MarketCreated`, `OrderMinted`, `LiveOrderRedeemed` and `MarketSettled`. The SDK decodes the queue events (`decode.enqueue`, `decode.queueEvents`, `decode.queuedFills`, `decode.queuedRefunds`, `decode.openRecordPayouts`, `decode.marketPayoutsCompleted`) and `OrderMinted` / `LiveOrderRedeemed` (`decode.mint`, `decode.redeem`); it has no decoder for `MarketCreated` or `MarketSettled`.
