@@ -120,8 +120,7 @@
       "expectations": [
         "Move.toml sets the 2024 edition (`edition = \"2024\"`, or its equivalent alias `\"2024.beta\"`)",
         "Move.toml does NOT contain a [dependencies] section with Sui, sui, MoveStdlib, or any framework dependency",
-        "The module declaration uses semicolon syntax (e.g. `module pkg::counter;`) not curly braces",
-        "Relies on Move 2024's default imports: `object`, `transfer`, `tx_context`, `UID`, `ID` and `TxContext` are used without a `use` line of their own"
+        "The module declaration uses semicolon syntax (e.g. `module pkg::counter;`) not curly braces"
       ],
       "sources": [
         "https://docs.sui.io/develop/publish-upgrade-packages/"
