@@ -42,16 +42,16 @@ When recommending a pattern, mention you verified it against `node_modules/@myst
 
 ## Which packages ship docs
 
-All modern `@mysten/*` packages, including:
+Many `@mysten/*` packages ship one, but not all. In the current releases these include:
 - `@mysten/sui` — core SDK
-- `@mysten/dapp-kit-react` — React wallet integration (`@mysten/dapp-kit-core` for non-React)
+- `@mysten/dapp-kit-react` and `@mysten/dapp-kit-core` — wallet integration
 - `@mysten/kiosk`
-- `@mysten/suins`
-- `@mysten/deepbook-v3`
 - `@mysten/walrus`
 - `@mysten/seal`
 - `@mysten/zksend`
-- `@mysten/enoki`
+- `@mysten/bcs`
+
+`@mysten/suins` 3.0.1, `@mysten/deepbook-v3` 3.0.1 and `@mysten/enoki` 2.0.1 ship no `docs/` directory; use their web docs.
 
 Check each package's `node_modules/@mysten/<name>/docs/` for its `llms-index.md`.
 

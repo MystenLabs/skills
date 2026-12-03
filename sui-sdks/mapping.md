@@ -18,7 +18,7 @@ All examples assume a signer is available.
 | Op | TypeScript | Rust (new) |
 |---|---|---|
 | gRPC client | `new SuiGrpcClient({ network, baseUrl })` | `sui_rpc::client::Client::new(url)` |
-| JSON-RPC client (deprecated) | `new SuiJsonRpcClient({ network, url: getJsonRpcFullnodeUrl(n) })` | use legacy `sui-sdk` crate |
+| JSON-RPC client | None: `SuiJsonRpcClient` throws in `@mysten/sui` 3.x | None: the legacy `sui-sdk` crate's JSON-RPC client was removed |
 | GraphQL client | `new SuiGraphQLClient({ network, url })` | `sui_graphql::client::Client::new(url)` |
 
 ## Build a PTB
@@ -57,7 +57,7 @@ txn = SyncTransaction(client=client)
 
 | TS | `tx.moveCall({ target: 'pkg::m::f', arguments: [a, b], typeArguments: ['0x2::sui::SUI'] });` |
 |---|---|
-| Rust | `tx.move_call(Function::new(pkg, "m", "f", vec![type_arg]), vec![a, b]);` |
+| Rust | `tx.move_call(Function::new(pkg, "m".parse()?, "f".parse()?).with_type_args(vec![type_arg]), vec![a, b]);` |
 | Python | `txn.move_call(target='pkg::m::f', arguments=[a, b], type_arguments=['0x2::sui::SUI'])` |
 
 ### Transfer objects
@@ -78,7 +78,7 @@ txn = SyncTransaction(client=client)
 
 | TS | `tx.object('0x...')` (SDK resolves) |
 |---|---|
-| Rust | `tx.input(ObjectInput::owned(id, version, digest))` (you supply ref) |
+| Rust | `tx.object(ObjectInput::owned(id, version, digest))` (you supply the ref for an offline build) |
 | Python | `ObjectID('0x...')` passed as an argument |
 
 ### Sign & execute
@@ -113,7 +113,7 @@ txn = SyncTransaction(client=client)
 
 ### List owned objects (paginated)
 
-| TS | `await client.core.listOwnedObjects({ owner, filter: { StructType }, limit: 50 });` |
+| TS | `await client.listOwnedObjects({ owner, type: '0xpkg::nft::NFT', limit: 50 });` |
 |---|---|
 | Rust | `client.state_service().list_owned_objects(owner, object_type).await` |
 | Python | `client.get_owned_objects(owner='0x...')` |
