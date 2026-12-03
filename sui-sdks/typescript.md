@@ -50,7 +50,7 @@ const gql = new SuiGraphQLClient({
 
 - **New code**: `SuiGrpcClient`. Typed protobuf, best throughput, active surface.
 - **Migrating from v1 or JSON-RPC**: move to `SuiGrpcClient`. `SuiJsonRpcClient` throws in `@mysten/sui` 3.x, and JSON-RPC is disabled on Mainnet.
-- **Complex relational queries**: `SuiGraphQLClient` alongside one of the above.
+- **Complex relational queries**: `SuiGraphQLClient` alongside `SuiGrpcClient`.
 - **All clients share the v2 Core API.** User/application code should call top-level methods (`client.getBalance()`). The `client.core.*` accessor is for SDK/library code that accepts `ClientWithCoreApi` and must work with any transport. See `sui-ts-docs-patterns` skill for details.
 
 ### gRPC service clients (low-level)
@@ -189,7 +189,7 @@ class MySDK {
 
 ### Pagination and include options
 
-Pagination: `list*` methods return a single nullable `cursor`. Iterate while non-null, passing it back as the next call's `cursor`.
+Pagination: collection `list*` methods (`listOwnedObjects`, `listCoins`, `listBalances`, `listDynamicFields`) return `hasNextPage` and a nullable `cursor`. Iterate while `hasNextPage` is true, passing `cursor` back as the next call's `cursor`. `listTransactions` and `listEvents` return `startCursor` / `endCursor` instead.
 
 **Include options** (replaces v1's `options: { show*: true }`). Keys differ by method:
 - Object reads (`getObject`, `getObjects`, `listOwnedObjects`): `content`, `previousTransaction`, `json`, `objectBcs`, `display`.
@@ -347,7 +347,7 @@ All `@mysten/*` packages are ESM-only:
 | `client.core.getBalance(...)` in user code | `client.getBalance(...)` — `.core` is for SDK internals only |
 | `tx.splitCoins(tx.gas, [amount])` + `tx.transferObjects` | `tx.coin({ balance: amount })` or `tx.balance({ balance: amount })` |
 | `new Ed25519Keypair()` then signing transactions | `Ed25519Keypair.fromSecretKey(process.env.KEY!)` — random keys are unfunded |
-| Error handling before `waitForTransaction` | Call `waitForTransaction(result)` first, then check `$kind` |
+| Error handling before `waitForTransaction` | Call `waitForTransaction({ result })` first, then check `$kind` |
 | `TransactionDataBuilder.fromBytes(bytes)` | `Transaction.from(bytes)` — `TransactionDataBuilder` is internal |
 | `sponsor.signAndExecuteTransaction({ signature })` | Parameter is `userSignature`, not `signature` |
 | Treating `FailedTransaction` as "not onchain" | It IS onchain, gas was charged, has effects. Do not retry. |

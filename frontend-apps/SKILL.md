@@ -56,7 +56,7 @@ createRoot(document.getElementById('root')!).render(
 
 `QueryClientProvider` is only for your own TanStack queries; dApp Kit itself no longer needs it. There is no `SuiClientProvider` or `WalletProvider` anymore.
 
-Connect UI: `import { ConnectButton } from '@mysten/dapp-kit-react/ui'` — importing it from the package root silently renders nothing.
+Connect UI: `import { ConnectButton } from '@mysten/dapp-kit-react/ui'` — the package root does not export it, so importing it from there fails.
 
 Current hooks: `useCurrentAccount`, `useCurrentWallet`, `useCurrentNetwork`, `useCurrentClient`, `useDAppKit`, `useWallets`, `useWalletConnection`.
 Removed hooks (treat any occurrence as a bug): `useSuiClientQuery`, `useSuiClientInfiniteQuery`, `useSuiClientContext`, `useSuiClient`, `useSignAndExecuteTransaction`, `useConnectWallet`, `useDisconnectWallet`.
@@ -100,7 +100,7 @@ const q = useInfiniteQuery({
       cursor: pageParam,
     }),
   initialPageParam: null as string | null,
-  getNextPageParam: (lastPage) => lastPage.cursor ?? undefined,
+  getNextPageParam: (lastPage) => (lastPage.hasNextPage ? lastPage.cursor : undefined),
   enabled: !!account,
 });
 
@@ -116,7 +116,7 @@ const nfts = q.data?.pages.flatMap((page) => page.objects) ?? [];
 Checklist — follow in this order, the ordering is what breaks:
 
 1. Build a `Transaction` with typed pure helpers (`tx.pure.u64`, `tx.pure.address`, `tx.pure.string`). Never `tx.pure(v)`.
-2. Do **not** call `tx.build()`, `setGasBudget`, `setGasPrice` or `setGasPayment` — the wallet selects gas and dry-runs for budget.
+2. Do **not** call `tx.build()`, `setGasBudget`, `setGasPrice` or `setGasPayment` — the wallet selects gas and dry-runs for budget. Sponsored flows (below) are the exception: they set the gas owner and payment before the wallet signs.
 3. `const result = await useDAppKit().signAndExecuteTransaction({ transaction: tx })` — imperatively, in the event handler. The parameter is `transaction`, not `transactionBlock`.
 4. Check `result.$kind === 'FailedTransaction'` (or `result.FailedTransaction`) before reading anything. Success digest lives at `result.Transaction.digest`.
 5. `await client.waitForTransaction({ digest })` — fullnodes index asynchronously.
@@ -256,7 +256,7 @@ Walk the whole list and report **every** match — v1-tutorial code usually stac
 - `SuiClientProvider` + `WalletProvider` → `createDAppKit` + `<DAppKitProvider>` (`QueryClientProvider` stays).
 - `new SuiClient(...)` / `new SuiGrpcClient(...)` in a component body → `useCurrentClient()`.
 - Wallet-dependent query missing `enabled: !!account`.
-- Untyped `tx.pure(v)`; `tx.build()` or gas settings in app code.
+- Untyped `tx.pure(v)`; `tx.build()` or gas settings in app code (outside a sponsored flow).
 - `signAndExecuteTransactionBlock` / `{ transactionBlock: tx }` → `signAndExecuteTransaction` / `{ transaction: tx }`.
 - `result.effects?.status?.status` → `$kind` discriminant; bare `result.digest` → `result.Transaction.digest`.
 - `invalidateQueries` not preceded by `await client.waitForTransaction({ digest })`.

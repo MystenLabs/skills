@@ -2,7 +2,7 @@
 
 Source: https://sdk.mystenlabs.com/sui/llm-docs
 
-Every `@mysten/*` npm package ships markdown documentation alongside its compiled code, designed for AI coding agents to read at runtime. These docs live in `node_modules` and match the installed version exactly — no staleness, no hallucination about a newer or older API than what's actually installed.
+Many `@mysten/*` npm packages, including `@mysten/sui`, ship markdown documentation alongside their compiled code, designed for AI coding agents to read at runtime. These docs live in `node_modules` and match the installed version exactly — no staleness, no hallucination about a newer or older API than what's actually installed.
 
 ## The convention
 

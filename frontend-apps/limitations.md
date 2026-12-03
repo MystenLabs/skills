@@ -52,7 +52,7 @@ Exception: sponsored flows that use `tx.build({ client, onlyTransactionKind: tru
 
 ### Hardcoding `setGasBudget`, `setGasPrice`, `setGasPayment` in app code
 
-The wallet computes these better than you can — gas price is network-variable, gas budget is dry-run-derived. Only set them for backend-signed flows.
+The wallet computes these better than you can — gas price is network-variable, gas budget is dry-run-derived. Only set them for backend-signed flows, or set the gas owner and payment for a sponsored flow before the wallet signs (see `transactions.md`).
 
 ### Using `tx.gas` in `splitCoins` in a sponsored transaction
 

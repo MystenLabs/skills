@@ -94,7 +94,7 @@ query {
   object(address: "0x...") {
     version
     digest
-    owner { ... on AddressOwner { owner } }
+    owner { ... on AddressOwner { address { address } } }
   }
 }
 ```
@@ -166,7 +166,7 @@ GraphQL is not read-only. Use `Mutation.executeTransaction` to submit transactio
 
 ```graphql
 mutation ($tx: String!, $sigs: [String!]!) {
-  executeTransaction(txBytes: $tx, signatures: $sigs) {
+  executeTransaction(transactionDataBcs: $tx, signatures: $sigs) {
     effects {
       status
       checkpoint { sequenceNumber }
@@ -203,7 +203,7 @@ Limitations in execution-attached scope:
 ## Operational notes
 
 - Rate limits on public endpoints can be tight. For production-scale traffic, use a provider endpoint or operate your own GraphQL stack (which runs atop the General-Purpose Indexer). This is not the same as building a custom `sui-indexer-alt` pipeline — it's just self-hosting the standard GraphQL service.
-- GraphQL currently supports filtered pagination over historical transactions and events that gRPC does not yet offer.
+- GraphQL supports filtered pagination over historical transactions and events beyond a full node's retention; gRPC's filtered `listTransactions` / `listEvents` reach only what the full node retains.
 - Archival routing is operator-configured: the GraphQL service routes supported historical point lookups to Archival when the operator has set it up. Without archival configuration, retention is limited to the Postgres database's retention policy.
 
 ## Relationship to the indexer

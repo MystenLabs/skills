@@ -122,7 +122,7 @@ tx.makeMoveVec({ type?: string, elements: Arg[] })
 tx.publish({ modules: number[][], dependencies: string[] })
 //   returns: UpgradeCap
 
-tx.upgrade({ modules, dependencies, packageId, ticket })
+tx.upgrade({ modules, dependencies, package: packageId, ticket })
 //   returns: UpgradeReceipt
 
 tx.balance({ balance, type?: string, useGasCoin?: boolean })
@@ -285,7 +285,8 @@ const sponsored = Transaction.fromKind(kindBytes);
 sponsored.setSender(userAddress);
 sponsored.setGasOwner(sponsorAddress);
 sponsored.setGasPayment(sponsorCoins);   // [{ objectId, version, digest }]
-const sponsorSigned = await sponsorSigner.signTransaction(sponsored);
+const sponsoredBytes = await sponsored.build({ client });
+const sponsorSigned = await sponsorSigner.signTransaction(sponsoredBytes);
 sendBackToUser(sponsorSigned);
 
 // User signs (over the same TransactionData, including GasData) and submits.
@@ -298,9 +299,9 @@ Both parties sign over the **entire TransactionData** including `GasData`. Signi
 ## Signing & executing
 
 ```ts
-const result = await keypair.signAndExecuteTransaction({
+const result = await client.signAndExecuteTransaction({
   transaction: tx,
-  client,
+  signer: keypair,
   include: { effects: true, balanceChanges: true, objectTypes: true },
 });
 
@@ -331,7 +332,7 @@ Use `client.simulateTransaction` to preview effects, estimate gas, and inspect r
 - Inputs: either `tx.object(stringId)` (online) or `Inputs.*Ref` (offline); pure values typed.
 - No shared object passed to `transferObjects`.
 - Every non-`drop` result either consumed or transferred.
-- `tx.gas` only by value in `transferObjects`; otherwise `splitCoins`/`mergeCoins`/borrow.
+- `tx.gas` only by value in `transferObjects` or `0x2::coin::send_funds`; otherwise `splitCoins`/`mergeCoins`/borrow.
 - Multi-return `moveCall` results destructured or indexed.
 - For user-signed flows: no `setGasBudget`/`setGasPrice`/`setGasPayment`, no `tx.build()` before handing to wallet — use `await tx.toJSON()` or pass the `Transaction` directly.
 - For sponsored flows: `build({ onlyTransactionKind: true })` → sponsor `setSender`/`setGasOwner`/`setGasPayment` → both signatures over full `TransactionData`.

@@ -17,7 +17,7 @@ Most AI agents give confusing, outdated, or cross-wired answers about Sui SDKs. 
 
 1. **Recommending a community SDK as if it were official.** Only two SDKs are maintained by Mysten Labs: TypeScript (`@mysten/sui`) and Rust (`sui-rust-sdk` family of crates). Everything else is community-maintained.
 2. **Mixing up TypeScript SDK generations.** The old `@mysten/sui.js` package was renamed to `@mysten/sui` at v1.0. The v2 client API (`client.core.*`, `include` instead of `show*`, `SuiGrpcClient` replacing `SuiClient`) is distinct from v1.
-3. **Not using the installed LLM docs.** Every `@mysten/*` package ships `docs/llms-index.md` + topic-specific markdown files to `node_modules`. Agents should read those before answering; they are guaranteed to match the installed version.
+3. **Not using the installed LLM docs.** Many `@mysten/*` packages, including `@mysten/sui`, ship `docs/llms-index.md` + topic-specific markdown files to `node_modules` (`llm-docs.md` lists which). Agents should read those before answering; they are guaranteed to match the installed version.
 
 All patterns in this skill are derived from:
 - https://docs.sui.io/references/sui-sdks (canonical SDK inventory)
@@ -82,7 +82,7 @@ If unsure about any specific API in any SDK, fetch from the relevant doc page �
 - **Everything else is community.** Python (`pysui`), Go (`block-vision/sui-go-sdk`), Dart (`mofalabs/sui`), Kotlin (`mcxross/ksui`), Swift (`opendive/suikit`), Vue (`SuiFansCN/suiue`). They typically lag protocol updates and feature coverage varies. Treat them as best-effort.
 - **The TS SDK has two client generations.** v1 used `SuiClient` + `@mysten/sui.js`. v2 and later use `SuiGrpcClient` (the default) or `SuiGraphQLClient` from `@mysten/sui`. JSON-RPC is disabled on Mainnet, and since `@mysten/sui` 3.0 `SuiJsonRpcClient` and `getJsonRpcFullnodeUrl` throw.
 - **The Rust SDK has two generations.** The new modular crates (`sui-sdk-types`, `sui-crypto`, `sui-rpc`, `sui-transaction-builder`) are the recommended surface. The "legacy Rust SDK" is the `sui-sdk` crate in the sui monorepo; its JSON-RPC client (`SuiClientBuilder`) was removed, and it is now the wallet and configuration layer the Sui CLI uses, not a general-purpose SDK.
-- **Every `@mysten/*` package ships LLM-ready docs.** Look for `node_modules/@mysten/sui/docs/llms-index.md` and follow its pointers before asking the user to clarify APIs. Matches the installed version exactly.
+- **Many `@mysten/*` packages ship LLM-ready docs** (`@mysten/sui` does; see `llm-docs.md`). Look for `node_modules/@mysten/sui/docs/llms-index.md` and follow its pointers before asking the user to clarify APIs. Matches the installed version exactly.
 - **Frameworks on top of SDKs.** `@mysten/dapp-kit-react` (React wallet integration; `@mysten/dapp-kit-core` for Vue/vanilla/Svelte/Web Components), `@mysten/kiosk`, `@mysten/suins`, `@mysten/deepbook-v3`, `@mysten/walrus`, `@mysten/seal`, `@mysten/zksend`, `@mysten/enoki` — all are thin layers over `@mysten/sui`. The Mysten extensions integrate via the v2 `client.$extend(...)` pattern; dApp Kit does not (it's a React framework, not a client extension — see `frontend-apps` skill). The bare `@mysten/dapp-kit` package name is the deprecated JSON-RPC-only predecessor.
 
 ### Rules

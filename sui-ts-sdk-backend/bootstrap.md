@@ -110,6 +110,8 @@ There is no faucet for Mainnet. For Mainnet, acquire SUI through an exchange or 
 ### Local faucet (when running localnet)
 
 ```typescript
+import { requestSuiFromFaucetV2, getFaucetHost } from '@mysten/sui/faucet';
+
 await requestSuiFromFaucetV2({
   host: getFaucetHost('localnet'), // http://127.0.0.1:9123/v2/gas
   recipient: keypair.toSuiAddress(),

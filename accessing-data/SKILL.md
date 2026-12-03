@@ -67,7 +67,7 @@ GraphQL also submits transactions and dry-runs them. **Read-after-write:** selec
 
 Use **gRPC streaming**: `client.streamTransactions({ filter, include })` or `client.streamEvents({ filter: { eventType } })` on `SuiGrpcClient`, built on the gRPC SubscriptionService and resumable with each frame's `resumeToken`. The node pushes each new transaction/effect as it lands.
 
-Do not poll `getEvents` or transaction lists in a loop: polling pays full query cost on every tick, adds up to a poll-interval of latency, and still misses nothing more than the stream would. Do not use GraphQL RPC here: its subscriptions are off unless the operator enables them, and the schema still marks them not yet available, so `SuiGraphQLClient` streams would have to poll (`delivery: 'poll'`).
+Do not poll `listEvents` or transaction lists in a loop: polling pays full query cost on every tick, adds up to a poll-interval of latency, and still misses nothing more than the stream would. Do not use GraphQL RPC here: its subscriptions are off unless the operator enables them, and the schema still marks them not yet available, so `SuiGraphQLClient` streams would have to poll (`delivery: 'poll'`).
 
 ## Task: read an object as it was months ago
 
@@ -106,14 +106,14 @@ It is a **tokenomics mechanism, not an API and not a service you can call.** Eac
 
 ## Task: fix legacy JSON-RPC code
 
-Checklist — apply all six, then verify no `get*` v1 name survives:
+Checklist — apply all six, then verify no JSON-RPC-only name (`getOwnedObjects`, `getCoins`, `getAllBalances`, `getTransactionBlock`) survives:
 
 1. Swap the import: `@mysten/sui/client` → `@mysten/sui/grpc`, `SuiClient` → `SuiGrpcClient`.
 2. Drop `getFullnodeUrl`; pass `baseUrl` directly.
 3. Add the `network` argument.
-4. Move every read under `client.core.*` using the table below.
+4. Rename the reads using the table below (top-level on `SuiGrpcClient`, or under `client.core.*` in library code).
 5. Replace `options: { show* }` with `include: { ... }`.
-6. State that JSON-RPC is deprecated and the mainnet shutdown date.
+6. State that JSON-RPC no longer works: Sui Foundation disabled it on Mainnet full nodes the week of July 27, 2026, and `@mysten/sui` 3.x removed the client.
 
 | Deprecated (v1) | Replacement (v2 Core API) |
 |---|---|
@@ -121,7 +121,7 @@ Checklist — apply all six, then verify no `get*` v1 name survives:
 | `client.getBalance` | `client.getBalance` (same name on `SuiGrpcClient`, or `client.core.getBalance`) |
 | `client.getCoins` | `client.core.listCoins` |
 | `client.getOwnedObjects` | `client.core.listOwnedObjects` |
-| `client.getObject` | `client.core.getObject` |
+| `client.getObject` | `client.getObject` (same name on `SuiGrpcClient`, or `client.core.getObject`) |
 | `client.getTransactionBlock` | `client.core.getTransaction` |
 | `options: { showContent: true }` | `include: { content: true }` |
 | `options: { showEffects: true }` | `include: { effects: true }` |

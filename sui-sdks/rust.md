@@ -88,7 +88,7 @@ let transaction = tx.try_build().expect("build should succeed");
 | `tx.moveCall({ target, arguments, typeArguments })` | `tx.move_call(Function::new(pkg, module, name).with_type_args(type_args), args)` |
 | `tx.makeMoveVec({ type, elements })` | `tx.make_move_vec(Some(type), elements)` |
 | `tx.publish({ modules, dependencies })` | `tx.publish(modules, dependencies)` |
-| `tx.upgrade({ modules, dependencies, packageId, ticket })` | `tx.upgrade(modules, deps, pkg_id, ticket)` |
+| `tx.upgrade({ modules, dependencies, package: packageId, ticket })` | `tx.upgrade(modules, deps, pkg_id, ticket)` |
 | `tx.setSender(addr)` | `tx.set_sender(addr)` |
 | `tx.setGasBudget(n)` | `tx.set_gas_budget(n)` |
 | `tx.setGasPrice(n)` | `tx.set_gas_price(n)` |

@@ -82,7 +82,7 @@ For mappings across SDKs per operation, see the `sui-sdks` skill (`mapping.md`).
 JSON-RPC is disabled on Sui Foundation Mainnet full nodes (since the week of July 27, 2026), with full code decommission by mid-October 2026, and `@mysten/sui` 3.x removed the JSON-RPC client. If you're staring at a codebase calling `client.getObject` / `getOwnedObjects` / `getCoins` / `getBalance` / etc.:
 
 1. Replace the client: `SuiClient` → `SuiGrpcClient` (imports from `@mysten/sui/grpc` instead of `@mysten/sui/client`).
-2. Rename methods: all data access moves under `client.core.*` and is renamed (see `sui-sdks` / `typescript.md` for the full table).
+2. Rename methods: `getOwnedObjects` → `listOwnedObjects`, `getCoins` → `listCoins`, `getTransactionBlock` → `getTransaction` (`getBalance` and `getObject` keep their names); call them top-level on `SuiGrpcClient`, or under `client.core.*` in library code (see `sui-sdks` / `typescript.md` for the full table).
 3. Replace `options: { show*: true }` with `include: { ... }`.
 4. Replace result shape checks (`result.effects?.status?.status`) with `$kind` discriminant.
 
