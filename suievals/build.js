@@ -172,6 +172,8 @@ function readRuns(byId, incomplete) {
         if (g.ok) evalPass += 1;
       }
       if (!evalTotal) continue;
+      // Graded against an older version of this eval; see readCards.
+      if (evalTotal > byId.get(`${r.skill}/${r.eval_id}`).expectations) continue;
 
       pillars[pid].total += evalTotal;
       pillars[pid].pass += evalPass;
@@ -411,6 +413,11 @@ function readCards(byId, incomplete, ciJudge) {
       const pid = PILLAR_OF[e.skill];
       if (!pid || !pillars[pid]) continue;
       if (!Number.isInteger(r.pass) || !Number.isInteger(r.of) || r.of <= 0) continue;
+      // The id survives a rewrite but the question does not. A card graded an
+      // eval out of more expectations than the suite now holds for it, so its
+      // result belongs to an older version of that eval. Counting it scored a
+      // pillar out of more expectations than the pillar holds.
+      if (r.of > e.expectations) continue;
       pillars[pid].pass += r.pass; pillars[pid].total += r.of;
       pass += r.pass; total += r.of;
       if (r.pass < r.of) missed.push({ id: r.id, pillar: pid, skill: e.skill, passed: r.pass, of: r.of });
