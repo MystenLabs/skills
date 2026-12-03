@@ -21,7 +21,7 @@ description: >
 | What is a Pool made of? | **Book** (two BigVectors: bids, asks), **State** (Governance, History, Account), **Vault** (settlement + DeepPrice). |
 | How do I integrate? | Move package, TypeScript SDK & PTBs, or read-only queries — see §3. |
 | What is DEEP for? | Default fee token (or input token at +25%), taker-fee discounts via staking, and governance voting. |
-| Mainnet v6 package | `0x337f4f4f6567fcd778d5454f27c16c70e2f274cc6377ea6249ddf491482ef497` |
+| Mainnet v9 package | `0xbca0cefe720330e7bb4f2283438b68de6a0e656688db4ac90d61e71fe6151fe8` |
 
 Related skills: `deepbook-sdk` (TypeScript trading), `deepbook-move` (Move integration).
 Reference files: `design.md` (matching/injection, governance mechanics, epoch history, full order-placement flow), `contract-info.md` (all 23 mainnet pools, every coin type and decimals, historical package versions, registry IDs).
@@ -76,18 +76,18 @@ Checklist for a new integration:
 
 Mainnet essentials:
 
-- Current package (**v6**): `0x337f4f4f6567fcd778d5454f27c16c70e2f274cc6377ea6249ddf491482ef497`
+- Current package (**v9**): `0xbca0cefe720330e7bb4f2283438b68de6a0e656688db4ac90d61e71fe6151fe8` (original ID used in type names: `0x2c8d603bc51326b8c13cef9dd07031a408a48dddb541963357661df5d3204809`)
 - SUI/USDC pool: `0xe05dafb5133bcffb8d59f4e12465dc0e9faeaa05e3e342a08fe135800e3e4407`, **1 bps taker fee, 0 bps maker fee**
 
 Everything else — the other mainnet pools, coin types and decimals, historical package versions, registry IDs — is in `contract-info.md`. Load it before answering any address question not listed above; do not guess an ID.
 
 Answer style for an address lookup — give the label, the full ID, and the fee tier, no truncation:
 
-> **DeepBook V3 mainnet package (v6):** `0x337f4f4f6567fcd778d5454f27c16c70e2f274cc6377ea6249ddf491482ef497`
+> **DeepBook V3 mainnet package (v9):** `0xbca0cefe720330e7bb4f2283438b68de6a0e656688db4ac90d61e71fe6151fe8`
 > **SUI/USDC pool:** `0xe05dafb5133bcffb8d59f4e12465dc0e9faeaa05e3e342a08fe135800e3e4407` — 1 bps taker, 0 bps maker.
 
 ## Pitfalls
 
-- **No DEEP in the BalanceManager → trades fail** on every non-whitelisted pool.
+- **No DEEP in the BalanceManager → orders fail** on non-whitelisted pools while `pay_with_deep` / `payWithDeep` is true (the default). Set it to false to pay fees in the input token at a 25% premium.
 - **Hardcoded fees go stale.** Governance can change taker/maker fees and stake requirements each epoch; read them on-chain.
 - **Misaligned orders are rejected.** Round price to tick size and quantity to lot size before submitting.

@@ -10,7 +10,8 @@ The table below lists versions documented on docs.sui.io. The on-chain active ve
 
 | Version | Package ID | Date | Notes |
 |---------|-----------|------|-------|
-| v6 (docs) | `0x337f4f4f6567fcd778d5454f27c16c70e2f274cc6377ea6249ddf491482ef497` | Jan 7, 2026 | Final preparation for margin launch |
+| v9 (current, Published.toml) | `0xbca0cefe720330e7bb4f2283438b68de6a0e656688db4ac90d61e71fe6151fe8` | | Current mainnet call target |
+| v6 | `0x337f4f4f6567fcd778d5454f27c16c70e2f274cc6377ea6249ddf491482ef497` | Jan 7, 2026 | Final preparation for margin launch |
 | v5 | `0x2d93777cc8b67c064b495e8606f2f8f5fd578450347bbe7b36e0bc03963c1c40` | Dec 18, 2025 | |
 | v4 | `0x00c1a56ec8c4c623a848b2ed2f03d23a25d17570b670c22106f336eb933785cc` | Dec 9, 2025 | |
 | v3 | `0xb29d83c26cdd2a64959263abbcfc4a6937f0c9fccaf98580ca56faded65be244` | Jun 11, 2025 | |
