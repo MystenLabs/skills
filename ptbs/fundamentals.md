@@ -107,7 +107,7 @@ For each argument position:
 
 - Every value created or returned by a Move command must be **consumed** by end of tx: transferred, destroyed, or passed into another command. Exception: values whose type has `drop` can be left to drop.
 - Shared objects **cannot** be transferred or frozen at tx end (the ops "succeed" during execution but the tx fails at commit).
-- Shared objects **cannot** be wrapped or converted to dynamic fields mid-execution — doing so causes the transaction to fail. Shared objects must be re-shared or deleted before commit.
+- Shared objects **can** be wrapped or converted to dynamic fields during execution, but every shared object taken by value must be re-shared or deleted by the end of the transaction; otherwise the transaction fails with `SharedObjectOperationNotAllowed`.
 - Gas coin returns to its owner; remaining budget refunded.
 
 ### Hot-potato cliques (non-public `entry` calls)
@@ -134,7 +134,7 @@ If you're calling non-public entries, resolve hot potatoes (e.g., repay a flash 
 
 ## Protocol limits
 
-- **Max unique operations per PTB: 1,024.**
+- **Max commands per PTB: 1,023.** The protocol limit `max_programmable_tx_commands` is 1,024, and validation requires fewer commands than that.
 - **Max Move object size: 250 KB.** Exceeding aborts the tx.
 - `vector`-backed collections (`vector`, `VecSet`, `VecMap`, `PriorityQueue`): recommend ≤ 1,000 items. Use `Table`, `Bag`, `ObjectBag`, `ObjectTable`, `LinkedTable` for unbounded or third-party-written collections.
 - `MoveCall` return values **cannot be references** (`&T`, `&mut T`) — restriction may be lifted later.

@@ -76,7 +76,7 @@ tx.pure(new Uint8Array([0, 1, 2]))
 ### The gas coin
 
 `tx.gas` references the `GasCoin` argument. Usage rules:
-- Valid as any arg position, but **must be by reference** unless passed to `transferObjects` (value) or used as the source of `splitCoins` (mutable borrow).
+- Valid as any arg position, but **must be by reference** unless passed by value to `transferObjects` or `0x2::coin::send_funds`, or used as the source of `splitCoins` (mutable borrow).
 - `tx.splitCoins(tx.gas, [tx.pure.u64(amount)])` — most common pattern: derive an owned `Coin<SUI>` from gas.
 - `tx.mergeCoins(tx.gas, [tx.object(extra1), tx.object(extra2)])` — consolidate owned SUI into the gas coin before using it.
 
@@ -305,11 +305,11 @@ const result = await keypair.signAndExecuteTransaction({
 });
 
 if (result.$kind === 'FailedTransaction') {
-  throw new Error(`Tx failed: ${result.error}`);
+  throw new Error(`Tx failed: ${result.FailedTransaction.status.error?.message}`);
 }
 
 // Ensure the RPC you'll read from next has indexed these effects
-await client.waitForTransaction({ digest: result.digest });
+await client.waitForTransaction({ result });
 ```
 
 **Always check status.** A transaction can execute (validators accept it) but still fail at the Move level (assertion, insufficient gas budget, etc.). Check `result.$kind === 'FailedTransaction'`.
