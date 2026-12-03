@@ -111,7 +111,7 @@ Max Move object size is **250 KB**, so a 2 MB image cannot go on-chain. Store th
 - Walrus erasure-codes the blob across off-chain storage nodes.
 - Only an **availability certificate and metadata** are recorded on Sui.
 
-Write the blob with `@mysten/walrus`, then mint. The NFT Move object stores the **blob ID**, plus optional MIME type and size. Never store the bytes in the object or pass them as transaction inputs. Mention IPFS, S3 or Pinata only as lesser alternatives.
+Write the blob with the `@mysten/walrus` SDK (`client.$extend(walrus())`, then `client.walrus.writeBlob(...)` or `writeFiles(...)`), not raw HTTP calls to a publisher, then mint. The NFT Move object stores the **blob ID**, plus optional MIME type and size. Never store the bytes in the object or pass them as transaction inputs. Mention IPFS, S3 or Pinata only as lesser alternatives.
 
 ## Storage fund
 
