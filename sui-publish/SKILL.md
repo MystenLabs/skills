@@ -71,7 +71,7 @@ sui client test-publish --build-env testnet
 
 ### After publishing
 
-The publish transaction output lists the package ID under the **created objects** section (alongside the `UpgradeCap` and any objects created by `init` functions). The `published-at` field is also automatically added to your `Published.toml`. To interact with the published package:
+The publish transaction output lists the package ID as `PackageID` under **Published Objects**; the `UpgradeCap` and any objects created by `init` functions are under **Created Objects**. The `published-at` field is also automatically added to your `Published.toml`. To interact with the published package:
 
 ```bash
 # Call a function
@@ -85,7 +85,7 @@ sui client object <OBJECT_ID>
 
 If you see this error when running `sui client publish`, it means `Published.toml` already has an entry for your active environment. This happens when iterating on a package during development.
 
-- To **publish to a different network**, switch environments with `sui client switch --env <ENV>` and run `sui client publish` again. The toolchain tracks published addresses per environment in `Published.toml` automatically — do not delete `Published.toml`.
+- To **publish to a different network**, switch environments with `sui client switch --env <ENV>`. For Mainnet or Testnet run `sui client publish` again; `Published.toml` tracks both. For Devnet or Localnet (not default package environments) use `sui client test-publish --build-env testnet`, which records the addresses in an ephemeral `Pub.<env>.toml`. Do not delete `Published.toml`.
 - To **upgrade** the existing package on the same network, use `sui client upgrade` (see below).
 
 ### Upgrading a published package
@@ -113,7 +113,7 @@ The `UpgradeCap` object ID is needed for every upgrade. There are several ways t
 Upgrade policies restrict what can change:
 
 - **Compatible** (default): The most permissive policy. See detailed rules below.
-- **Additive:** New modules can be added, but existing modules cannot change at all.
+- **Additive:** New functions and types can be added (and dependencies changed), but existing functions cannot change.
 - **Dependency-only:** Only dependency versions can be updated. No code changes.
 
 **Restricting the UpgradeCap in the same PTB as publish:** You can restrict the `UpgradeCap` in the same programmable transaction block as the `publish` command itself — for example, calling `sui::package::only_additive_upgrades` on the `UpgradeCap` immediately after publishing, all within a single atomic transaction. This is the recommended approach for locking down upgrade policy from the start. Once restricted, you cannot widen the policy.
@@ -176,7 +176,7 @@ To publish to a different network (for example, from Testnet to Devnet), switch 
 
 Before publishing to a new network, ensure you have tokens for that network:
 
-- **Testnet:** Free tokens through the web faucet at `faucet.sui.io`, Discord (`!faucet <ADDRESS>` in `#testnet-faucet`), or the TypeScript SDK (`requestSuiFromFaucetV2()`). **`sui client faucet` does not work on Testnet.**
+- **Testnet:** Free tokens through `sui client faucet`, the web faucet at `faucet.sui.io`, Discord (`!faucet <ADDRESS>` in `#testnet-faucet`), or the TypeScript SDK (`requestSuiFromFaucetV3()`, proof-of-work faucet).
 - **Devnet:** Free tokens via `sui client faucet`, the web faucet at `faucet.sui.io`, Discord (`!faucet <ADDRESS>` in `#devnet-faucet`), or the TypeScript SDK.
 - **Localnet:** Free tokens via `sui client faucet` or the local faucet at `127.0.0.1:5003/gas` or `127.0.0.1:9123/gas` (started with `sui start --with-faucet --force-regenesis`).
 - **Mainnet:** SUI tokens with real monetary value. Acquire through exchanges or transfers. No faucet available.
@@ -186,10 +186,10 @@ Before publishing to a new network, ensure you have tokens for that network:
 To generate transaction bytes for signing by another party (for example, a multisig):
 
 ```bash
-sui client publish --serialize-output
+sui client publish --serialize-unsigned-transaction
 ```
 
-This outputs base64 transaction bytes instead of executing.
+This outputs base64 transaction bytes instead of executing. Collect signatures, combine them for a multisig, then submit with `sui client execute-signed-tx`.
 
 ## Local network (localnet)
 
@@ -207,7 +207,7 @@ To connect the CLI to your localnet:
 sui client switch --env localnet
 ```
 
-Get local tokens via `sui client faucet` or by hitting the local faucet endpoint directly at `127.0.0.1:5003/gas` or `127.0.0.1:9123/gas`.
+Get local tokens via `sui client faucet` or by POSTing to the local faucet at `http://127.0.0.1:9123/v2/gas`.
 
 Localnet is useful for:
 - Offline development without depending on Testnet/Devnet availability
@@ -305,7 +305,7 @@ A dry run simulates a transaction without submitting it to the network. Use dry 
 
 Wallets (like Slush) automatically perform dry runs before presenting a transaction for signing. If a dry run fails, the wallet shows an error instead of prompting.
 
-From the TypeScript SDK, use `devInspectTransactionBlock` to dry-run a transaction programmatically. From the CLI, the `--dry-run` flag simulates execution.
+From the TypeScript SDK, use `client.core.simulateTransaction` to dry-run a transaction programmatically. From the CLI, the `--dry-run` flag simulates execution.
 
 When debugging a dry run failure: check that all object IDs are correct, the object versions are current, the sender has sufficient gas, the function arguments match the expected types, and the active environment (`sui client active-env`) matches the network where the package is published.
 
@@ -329,8 +329,8 @@ Sui packages are immutable once published, so monitoring is critical — you can
 Use gRPC streaming subscriptions for real-time monitoring:
 
 ```ts
-for await (const event of client.subscriptionService.subscribeEvents({
-  filter: { MoveEventModule: { package: PACKAGE_ID, module: 'my_module' } },
+for await (const frame of client.streamEvents({
+  filter: { eventType: `${PACKAGE_ID}::my_module` },
 })) {
   // Forward to your monitoring stack (Grafana, Datadog, PagerDuty, etc.)
 }
