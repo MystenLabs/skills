@@ -116,7 +116,7 @@ await signAndExecute(tx);
 - **Base to quote:** `base_in` must be positive; `quote_in` must be zero
 - **Quote to base:** `quote_in` must be positive; `base_in` must be zero
 - `deepAmount` (Move `deep_in`) pays the trading fee in DEEP — overestimating is safe since unused DEEP is returned. With `deepAmount: 0` the fee comes from the input token at a 25% premium
-- Whitelisted pools (DEEP/SUI, DEEP/USDC) have 0% fees, so `deep_in` can be 0
+- Whitelisted pools (DEEP/SUI, DEEP/USDC) have 0% fees, so a swap there costs no fee in either DEEP or the input token
 
 ### Swap with BalanceManager
 

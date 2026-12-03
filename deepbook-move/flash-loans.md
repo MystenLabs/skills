@@ -90,4 +90,4 @@ pool_sui_usdc.return_flashloan_base<SUI, USDC>(
 );
 ```
 
-If any step fails or the returned coin has less value than borrowed, the entire transaction reverts atomically — the pool never loses funds.
+If any step fails or the returned coin's value differs from the borrowed amount, the entire transaction reverts atomically — the pool never loses funds.

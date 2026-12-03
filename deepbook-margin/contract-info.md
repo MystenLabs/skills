@@ -2,14 +2,15 @@
 
 All addresses are for Sui Mainnet unless noted otherwise.
 
-> **Version drift warning:** The package ID below is sourced from [docs.sui.io](https://docs.sui.io/onchain-finance/deepbook/deepbook-margin/contract-information). On-chain versions may be ahead — the registry's `allowed_versions` field controls which versions accept calls. Calls through a disabled version abort with `EPackageVersionDisabled`. Always query the registry for the current active version before integrating.
+> **Version drift warning:** The current (v8) package ID below comes from `packages/deepbook_margin/Published.toml` in the deepbookv3 repository; the older ID is sourced from [docs.sui.io](https://docs.sui.io/onchain-finance/deepbook/deepbook-margin/contract-information). On-chain versions may be ahead — the registry's `allowed_versions` field controls which versions accept calls. Calls through a disabled version abort with `EPackageVersionDisabled`. Always query the registry for the current active version before integrating.
 
 ## Package version
 
-The table below lists the version documented on docs.sui.io. The on-chain active version may be higher.
+The table below lists the current version from `Published.toml` and the earlier version documented on docs.sui.io. A later upgrade may since have raised the active version.
 
 | Version | Package ID | Date |
 |---------|-----------|------|
+| v8 (current, Published.toml) | `0x40fa183b5602cd0f6c4d7b16c08766ad8d7d581608fbe3b2570fe72ab4f5625f` | |
 | v3 (docs) | `0xfbd322126f1452fd4c89aedbaeb9fd0c44df9b5cedbe70d76bf80dc086031377` | Feb 10, 2026 |
 
 **Registry ID:** `0x0e40998b359a9ccbab22a98ed21bd4346abf19158bc7980c8291908086b3a742`
@@ -56,7 +57,7 @@ All pools share: 90% maximum utilization, 20% referral spread, 0.1 minimum borro
 | Oracle dependency | None | Required for all operations |
 | Withdrawal | Anytime | Gated by min withdraw risk ratio |
 | Costs | Trading fees only | Fees + accruing interest |
-| Liquidation | Not possible | Permissionless at threshold |
+| Liquidation | Not possible | Permissionless below threshold |
 
 ## Event families
 
@@ -67,4 +68,4 @@ Margin emits distinct events through multiple packages:
 - **`margin_pool`** — pool creation, asset supply/withdrawal, fees, referrals
 - **`margin_registry`** — pool registration, config updates, price age/tolerance changes
 
-Integrators caching per-pool parameters must watch governance events, as governance can change them.
+Integrators caching per-pool parameters must watch `margin_registry` config-update events, as the margin admin can change them.

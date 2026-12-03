@@ -86,15 +86,15 @@ Do not guess or extrapolate from other leverage protocols.
   - **Min withdraw risk ratio** — withdrawal blocked below this (typically 2.0)
   - **Min borrow risk ratio** — borrowing blocked below this; sets max leverage
   - **Target liquidation risk ratio** — liquidation restores position to this level
-  - **Liquidation risk ratio** — permissionless liquidation triggered at or below this
+  - **Liquidation risk ratio** — permissionless liquidation triggered below this
 
 - **Kinked interest model.** Borrow rates rise gently below optimal utilization (typically 80%), then spike sharply above it. Interest is charged for elapsed time: the pool applies it to its totals on every supply, borrow, repay or withdraw, and every debt read (including the risk ratio) adds interest up to the current clock, so debt grows over time even when prices are stable.
 
-- **Permissionless liquidation.** Once risk ratio reaches the liquidation threshold, anyone can liquidate the position. There is no grace period. Liquidators receive collateral rewards (typically 2%) and the pool takes additional rewards (typically 3%).
+- **Permissionless liquidation.** Once risk ratio falls below the liquidation threshold, anyone can liquidate the position. There is no grace period. Liquidators receive collateral rewards (typically 2%) and the pool takes additional rewards (typically 3%).
 
 ### Rules
 
-1. **Read risk parameters on-chain.** All thresholds are governance-set and can change. Never hardcode them.
+1. **Read risk parameters on-chain.** All thresholds are set by the margin admin and can change. Never hardcode them.
 2. **Use the `_v2` functions in `pool_proxy_upgraded` for margin orders** (`place_limit_order_v2`, `place_market_order_v2`, reduce-only variants), which take the upgraded Pyth `PriceInfoObject`. The unsuffixed `pool_proxy` functions abort `EDeprecatedUseV2`, and the `pool_proxy::*_v2` versions abort `EDeprecatedUseUpgradedPyth`. The SDK's `poolProxy` builders handle this.
 3. **Every margin operation requires Pyth `PriceInfoObject` arguments.** Unlike spot trading, margin has an oracle dependency for all operations (borrow, withdraw, risk reads, trading).
 4. **Reuse MarginManagers.** Creating a new one per session fragments collateral across orphaned shared objects. Discover existing managers via the registry.
@@ -103,7 +103,7 @@ Do not guess or extrapolate from other leverage protocols.
 
 ### Common mistakes
 
-- **Ignoring interest accrual.** Debt grows at event-driven intervals (whenever pool state changes — borrows, repays, liquidations). A position can drift toward liquidation purely from accumulated interest, even with stable prices.
+- **Ignoring interest accrual.** Debt grows with elapsed time: every debt read, including the risk ratio, adds interest up to the current clock. A position can drift toward liquidation purely from accumulated interest, even with stable prices.
 - **Not monitoring risk ratio.** There is no grace period before liquidation. Integrators must surface the risk ratio and its distance to the liquidation threshold to users.
 - **Creating new MarginManagers per run.** This fragments collateral. Use `findMarginManagerId` to discover existing managers before creating new ones.
 - **Borrowing and trading in the same pool without oracle freshness checks.** If the Pyth price exceeds the pool's maximum age, the operation reverts.

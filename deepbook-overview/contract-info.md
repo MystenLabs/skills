@@ -2,11 +2,11 @@
 
 All addresses are for Sui Mainnet.
 
-> **Version drift warning:** The package IDs below are sourced from [docs.sui.io](https://docs.sui.io/onchain-finance/deepbook/deepbookv3/contract-information). On-chain versions may be ahead of what the docs list — the protocol upgrades frequently. Always check the on-chain `Published.toml` or query the registry's `allowed_versions` for the current active version before integrating. Calls through a disabled package version abort with `EPackageVersionDisabled`.
+> **Version drift warning:** The current (v9) package ID below comes from `packages/deepbook/Published.toml` in the deepbookv3 repository; the older IDs are sourced from [docs.sui.io](https://docs.sui.io/onchain-finance/deepbook/deepbookv3/contract-information), which may lag behind. The protocol upgrades frequently. Always check the repository's `Published.toml` or query the registry's `allowed_versions` for the current active version before integrating. Calls through a disabled package version abort with `EPackageVersionDisabled`.
 
 ## Package versions
 
-The table below lists versions documented on docs.sui.io. The on-chain active version may be higher.
+The table below lists the current version from `Published.toml` and the earlier versions documented on docs.sui.io. A later upgrade may since have raised the active version.
 
 | Version | Package ID | Date | Notes |
 |---------|-----------|------|-------|

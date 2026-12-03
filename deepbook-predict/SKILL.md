@@ -2,8 +2,8 @@
 name: deepbook-predict
 description: >
   Guides DeepBook Predict integration on Sui: expiry-based prediction markets
-  where every position is a strike range, minting and redeeming positions,
-  market lifecycle and settlement, order ID handling, and the PoolVault/PLP
+  where every position is a strike range, queued mints and early sells,
+  market lifecycle and settlement, record ID handling, and the PoolVault/PLP
   liquidity pool. Use when the user asks about DeepBook Predict, Sui prediction
   markets, binary, directional, or range positions, strikes and expiry, quoting,
   settlement or try_settle, market states, PLP shares, the predict vault,

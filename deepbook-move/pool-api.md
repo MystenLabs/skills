@@ -55,7 +55,7 @@ public fun place_limit_order<BaseAsset, QuoteAsset>(
 - `quantity` — scaled by the pool's quantity scaling factor
 - `is_bid` — `true` for buy, `false` for sell
 - `pay_with_deep` — `true` to pay fees in DEEP, `false` for input token (25% premium)
-- `expire_timestamp` — order expiration in milliseconds (0 for no expiration)
+- `expire_timestamp` — order expiration in milliseconds; it must not be in the past (`0` aborts with `EInvalidExpireTimestamp`), so pass `std::u64::max_value!()` for no expiration
 
 Returns an `OrderInfo` struct with the order's lifecycle data including fills.
 
@@ -200,10 +200,10 @@ Returns bid prices, bid quantities, ask prices, and ask quantities for the speci
 public fun account_open_orders<BaseAsset, QuoteAsset>(
     pool: &Pool<BaseAsset, QuoteAsset>,
     balance_manager: &BalanceManager,
-): vector<u128>
+): VecSet<u128>
 ```
 
-Returns a vector of order IDs for the account's open orders in this pool.
+Returns the set of order IDs for the account's open orders in this pool.
 
 ## Constants
 
@@ -218,7 +218,7 @@ Key protocol constants from the Move source:
 | FILL_OR_KILL | 2 | Fill entirely or reject |
 | POST_ONLY | 3 | Must rest entirely |
 | SELF_MATCHING_ALLOWED | 0 | Default self-matching |
-| CANCEL_TAKER | 1 | Cancel taker on self-match |
+| CANCEL_TAKER | 1 | Abort the transaction (`ESelfMatchingCancelTaker`) if the taker would match its own resting order |
 | CANCEL_MAKER | 2 | Cancel maker on self-match |
 
 ## Governance functions

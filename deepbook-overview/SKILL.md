@@ -60,7 +60,7 @@ Checklist for a new integration:
 
 - [ ] Pick one model from the table above; default to **SDK & PTBs** unless on-chain composability is required.
 - [ ] Create one **BalanceManager** per user and reuse it; grant `TradeCap`/`DepositCap`/`WithdrawCap` for delegated access.
-- [ ] Fund the BalanceManager with the trading assets **and DEEP** (unless trading a whitelisted pool).
+- [ ] Fund the BalanceManager with the trading assets **and DEEP** (unless trading a whitelisted pool or paying fees in the input token).
 - [ ] Read the pool's tick size, lot size, and current taker/maker fees on-chain before sizing orders.
 - [ ] Reference pools by SDK pool/coin keys, not hardcoded IDs, so the code works on mainnet and testnet.
 
