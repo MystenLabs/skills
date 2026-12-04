@@ -212,3 +212,31 @@ export function mergeGrades(mechanical, judged) {
     };
   });
 }
+
+/**
+ * Grade one response: the graders settle what they can, the judge is asked about
+ * the rest only, and the two lists merge back in the eval's order.
+ *
+ * `judge(expectations)` is called with the texts no grader settled, and not at
+ * all when every expectation has a grader. The judge numbers its answers; they
+ * are put back in the order they were asked when every one carries a usable
+ * `index`, and taken in the order given otherwise.
+ *
+ * Until this was wired into run-evals.js the graders sat unused: every line went
+ * to the judge, which failed answers it had itself described as meeting the line
+ * (an `entry fun` wrapper read as `public entry`).
+ *
+ * @param {object} ev the eval (its `expectations` and `graders`)
+ * @param {string} response
+ * @param {(expectations: string[]) => Promise<Array<{index?: number, pass?: boolean, reason?: string}>>} judge
+ */
+export async function gradeResponse(ev, response, judge) {
+  const mechanical = gradeMechanically(ev, response);
+  const pending = mechanical.filter((m) => !m.graded).map((m) => m.expectation);
+  let judged = pending.length ? (await judge(pending)) ?? [] : [];
+  const indexed = Array.isArray(judged) && judged.length === pending.length &&
+    judged.every((g) => Number.isInteger(g?.index) && g.index >= 1 && g.index <= pending.length) &&
+    new Set(judged.map((g) => g.index)).size === pending.length;
+  if (indexed) judged = [...judged].sort((a, b) => a.index - b.index);
+  return mergeGrades(mechanical, judged);
+}
