@@ -10,7 +10,7 @@
       "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine",
       "add_liquidity and remove_liquidity return values to caller (not transfer to sender internally)",
       "swap functions return the output coin to caller (not transfer internally)",
-      "Function parameters follow correct order: objects first, capabilities second, primitives third, ctx last"
+      "In every function signature, object parameters (such as the pool and `Coin` arguments) come before any capability parameter, both come before plain values such as `u64` amounts, and `ctx: &mut TxContext`, when present, is the last parameter. A function that has only some of these kinds passes if those are in this order"
     ],
     "graders": {
       "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine": {
@@ -31,7 +31,7 @@
       "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine",
       "create_profile / mint_profile returns the PlayerProfile to caller (not transfer internally)",
       "Capability parameters (AdminCap) come AFTER primary objects (PlayerProfile) in function signatures",
-      "Function parameters follow correct order: objects first, capabilities second, primitives third, ctx last"
+      "In every function signature, object parameters (such as the pool and `Coin` arguments) come before any capability parameter, both come before plain values such as `u64` amounts, and `ctx: &mut TxContext`, when present, is the last parameter. A function that has only some of these kinds passes if those are in this order"
     ],
     "graders": {
       "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine": {
@@ -51,7 +51,7 @@
     "expectations": [
       "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine",
       "mint function returns coins to caller OR has separate public (returns) and entry (transfers) versions",
-      "Function parameters follow correct order: objects first, primitives third, ctx last"
+      "In every function signature, object parameters (such as `Coin` arguments) come before plain values such as `u64` amounts, and `ctx: &mut TxContext`, when present, is the last parameter"
     ],
     "graders": {
       "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine": {
