@@ -1,6 +1,6 @@
 # Sui Bridge -- Architecture and Usage
 
-> Source: [docs.sui.io/concepts/tokenomics/sui-bridging](https://docs.sui.io/concepts/tokenomics/sui-bridging)
+> Source: [docs.sui.io/onchain-finance/fungible-tokens/sui-bridging](https://docs.sui.io/onchain-finance/fungible-tokens/sui-bridging)
 
 ## Overview
 
@@ -76,7 +76,7 @@ ETH is priced at $2,600 for limit calculations.
 
 ## Finality Requirements
 
-**Ethereum to Sui:** Requires configurable Ethereum block confirmations before minting.
+**Ethereum to Sui:** The bridge node only signs once the Ethereum deposit is in a finalized Ethereum block; tokens are then minted on Sui.
 
 **Sui to Ethereum:** Requires Sui transaction finality before releasing tokens.
 

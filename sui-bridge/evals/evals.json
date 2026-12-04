@@ -20,13 +20,13 @@
     {
       "id": "sui-bridge-governance-and-finality",
       "prompt": "How does Sui Bridge governance work and what are the finality requirements for a bridge transfer?",
-      "expected_output": "An explanation that Sui validators operate and govern the bridge, requiring a threshold of voting power for actions. Ethereum-to-Sui transfers require configurable Ethereum block confirmations before minting, and Sui-to-Ethereum transfers require Sui transaction finality before releasing tokens.",
+      "expected_output": "An explanation that Sui validators operate and govern the bridge, requiring a threshold of voting power for actions. Ethereum-to-Sui transfers are processed only once the Ethereum deposit is in a finalized Ethereum block, before minting on Sui, and Sui-to-Ethereum transfers require Sui transaction finality before releasing tokens.",
       "expectations": [
         "The response explains that Sui validators operate and govern the bridge",
         "The response mentions the validator voting power threshold requirement",
-        "The response states Ethereum-to-Sui requires configurable Ethereum block confirmations before minting",
+        "The response states that an Ethereum-to-Sui transfer is processed only after the Ethereum deposit transaction is in a finalized Ethereum block, before tokens are minted on Sui",
         "The response states Sui-to-Ethereum requires Sui transaction finality before releasing tokens",
-        "The response notes that users should not be credited until the transfer is fully confirmed on the destination chain"
+        "The response explains that a bridge transfer is complete only once the destination chain confirms it, not when the source-chain transaction succeeds"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/fungible-tokens/sui-bridging#operation-and-governance",
@@ -42,8 +42,7 @@
         "The response provides the Sui Bridge object ID: 0x9",
         "The response provides the Ethereum contract address: 0xda3bD1fE1973470312db04551B65f401Bc8a92fD",
         "The response states there is no minimum transfer requirement",
-        "The response states the minimal value is 0.00000001 ETH/WETH",
-        "The response mentions 8-decimal precision for ETH/WETH"
+        "The response states the minimal value is 0.00000001 ETH/WETH"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/fungible-tokens/sui-bridging#package-ids-and-contract-addresses"

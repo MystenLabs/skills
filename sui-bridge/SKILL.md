@@ -24,7 +24,7 @@ Facts come only from https://docs.sui.io/onchain-finance/fungible-tokens/sui-bri
   - Sui → Ethereum: $7 million per day.
   - ETH is priced at $2,600 for limit calculations.
 - **Finality:**
-  - Ethereum → Sui: the bridge waits for a configurable number of Ethereum block confirmations before minting.
+  - Ethereum → Sui: the bridge waits until the Ethereum deposit is in a finalized Ethereum block before the committee signs and tokens are minted on Sui.
   - Sui → Ethereum: the bridge waits for Sui transaction finality before releasing tokens.
 - **IDs and addresses:**
   - Sui Bridge package ID: `0xb`
