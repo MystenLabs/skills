@@ -115,6 +115,29 @@ breaks((c) => { c.graded_by = null; }, '"graded_by" is required');
 }
 breaks((c) => { c.evals.push(c.evals[0]); }, "appears twice");
 
+// A card scored before evals were rewritten disagrees with the current suite on
+// ids, denominators and coverage. That is what stale means, so it is a warning;
+// the same disagreements on a card claiming the current suite are still problems.
+{
+  const drifted = structuredClone(good);
+  drifted.manifest = "deadbeefcafe";
+  drifted.evals[0].of += 1;
+  drifted.evals[1].id = "gone-skill/gone-eval";
+  drifted.evals = drifted.evals.filter((_, i) => i !== 2);
+  assert.deepEqual(validateCard(drifted, { evals, manifest: suite, pillarIds: ids }), [],
+    "a card from an older suite is valid even where the suite has moved");
+  const warnings = cardWarnings(drifted, { manifest: suite, evals });
+  assert.equal(warnings.length, 2, `expected two warnings, got: ${JSON.stringify(warnings)}`);
+  assert.match(warnings[1], /1 of its evals changed their expectations, 1 left the suite and 2 were added/);
+
+  const claimsCurrent = structuredClone(drifted);
+  claimsCurrent.manifest = suite;
+  const problems = validateCard(claimsCurrent, { evals, manifest: suite, pillarIds: ids });
+  for (const needle of ["not an eval in this suite", "expectations; the eval has", "partial run is not a score"]) {
+    assert.ok(problems.some((p) => p.includes(needle)), `a current card still fails on ${needle}`);
+  }
+}
+
 // A partial run is publishable when it says so.
 {
   const card = structuredClone(good);
