@@ -214,6 +214,49 @@ export function mergeGrades(mechanical, judged) {
 }
 
 /**
+ * The judge's verdicts: the first complete JSON array of objects in its reply.
+ *
+ * The judge is told to return only the array, and at temperature 0 it answers the
+ * same response the same way every time. When it added a note after the array, the
+ * greedy `/\[[\s\S]*\]/` this replaced ran on to the last `]` in that note and
+ * JSON.parse failed on the same eval in every run: composable-amm was never graded,
+ * so it had no baseline and nothing about it was gated. Brackets inside strings are
+ * skipped, text after the array is ignored, and a bracketed aside before the array
+ * ("[1-4]", "[1]") is passed over because it is not a list of verdicts.
+ *
+ * @param {string} text the judge's reply
+ * @returns {Array<object>}
+ */
+export function parseJudgeReply(text) {
+  for (let start = text.indexOf("["); start !== -1; start = text.indexOf("[", start + 1)) {
+    const end = closingBracket(text, start);
+    if (end === -1) continue;
+    let value;
+    try { value = JSON.parse(text.slice(start, end + 1)); } catch { continue; }
+    if (Array.isArray(value) && value.length && value.every((v) => v && typeof v === "object" && !Array.isArray(v))) {
+      return value;
+    }
+  }
+  throw new Error(`Judge did not return a JSON array of verdicts:\n${text}`);
+}
+
+/** Index of the `]` that closes the `[` at `start`, skipping string contents; -1 if none. */
+function closingBracket(text, start) {
+  let depth = 0;
+  let inString = false;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (inString) {
+      if (c === "\\") i++;
+      else if (c === '"') inString = false;
+    } else if (c === '"') inString = true;
+    else if (c === "[") depth++;
+    else if (c === "]" && --depth === 0) return i;
+  }
+  return -1;
+}
+
+/**
  * Grade one response: the graders settle what they can, the judge is asked about
  * the rest only, and the two lists merge back in the eval's order.
  *

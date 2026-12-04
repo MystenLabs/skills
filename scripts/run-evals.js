@@ -36,7 +36,7 @@ import {
   parseEvals,
 } from "./lib/utils.js";
 import { compareToBaseline } from "./lib/gate.js";
-import { gradeResponse } from "./lib/graders.js";
+import { gradeResponse, parseJudgeReply } from "./lib/graders.js";
 
 // ── CLI args ──────────────────────────────────────────────────────────
 const args = process.argv.slice(2);
@@ -177,12 +177,7 @@ Do not include any text outside the JSON array.`;
     .map((b) => b.text)
     .join("\n");
 
-  // Extract JSON from the response (handle markdown code fences)
-  const jsonMatch = text.match(/\[[\s\S]*\]/);
-  if (!jsonMatch) {
-    throw new Error(`Judge did not return valid JSON:\n${text}`);
-  }
-  const grades = JSON.parse(jsonMatch[0]);
+  const grades = parseJudgeReply(text);
   writeCache(judgeKey, grades);
   return grades;
 }

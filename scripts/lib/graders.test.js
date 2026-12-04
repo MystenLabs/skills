@@ -15,6 +15,7 @@ import {
   expectationText,
   expectationGrader,
   expectationTexts,
+  parseJudgeReply,
 } from "./graders.js";
 
 // ── Both expectation shapes ──────────────────────────────────────────────────
@@ -227,3 +228,29 @@ console.log("graders: literals are checked, prose is left to the judge, and an u
 }
 
 console.log("graders: mechanical and judged verdicts re-interleave onto the right expectations");
+
+// ── The judge's reply ────────────────────────────────────────────────────────
+{
+  const verdicts = [
+    { index: 1, expectation: "a", pass: true, reason: "returns (Coin<A>, Coin<B>) [both]" },
+    { index: 2, expectation: "b", pass: false, reason: "quotes \"[x]\" and a \\ backslash" },
+  ];
+  const json = JSON.stringify(verdicts, null, 2);
+  assert.deepEqual(parseJudgeReply(json), verdicts, "the bare array");
+  assert.deepEqual(parseJudgeReply("```json\n" + json + "\n```"), verdicts, "inside a fence");
+
+  // What composable-amm hit on every run: a note after the array with a `]` in it.
+  // The greedy match ran to that `]` and JSON.parse stopped at the end of the array.
+  const noted = json + "\n\nNote: in `swap(pool, coin_in, min_out, ctx)` the coins[0] case is covered above.";
+  assert.throws(() => JSON.parse(noted.match(/\[[\s\S]*\]/)[0]), /after JSON/, "the old extraction fails here");
+  assert.deepEqual(parseJudgeReply(noted), verdicts, "text after the array is ignored");
+
+  // A bracketed aside before the array is not a list of verdicts.
+  assert.deepEqual(parseJudgeReply("Grading expectations [1-2] and [1]:\n" + json), verdicts);
+
+  assert.throws(() => parseJudgeReply("I could not grade this response."), /JSON array of verdicts/);
+  assert.throws(() => parseJudgeReply("[1, 2]"), /JSON array of verdicts/, "numbers are not verdicts");
+  assert.throws(() => parseJudgeReply('[{"pass": true}'), /JSON array of verdicts/, "an unclosed array");
+}
+
+console.log("graders: the judge's verdicts are the first JSON array of objects in its reply");
