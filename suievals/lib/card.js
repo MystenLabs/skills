@@ -117,14 +117,26 @@ export function validateCard(card, { evals, manifest: suite, pillarIds }) {
     return problems;
   }
 
+  // A card scored against an older suite is expected to disagree with this one:
+  // evals were added, removed or rewritten since. Those differences are what
+  // makes it stale, and cardWarnings reports them. Holding them against the card
+  // here failed every pull request that edits an eval, because every committed
+  // card goes stale the moment the suite moves. A card that claims the current
+  // suite is still held to it exactly.
+  const current = card.manifest === suite;
   const seen = new Set();
   for (const r of rows) {
     if (!r || typeof r.id !== "string") { problems.push(`An entry in "evals" has no string id: ${JSON.stringify(r)}`); continue; }
     const e = byId.get(r.id);
-    if (!e) { problems.push(`"${r.id}" is not an eval in this suite. Ids are qualified: "object-model/1", not "1".`); continue; }
     if (seen.has(r.id)) problems.push(`"${r.id}" appears twice.`);
     seen.add(r.id);
-    if (!Number.isInteger(r.of) || r.of !== e.count) {
+    if (!e) {
+      if (current) problems.push(`"${r.id}" is not an eval in this suite. Ids are qualified: "object-model/1", not "1".`);
+      continue;
+    }
+    if (!Number.isInteger(r.of) || r.of <= 0) {
+      problems.push(`"${r.id}" reports ${r.of} expectations, which is not a positive count.`);
+    } else if (current && r.of !== e.count) {
       problems.push(`"${r.id}" reports ${r.of} expectations; the eval has ${e.count}. Grade every expectation, in the order they are written.`);
     }
     if (!Number.isInteger(r.pass) || r.pass < 0 || r.pass > r.of) {
@@ -135,7 +147,7 @@ export function validateCard(card, { evals, manifest: suite, pillarIds }) {
   // Coverage. Unmapped evals are excluded from scoring, so they are not required.
   const required = evals.filter((e) => e.pillar !== "unmapped").map((e) => e.id);
   const missing = required.filter((id) => !seen.has(id));
-  if (missing.length && !card.partial) {
+  if (current && missing.length && !card.partial) {
     problems.push(
       `The card covers ${seen.size} of ${required.length} evals. A partial run is not a score: `
       + `run the rest, or set "partial": true and it will be marked rather than ranked. `
@@ -169,13 +181,27 @@ export function validateCard(card, { evals, manifest: suite, pillarIds }) {
  * its ids no longer join. That is the protection. Failing CI as well protected
  * nothing and hid real failures behind a permanent one.
  */
-export function cardWarnings(card, { manifest: suite }) {
+export function cardWarnings(card, { manifest: suite, evals }) {
   const warnings = [];
   if (card.manifest !== suite) {
     warnings.push(
       `Scored against suite "${card.manifest}"; the suite is now "${suite}". The board will mark `
       + `this as an older eval set and will not rank it. Re-run to have it scored against the current suite.`,
     );
+    if (evals && Array.isArray(card.evals)) {
+      const byId = new Map(evals.map((e) => [e.id, e]));
+      const rows = card.evals.filter((r) => r && typeof r.id === "string");
+      const ids = new Set(rows.map((r) => r.id));
+      const gone = rows.filter((r) => !byId.has(r.id)).length;
+      const changed = rows.filter((r) => byId.has(r.id) && r.of !== byId.get(r.id).count).length;
+      const added = evals.filter((e) => e.pillar !== "unmapped" && !ids.has(e.id)).length;
+      if (gone || changed || added) {
+        warnings.push(
+          `Since then, ${changed} of its evals changed their expectations, ${gone} left the suite `
+          + `and ${added} were added.`,
+        );
+      }
+    }
   }
   return warnings;
 }
