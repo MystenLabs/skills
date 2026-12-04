@@ -65,10 +65,9 @@ for (const file of files) {
   }
   const s = (100 * score(card.pillars, ids)).toFixed(1);
   console.log(`✓ ${file}  ${card.model} · ${card.skills} · graded by ${card.graded_by} · ${s}%`);
-  for (const w of cardWarnings(card, { manifest: suite })) {
-    warned += 1;
-    console.log(`    note: ${w}`);
-  }
+  const warnings = cardWarnings(card, { manifest: suite, evals });
+  if (warnings.length) warned += 1;
+  for (const w of warnings) console.log(`    note: ${w}`);
 }
 
 if (bad) {
