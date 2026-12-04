@@ -42,7 +42,7 @@
         "Suggests running site-builder sitemap to check blob expiration dates",
         "Explains that blobs may have expired if --epochs was too low",
         "Mentions checking original_package_id in the portal config",
-        "Mentions that re-publishing creates a new site object with a different URL",
+        "Mentions that creating a new site (site-builder publish, or deploy without the saved object_id) gives a new site object with a different URL, while deploy with the saved object_id keeps it",
         "Does NOT suggest changing original_package_id to the user's app package ID"
       ],
       "sources": [
