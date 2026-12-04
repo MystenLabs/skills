@@ -20,7 +20,10 @@ on:
 jobs:
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Every skill at three samples does not fit in an hour: the weekly run was
+    # cancelled at 60 minutes every Monday from at least 2 November, and the
+    # baseline below stayed at 5 October.
+    timeout-minutes: 180
     permissions:
       contents: write
       pull-requests: write
@@ -85,15 +88,18 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node scripts/run-evals.js --repeat 3 --strict
 
+      # Three samples, as the scheduled run takes, so a manual run of every
+      # skill can record the baseline too.
       - name: Run evals (manual)
         if: github.event_name == 'workflow_dispatch'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SKILL: ${{ inputs.skill }}
         run: |
-          if [ -n "${{ inputs.skill }}" ]; then
-            node scripts/run-evals.js --skill "${{ inputs.skill }}"
+          if [ -n "$SKILL" ]; then
+            node scripts/run-evals.js --skill "$SKILL" --repeat 3
           else
-            node scripts/run-evals.js
+            node scripts/run-evals.js --repeat 3
           fi
 
       - name: Upload eval results
@@ -103,8 +109,11 @@ jobs:
           name: eval-results
           path: scripts/eval-results.json
 
+      # Only a run of every skill that finished records the baseline. A manual
+      # run of one skill used to replace it with that skill's results alone, and
+      # a cancelled run tried to push what it had.
       - name: Push eval results to eval-results branch
-        if: always() && github.event_name != 'pull_request'
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.skill == '')) }}
         run: |
           cp scripts/eval-results.json /tmp/eval-results.json
           git config user.name "github-actions[bot]"
@@ -117,6 +126,8 @@ jobs:
           git commit -m "Update eval results $(date -u +%Y-%m-%d)"
           git push origin eval-results --force
 
+      # Leads with the regressions that failed the check; every other miss is
+      # collapsed below them (scripts/lib/comment.js).
       - name: Comment on PR with failures
         if: failure() && github.event_name == 'pull_request'
         uses: actions/github-script@v7
@@ -125,25 +136,12 @@ jobs:
             const fs = require('fs');
             const resultsPath = 'scripts/eval-results.json';
             if (!fs.existsSync(resultsPath)) return;
-
             const results = JSON.parse(fs.readFileSync(resultsPath, 'utf-8'));
-            const failures = results.filter(r => r.status !== 'PASS');
-            if (failures.length === 0) return;
-
-            let body = '## Skill Eval Failures\n\n';
-            for (const f of failures) {
-              body += `### ${f.skill} / ${f.eval_id} — ${f.status}\n`;
-              if (f.grades) {
-                const failed = f.grades.filter(g => !g.pass);
-                for (const g of failed) {
-                  body += `- ❌ ${g.expectation}\n  - ${g.reason}\n`;
-                }
-              }
-              if (f.error) {
-                body += `- Error: ${f.error}\n`;
-              }
-              body += '\n';
-            }
+            const gatePath = 'scripts/eval-gate.json';
+            const gate = fs.existsSync(gatePath) ? JSON.parse(fs.readFileSync(gatePath, 'utf-8')) : null;
+            const { failureComment } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/lib/comment.js`);
+            const body = failureComment(results, gate);
+            if (!body) return;
 
             github.rest.issues.createComment({
               issue_number: context.issue.number,
