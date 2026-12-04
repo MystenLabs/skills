@@ -188,4 +188,42 @@ console.log("graders: literals are checked, prose is left to the judge, and an u
   assert.deepEqual(allMech, [{ expectation: "a", pass: true, reason: "r", by: "grader" }]);
 }
 
+// ── gradeResponse: the judge is asked only about what no grader settled ──────
+{
+  const { gradeResponse } = await import("./graders.js");
+  const ev = {
+    expectations: ["Explains the pool", "No function is declared `public entry`", "Shows a test", "Uses assert_eq!"],
+    graders: {
+      "No function is declared `public entry`": { type: "absent", pattern: "public\\s+entry\\s+fun" },
+      "Uses assert_eq!": { type: "regex", pattern: "assert_eq!\\s*\\(" },
+    },
+  };
+  // The case that failed in CI: private `entry fun` wrappers, no `public entry`.
+  const response = "public fun swap() {}\nentry fun swap_and_keep() {}\nassert_eq!(a, b);";
+  let asked = null;
+  const out = await gradeResponse(ev, response, async (pending) => {
+    asked = pending;
+    // Answered out of order, as a judge may: the index puts each back.
+    return [
+      { index: 2, pass: false, reason: "no test" },
+      { index: 1, pass: true, reason: "explained" },
+    ];
+  });
+  assert.deepEqual(asked, ["Explains the pool", "Shows a test"], "the judge sees only the ungraded lines");
+  assert.deepEqual(out.map((g) => [g.by, g.pass]), [["judge", true], ["grader", true], ["judge", false], ["grader", true]]);
+  assert.equal(out[2].reason, "no test", "the judge's verdicts land by their index");
+
+  // Every line has a grader: the judge is never called.
+  let called = false;
+  const onlyGraded = { expectations: ["Uses assert_eq!"], graders: { "Uses assert_eq!": { type: "regex", pattern: "assert_eq!" } } };
+  const all = await gradeResponse(onlyGraded, "assert_eq!(x, 1);", async () => { called = true; return []; });
+  assert.equal(called, false);
+  assert.equal(all[0].pass, true);
+
+  // A grader that cannot run (bad pattern) leaves the line to the judge.
+  const broken = { expectations: ["Odd line"], graders: { "Odd line": { type: "regex", pattern: "(" } } };
+  const fb = await gradeResponse(broken, "anything", async (pending) => pending.map((_, k) => ({ index: k + 1, pass: true, reason: "judge" })));
+  assert.equal(fb[0].by, "judge");
+}
+
 console.log("graders: mechanical and judged verdicts re-interleave onto the right expectations");

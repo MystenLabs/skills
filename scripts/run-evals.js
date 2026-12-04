@@ -36,6 +36,7 @@ import {
   parseEvals,
 } from "./lib/utils.js";
 import { compareToBaseline } from "./lib/gate.js";
+import { gradeResponse } from "./lib/graders.js";
 
 // ── CLI args ──────────────────────────────────────────────────────────
 const args = process.argv.slice(2);
@@ -209,11 +210,10 @@ async function runSkillEvals(evalFile) {
           const samples = [];
           for (let i = 0; i < REPEAT; i++) {
             const response = await generateResponse(skillContext, ev.prompt, i);
-            const grades = await judgeResponse(
-              ev.prompt,
-              response,
-              ev.expectations,
-              ev.expected_output ?? ""
+            // An expectation with a grader (the eval's `graders` map, keyed by its
+            // text) is decided by the grader; the judge is asked about the rest.
+            const grades = await gradeResponse(ev, response, (pending) =>
+              judgeResponse(ev.prompt, response, pending, ev.expected_output ?? "")
             );
             samples.push({ response, grades });
           }
@@ -222,8 +222,8 @@ async function runSkillEvals(evalFile) {
 
         const samples = await withTimeout(work(), EVAL_TIMEOUT * REPEAT, evalId);
 
-        // Graded by position against the expectations we sent, because the judge
-        // echoes the text and can reword it.
+        // One grade per expectation, in the eval's order (gradeResponse), so
+        // position is the key: the judge echoes the text and can reword it.
         const grades = ev.expectations.map((expectation, i) => {
           const passes = samples.filter((s) => s.grades[i]?.pass === true).length;
           const firstFail = samples.find((s) => s.grades[i]?.pass !== true);
@@ -235,6 +235,7 @@ async function runSkillEvals(evalFile) {
             passes,
             samples: REPEAT,
             reason: firstFail?.grades[i]?.reason ?? samples[0]?.grades[i]?.reason ?? "",
+            by: samples[0]?.grades[i]?.by ?? "judge",
           };
         });
 
@@ -379,6 +380,12 @@ async function main() {
     const baseline = JSON.parse(readFileSync(baselinePath, "utf-8"));
     ({ confirmedRegressions, confirmedFixes, unsupported, compared } =
       compareToBaseline(baseline, allResults));
+    // What failed the check, for the pull request comment (lib/comment.js):
+    // eval-results.json alone cannot tell a regression from an older miss.
+    writeFileSync(
+      join(ROOT, "scripts", "eval-gate.json"),
+      JSON.stringify({ baseline: baselinePath, compared, confirmedRegressions, confirmedFixes, unsupported }, null, 2),
+    );
   }
 
   console.log(`Samples per eval: ${REPEAT}`);
