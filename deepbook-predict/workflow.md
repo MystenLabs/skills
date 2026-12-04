@@ -1,289 +1,79 @@
-# Testnet Integration Workflow
+# Integration Workflow (TypeScript)
 
-Complete workflow for interacting with DeepBook Predict on Sui Testnet. You can use the dedicated `@mysten/deepbook-predict` SDK (v0.2.1) or build transactions directly with `@mysten/sui`. The examples below show raw Move calls; the `@mysten/deepbook-predict` package wraps these into higher-level helpers.
+All flows use `@mysten/deepbook-v3/predict`. Every `client.predict.tx.*` builder returns an unsigned `Transaction`; every `client.predict.read.*` runs through simulation and object reads, so no indexer is needed.
 
-## Prerequisites
+## Setup
 
-- Sui TypeScript SDK: `npm install @mysten/sui`
-- DeepBook Predict SDK (optional): `npm install @mysten/deepbook-predict`
-- Testnet SUI for gas (from the Sui faucet)
-- DUSDC as quote asset (from the DeepBook Predict testnet token request form)
+```ts
+import { SuiGrpcClient } from '@mysten/sui/grpc';
+import { predict, getDeployment } from '@mysten/deepbook-v3/predict';
 
-## Configuration
+const network = 'testnet'; // or 'mainnet'
+const client = new SuiGrpcClient({
+  network,
+  baseUrl: 'https://fullnode.testnet.sui.io:443',
+}).$extend(predict({ network }));
 
-```typescript
-import { SuiGrpcClient } from "@mysten/sui/grpc";
-import { Ed25519Keypair } from "@mysten/sui/keypairs/ed25519";
-import { Transaction } from "@mysten/sui/transactions";
-
-const PACKAGE_ID = "0xf5ea2b3749c65d6e56507cc35388719aadb28f9cab873696a2f8687f5c785138";
-const PREDICT_OBJECT_ID = "0xc8736204d12f0a7277c86388a68bf8a194b0a14c5538ad13f22cbd8e2a38028a";
-const QUOTE_TYPE = "0xe95040085976bfd54a1a07225cd46c8a2b4e8e2b6732f140a0fc49850ba73e1a::dusdc::DUSDC";
-const SERVER_URL = "https://predict-server.testnet.mystenlabs.com";
-
-const client = new SuiGrpcClient({ network: "testnet" });
-const keypair = Ed25519Keypair.fromSecretKey(/* your key */);
+if (getDeployment(network).deployment !== `deepbook-predict-${network}`) throw new Error('unexpected deployment');
 ```
 
-All package IDs and object layouts are testnet-only and may change before Mainnet deployment.
+## 1. Create and fund the account
 
-## Step 1: Create a PredictManager
+Each owner has one shared account wrapper at an address derived from the owner (`client.predict.wrapperIdFor(owner)`).
 
-The PredictManager is a shared account that holds DUSDC and tracks positions. It must be created and shared in its own transaction before any deposits or mints.
-
-```typescript
-function createManager(): Transaction {
-    const tx = new Transaction();
-    tx.moveCall({
-        target: `${PACKAGE_ID}::predict::create_manager`,
-        arguments: [],
-    });
-    return tx;
-}
+```ts
+const createTx = client.predict.tx.createManager();
+const depositTx = client.predict.tx.deposit(owner, 250); // $250 of quoteCoinType
+// First run in one PTB: client.predict.tx.deposit(owner, 250, { create: true })
 ```
 
-> **Note:** `predict::create_manager` takes no arguments besides the transaction context (which the runtime supplies automatically). The function is in the `predict` module, not `predict_manager`.
+`deposit(..., { create: true })` aborts if the account already exists, and `owner` must be the signer.
 
-Extract the PredictManager object ID from the transaction's `objectChanges` (look for the created shared object with type containing `PredictManager`). Persist this ID for subsequent transactions.
+## 2. Pick a market
 
-**Critical:** Do not deposit or mint in the same transaction as creation. The manager is shared during this transaction, so it becomes available for use only in later transactions.
-
-## Step 2: Fetch oracle data
-
-Query the public Predict server for active oracles:
-
-```typescript
-const response = await fetch(`${SERVER_URL}/oracles`);
-const oracles = await response.json();
+```ts
+const markets = await client.predict.read.markets();
+const tradeable = markets.filter(
+  (m) => Number(m.expiryMs) > Date.now() + 30_000 && !m.mintPaused && m.referencePrice != null,
+);
 ```
 
-Oracle data includes: `oracle_id`, `expiry` timestamp, available `strikes`, and the oracle's current state. Only active oracles support minting.
+`read.markets()` lists live, not-yet-settled markets, including expired ones nobody has settled; quoting those aborts. Numeric strikes must sit on `admissionTickSize`; `strike: 'reference'` uses the market's reference price.
 
-## Step 3: Deposit DUSDC
+## 3. Plan and queue a mint
 
-Deposit DUSDC into the PredictManager before minting:
-
-```typescript
-function depositDusdc(managerId: string, coinId: string, amount: number): Transaction {
-    const tx = new Transaction();
-    const [coin] = tx.splitCoins(tx.object(coinId), [amount]);
-    tx.moveCall({
-        target: `${PACKAGE_ID}::predict_manager::deposit`,
-        typeArguments: [QUOTE_TYPE],
-        arguments: [
-            tx.object(PREDICT_OBJECT_ID),
-            tx.object(managerId),
-            coin,
-        ],
-    });
-    return tx;
-}
+```ts
+const desc = { underlying: 'BTC', expiryMs: tradeable[0].expiryMs, strike: 'reference', side: 'up' } as const;
+const plan = await client.predict.read.planMint(owner, desc, { amount: 10, slippageCents: 10 });
+const { transaction } = await client.predict.tx.enqueuePlan(owner, desc, plan);
+const result = await client.signAndExecuteTransaction({ transaction, signer: keypair, include: { effects: true, events: true } });
+if (result.$kind === 'FailedTransaction') throw new Error('enqueue failed');
+const { recordId } = client.predict.decode.enqueue(result.Transaction); // persist with the market
+const outcome = await client.predict.read.waitForOutcome(desc, recordId);
 ```
 
-## Step 4: Mint a binary position
+A keeper, or anyone running the open filler, fills the order at Pyth's signed price for its τ (about 800 ms after placement) within the plan's limits, or refunds it with a reason code. Slippage is cents per contract, never a percentage. Each queued order pays a flat order fee; with `amount` it comes out of the amount by default (`orderFee: 'exclusive'` adds it on top), and `plan.totalDebit` is the whole debit. A filled mint is an Open record in the market's `MarketQueue`, not a position in the account. Range positions use `{ underlying, expiryMs, side: 'range', lower, upper }` and pay $1 per contract when settlement lands in `(lower, upper]`.
 
-### Binary up position
+`tx.mint`, `tx.mintAmount`, `tx.mintCost` and `tx.redeem` are the retired immediate path: their transactions abort `EDelayedExecutionRequired` on both networks, so `decode.mint` has no trader receipt to read.
 
-Pays full notional if settlement price exceeds the strike:
+## 4. Sell early (optional)
 
-```typescript
-function mintBinaryUp(
-    managerId: string,
-    oracleId: string,
-    expiry: number,
-    strike: number,
-    quantity: number,
-): Transaction {
-    const tx = new Transaction();
-    // Build market key for "up" direction
-    const marketKey = tx.moveCall({
-        target: `${PACKAGE_ID}::market_key::up`,
-        arguments: [
-            tx.pure.id(oracleId),
-            tx.pure.u64(expiry),
-            tx.pure.u64(strike),
-        ],
-    });
-    // Execute mint
-    tx.moveCall({
-        target: `${PACKAGE_ID}::predict::mint`,
-        typeArguments: [QUOTE_TYPE],
-        arguments: [
-            tx.object(PREDICT_OBJECT_ID),
-            tx.object(managerId),
-            tx.object(oracleId),
-            marketKey,
-            tx.pure.u64(quantity),
-            tx.object("0x6"), // Clock
-        ],
-    });
-    return tx;
-}
+```ts
+const sellPlan = await client.predict.read.planSell(owner, desc, { recordId, quantity: 50, slippageCents: 10 });
+const sell = await client.predict.tx.enqueuePlan(owner, desc, sellPlan);
 ```
 
-### Binary down position
+The sell moves the position into its own record; after a partial fill, that record holds the remainder.
 
-Pays full notional if settlement price is at or below the strike:
+## 5. Settlement
 
-```typescript
-// Same as above but use:
-const marketKey = tx.moveCall({
-    target: `${PACKAGE_ID}::market_key::down`,
-    arguments: [
-        tx.pure.id(oracleId),
-        tx.pure.u64(expiry),
-        tx.pure.u64(strike),
-    ],
-});
+After expiry anyone can call `expiry_market::try_settle`, which records the exact Pyth spot at expiry (or the exact Block Scholes minute-boundary spot if Pyth is unavailable at least 30 seconds after expiry). The order-flow package's permissionless `settle_step` then pays every Open record to the account: full quantity if in range, zero otherwise. There is no claim step. Read the result with `read.settlement(desc)` and compute a record's payout with `cost.settledPayout`. A skipped payout (`OpenRecordPayoutSkipped`) is paid later with `tx.payOpen`.
+
+## 6. LP supply and withdraw
+
+```ts
+const supplyTx = client.predict.tx.supplyPlp(owner, 1000, { minPlpOut });
+const withdrawTx = client.predict.tx.withdrawPlp(owner, shares, { minUsdcOut });
 ```
 
-## Step 5: Mint a vertical range position
-
-Pays full notional if settlement price falls within `(lower_strike, higher_strike]`:
-
-```typescript
-function mintRange(
-    managerId: string,
-    oracleId: string,
-    lowerStrike: number,
-    higherStrike: number,
-    quantity: number,
-): Transaction {
-    const tx = new Transaction();
-    const rangeKey = tx.moveCall({
-        target: `${PACKAGE_ID}::range_key::new`,
-        arguments: [
-            tx.pure.id(oracleId),
-            tx.pure.u64(lowerStrike),
-            tx.pure.u64(higherStrike),
-        ],
-    });
-    tx.moveCall({
-        target: `${PACKAGE_ID}::predict::mint_range`,
-        typeArguments: [QUOTE_TYPE],
-        arguments: [
-            tx.object(PREDICT_OBJECT_ID),
-            tx.object(managerId),
-            tx.object(oracleId),
-            rangeKey,
-            tx.pure.u64(quantity),
-            tx.object("0x6"),
-        ],
-    });
-    return tx;
-}
-```
-
-The `lower_strike` must be less than `higher_strike`. Both must be valid grid points (minimum strike + multiples of tick size).
-
-## Step 6: Redeem a position
-
-### Live redemption (before settlement)
-
-Sells the position back at current bid value:
-
-```typescript
-function redeemLive(
-    managerId: string,
-    oracleId: string,
-    marketKey: any, // constructed as in minting
-    quantity: number,
-): Transaction {
-    const tx = new Transaction();
-    tx.moveCall({
-        target: `${PACKAGE_ID}::predict::redeem`,
-        typeArguments: [QUOTE_TYPE],
-        arguments: [
-            tx.object(PREDICT_OBJECT_ID),
-            tx.object(managerId),
-            tx.object(oracleId),
-            marketKey,
-            tx.pure.u64(quantity),
-            tx.object("0x6"),
-        ],
-    });
-    return tx;
-}
-```
-
-### Post-settlement redemption
-
-After the oracle settles, winning positions pay full notional and losing positions pay zero. Post-settlement redemptions can be executed permissionlessly by anyone.
-
-## Step 7: LP operations
-
-### Supply DUSDC for PLP
-
-```typescript
-function supplyLiquidity(managerId: string, coinId: string, amount: number): Transaction {
-    const tx = new Transaction();
-    // Split off the exact amount to supply as a Coin object
-    const [coin] = tx.splitCoins(tx.object(coinId), [amount]);
-    // supply takes a Coin<QUOTE> and returns a Coin<PLP>
-    const plpCoin = tx.moveCall({
-        target: `${PACKAGE_ID}::predict::supply`,
-        typeArguments: [QUOTE_TYPE],
-        arguments: [
-            tx.object(PREDICT_OBJECT_ID),
-            coin,
-            tx.object("0x6"),
-        ],
-    });
-    // Transfer the returned PLP coin to the caller
-    tx.transferObjects([plpCoin], keypair.toSuiAddress());
-    return tx;
-}
-```
-
-`supply` takes a `Coin<QUOTE>` (not a u64 amount) and returns a `Coin<PLP>`. Initial deposits are valued 1:1 (1 DUSDC = 1 PLP). Subsequent deposits are proportional to the vault's current NAV.
-
-### Withdraw PLP
-
-```typescript
-function withdrawLiquidity(plpCoinId: string, amount: number): Transaction {
-    const tx = new Transaction();
-    // Split off the exact PLP amount to withdraw as a Coin object
-    const [plpCoin] = tx.splitCoins(tx.object(plpCoinId), [amount]);
-    // withdraw takes a Coin<PLP> and returns a Coin<QUOTE>
-    const quoteCoin = tx.moveCall({
-        target: `${PACKAGE_ID}::predict::withdraw`,
-        typeArguments: [QUOTE_TYPE],
-        arguments: [
-            tx.object(PREDICT_OBJECT_ID),
-            plpCoin,
-            tx.object("0x6"),
-        ],
-    });
-    // Transfer the returned DUSDC coin to the caller
-    tx.transferObjects([quoteCoin], keypair.toSuiAddress());
-    return tx;
-}
-```
-
-`withdraw` takes a `Coin<PLP>` (not a u64 amount) and returns a `Coin<QUOTE>` (DUSDC).
-
-Withdrawals are subject to:
-- Sufficient available liquidity after covering maximum payout obligations
-- Rate limiter constraints for large withdrawals
-
-## Verification checklist
-
-Before relying on the integration:
-
-1. Confirm SUI funding and DUSDC ownership
-2. Fetch and verify an active oracle from the server
-3. Create and persist a PredictManager ID
-4. Test binary minting with sufficient deposit
-5. Test range minting with valid strike pairs
-6. Confirm redemption events and payout deposits
-7. Test LP supply and withdrawal flows
-
-## Alternative: Using the `@mysten/deepbook-predict` SDK
-
-Instead of building raw Move calls as shown above, you can use the dedicated `@mysten/deepbook-predict` package (v0.2.1), which wraps these operations into higher-level helpers:
-
-```bash
-npm install @mysten/deepbook-predict
-```
-
-The SDK provides convenience methods for manager creation, minting, redemption, and LP operations. Refer to the package documentation for the latest API surface. Note that the smart contracts are on Testnet and subject to change before Mainnet deployment.
+Both are queued requests that fill at the next pool flush, at one frozen NAV mark. Cancel with `tx.cancelSupplyPlp` / `tx.cancelWithdrawPlp` using `decode.plpRequest(result.Transaction).index` (not during an in-flight flush). A flush whose mark misses the floor cancels and refunds the request.

@@ -17,14 +17,14 @@ The ratio changes with market price movements (oracle-valued, not execution pric
 
 ## Four risk thresholds
 
-All thresholds are stored per-pool in the `MarginRegistry` and set by governance. The ordering always holds: `liquidation < target_liquidation <= min_borrow < min_withdraw`.
+All thresholds are stored per pool in the `MarginRegistry` and set by the margin admin (`MarginAdminCap`, `update_risk_params`). The registry enforces `liquidation < min_borrow < min_withdraw` and `liquidation < target_liquidation`; target liquidation typically equals min borrow, but that is not enforced.
 
 | Threshold | Typical value | Controls |
 |-----------|--------------|----------|
 | Min withdraw risk ratio | 2.0 | Withdrawals blocked below this |
 | Min borrow risk ratio | 1.25–1.5 | Borrowing blocked below this; sets max leverage |
 | Target liquidation risk ratio | 1.25–1.5 | Liquidation restores position to this level |
-| Liquidation risk ratio | 1.0–1.2 | Permissionless liquidation triggered at or below this |
+| Liquidation risk ratio | 1.0–1.2 | Permissionless liquidation triggered below this |
 
 ## Leverage calculation
 
@@ -47,7 +47,7 @@ Higher-volatility assets carry stricter parameters (lower max leverage).
 1. **Opening:** Deposit 100 USDC + borrow 400 USDC = 500 USDC total assets, 400 USDC debt. Risk ratio = 500/400 = 1.25
 2. **10% price increase:** Assets rise to 540 USDC. Risk ratio = 540/400 = 1.35 (safer)
 3. **10% price decrease:** Assets fall to 460 USDC. Risk ratio = 460/400 = 1.15 (warning zone)
-4. **15% price decrease:** Assets fall to 430 USDC. Risk ratio = 430/400 = 1.075. Below 1.1 liquidation threshold — position is liquidated
+4. **15% price decrease:** The SUI leg falls to 340 USDC, so assets are 440 USDC. Risk ratio = 440/400 = 1.1, exactly the liquidation threshold; any further drop takes it below 1.1, where anyone can liquidate it
 
 At 5x leverage, a 10% adverse price move loses 50% of equity.
 
@@ -118,7 +118,7 @@ Both borrower and supplier positions use share-based accounting where accrual in
 
 ### Trigger
 
-Liquidation becomes permissionless when `risk_ratio <= liquidation_risk_ratio`. There is no grace period and no protocol intervention.
+Liquidation becomes permissionless when `risk_ratio < liquidation_risk_ratio`. There is no grace period and no protocol intervention.
 
 ### Process
 
@@ -139,7 +139,7 @@ Liquidation becomes permissionless when `risk_ratio <= liquidation_risk_ratio`. 
 
 ### Liquidation risk
 
-The primary danger. Crypto markets can move 10–20% in hours. At 5x leverage, a 15% adverse move triggers liquidation. A warning zone exists just above the threshold (e.g., 1.1–1.2 for SUI/USDC) where minor price swings trigger liquidation.
+The primary danger. Crypto markets can move 10–20% in hours. At 5x leverage, a 15% adverse move takes the position to the liquidation threshold, and any further drop makes it liquidatable. A warning zone exists just above the threshold (e.g., 1.1–1.2 for SUI/USDC) where minor price swings trigger liquidation.
 
 ### Interest rate risk
 

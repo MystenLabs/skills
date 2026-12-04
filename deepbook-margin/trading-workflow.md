@@ -69,7 +69,7 @@ export async function readRiskParams(
 ): Promise<RiskParams>
 ```
 
-Every threshold is stored per-pool in the `MarginRegistry` and set by governance, not fixed in code. The ordering `liquidation < minBorrow < minWithdraw` always holds.
+`readRiskParams` (and `findMarginManagerId` above, `readBorrowLiquidity` below) are helpers from the docs example package `examples/deepbook-margin/src`, not SDK methods. They wrap SDK getters such as `client.deepbook.getLiquidationRiskRatio`, `getMinBorrowRiskRatio`, `getMinWithdrawRiskRatio`, `getTargetLiquidationRiskRatio`, `getMarginPoolTotalSupply`, `getMarginPoolTotalBorrow` and `getMarginPoolMaxUtilizationRate`. Every threshold is stored per pool in the `MarginRegistry` and set by the margin admin, not fixed in code. The registry enforces `liquidation < minBorrow < minWithdraw`.
 
 Example values for SUI/DBUSDC on testnet:
 - Liquidation risk ratio: 1.1

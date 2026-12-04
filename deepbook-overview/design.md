@@ -70,14 +70,14 @@ The `place_limit_order` process follows four sequential steps:
 | `NO_RESTRICTION` | 0 | Normal order — fills what it can, rests the remainder |
 | `IMMEDIATE_OR_CANCEL` | 1 | Fills what it can immediately, cancels the rest |
 | `FILL_OR_KILL` | 2 | Must fill entirely or the whole order is rejected |
-| `POST_ONLY` | 3 | Must rest entirely — rejected if it would cross the book |
+| `POST_ONLY` | 3 | Must rest entirely — aborts (`EPOSTOrderCrossesOrderbook`) if it would cross the book |
 
 ### Self-matching options
 
 | Option | Value | Behavior |
 |--------|-------|----------|
 | `SELF_MATCHING_ALLOWED` | 0 | Default — allows self-trades |
-| `CANCEL_TAKER` | 1 | Cancels the incoming taker order on self-match |
+| `CANCEL_TAKER` | 1 | Aborts the transaction (`ESelfMatchingCancelTaker`) if the taker would match its own resting order |
 | `CANCEL_MAKER` | 2 | Cancels the resting maker order on self-match |
 
 ### Order statuses
