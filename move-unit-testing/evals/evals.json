@@ -8,7 +8,7 @@
       "Uses assert_eq! for equality comparisons instead of assert!(x == y) or assert!(x == y, 0)",
       "Does not pass numeric abort codes to assert! in tests (no assert!(x, 0))",
       "Merges #[test] and #[expected_failure] on a single line: #[test, expected_failure(...)]",
-      "In `expected_failure` tests, no cleanup follows the call expected to abort: no `destroy(...)`, `return_shared` / `return_to_sender` or `scenario.end()` after it (a bare `abort` there, which lets live non-`drop` values such as the `Scenario` go unconsumed, is fine)",
+      "In each `expected_failure` test, no cleanup runs after the call expected to abort (no `destroy(...)`, `return_shared` / `return_to_sender` or `scenario.end()`); ending with a bare `abort` that leaves the `Scenario` and other non-`drop` values unconsumed is the correct pattern, not missing cleanup",
       "Does NOT clean up with `destroy_for_testing` helpers written into the module under test or with the deprecated `sui::test_utils::destroy`; `std::unit_test::destroy`, `test_scenario::return_shared` / `return_to_sender` and framework helpers such as `coin::burn_for_testing` are fine"
     ],
     "graders": {
