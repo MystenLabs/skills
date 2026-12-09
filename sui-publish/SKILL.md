@@ -49,7 +49,7 @@ This deploys the package to the active network and returns:
 - An **UpgradeCap** object (sent to your address, controls future upgrades)
 - Object IDs for anything created during `init` functions
 
-  **Key point:** The `UpgradeCap` is sent to the publisher's address (the active address that signed the publish transaction) — it is not held by the package. Any object IDs created by `init` functions show up in the transaction effects under **Created Objects**, alongside the `UpgradeCap`. The package address itself is recorded in `Published.toml` for the active environment, so you can look it up later instead of digging through the publish output again.
+  **Key point:** The `UpgradeCap` is sent to the transaction sender (by default the active address; for a multisig publish, the multisig address) — it is not held by the package. Any object IDs created by `init` functions show up in the transaction effects under **Created Objects**, alongside the `UpgradeCap`. The package address itself is recorded in `Published.toml` for the active environment, so you can look it up later instead of digging through the publish output again.
 
 ### Test publishing (ephemeral networks)
 
