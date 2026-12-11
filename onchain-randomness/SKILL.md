@@ -54,6 +54,8 @@ public fun filter(r: &Random, ctx: &mut TxContext) {
 
 Fix: change `public fun play(...)` to `entry fun play(...)` (private `entry`). Private entry functions can only be called directly from a transaction, so no external module can wrap, inspect, or revert the outcome. If internal helpers need the generator, pass it only to `public(package)` or private functions — that is also how you test it.
 
+Key point when answering "the compiler rejected my public function": the premise is wrong — `public_random` emits a **lint warning**, not a compile error, so the module still builds and can be published. Treat it as a blocker anyway. The same lint fires for `public` functions that take `&Random`, `&mut Random`, **or** a `RandomGenerator` parameter, because a caller that supplies the generator can both wrap the call (abort-filtering) and read the generator's internal state.
+
 ## Task: outcome must stay hidden — two-step commit-reveal
 
 Use this whenever a user could observe a random outcome and act on it in the same transaction (lotteries, airdrops, rarity tiers).
