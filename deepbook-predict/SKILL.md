@@ -121,6 +121,8 @@ Supply/withdraw calls: `workflow.md`.
 | Quantity that is not a whole 0.01 USDC lot | Round to whole lots; quantity is maximum payout |
 | Treating positions as perpetual | Every position expires; the queue pays filled positions at settlement with no claim step |
 
+Key point: nothing about a deployment is a constant. The collateral coin is whatever `getConfig(network).quoteCoinType` returns — never assume a symbol such as "USDC" or a coin type string from another chain or package. Package IDs and shared object IDs are pinned to one deployment: read them from the config for the network you are targeting (`testnet` or `mainnet`) instead of hardcoding or reusing values across networks.
+
 ## Reference files
 
 - `positions-and-oracles.md` — payoffs, market lifecycle, settlement mechanics, vault/PLP model.
