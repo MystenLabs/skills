@@ -90,6 +90,19 @@ Checklist:
 ## Task: events
 
 - Emit events with `sui::event::emit(...)`. Event structs must have `copy` and `drop`.
+
+  ```move
+  use sui::event;
+
+  public struct ItemCreated has copy, drop { id: ID, value: u64 }
+
+  public fun create(value: u64, ctx: &mut TxContext) {
+      let item = Item { id: object::new(ctx), value };
+      event::emit(ItemCreated { id: object::id(&item), value }); // sui::event::emit
+      transfer::transfer(item, ctx.sender());
+  }
+  ```
+
 - Events are not stored onchain as objects. They exist in transaction effects.
 - To subscribe offchain, use the TypeScript SDK or the GraphQL API, filtering by event type such as `<package>::item::ItemCreated`.
 
