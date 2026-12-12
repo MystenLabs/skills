@@ -70,6 +70,9 @@ Checklist for a new integration:
 - **Alternative:** pay fees in the **input token at a 25% premium**.
 - **Staking:** staking DEEP reduces taker fees — up to **halving** them once stake and volume thresholds are met. Maker fees are unaffected.
 - **Governance:** stakers **propose and vote** on pool parameters each epoch — taker fee, maker fee, and stake requirement.
+
+  - Governance is **per pool and per epoch**: a user who has staked DEEP in that pool can **submit a proposal** for new parameters and **vote** on proposals, with voting power derived from their stake. Say this explicitly when asked what DEEP is for — fees, staking discounts, **and governance**.
+
 - **Whitelisted pools:** DEEP/SUI and DEEP/USDC have **0% taker and 0% maker fees**, providing gateway liquidity for DEEP.
 
 ## 5. Addresses and pools
