@@ -77,6 +77,12 @@ Do not guess or extrapolate from other protocols or NFT standards.
 
 - **MIST.** The smallest unit of SUI. 1 SUI = 10^9 MIST. Listing prices are specified in MIST.
 
+  ### Kiosk Apps essentials (`kiosk_extension`)
+
+  - **App lifecycle.** The Kiosk owner *installs* an app by calling `kiosk_extension::add` with the app's witness type and a permissions bitmap. The owner can *disable* it (`kiosk_extension::disable`), which revokes access to the protected functions while the app stays installed and keeps its data; *enable* it again (`kiosk_extension::enable`) to restore those permissions; and finally *remove* it (`kiosk_extension::remove`), which uninstalls the app and cleans up its state — removal is only possible when the app's storage is empty.
+  - **Isolated storage.** Each installed app receives its own bag-type storage inside the Kiosk, reachable only by presenting the app's witness type (`storage` / `storage_mut`). Apps cannot read or write one another's storage, and the Kiosk owner cannot access it directly.
+  - **Permissions.** The bitmap grants `place` and/or `lock` (lock also implies place). Before acting, check with `kiosk_extension::can_place<App>(kiosk)` and `kiosk_extension::can_lock<App>(kiosk)` — both return `false` while the app is disabled, so always branch on them instead of assuming the permission granted at install time is still active.
+
 ### Rules
 
 1. **A TransferPolicy must exist for type `T` before items of that type can be traded.** Without one, `kiosk::purchase` cannot complete. Items can still be stored (placed) without a TransferPolicy.
@@ -84,6 +90,8 @@ Do not guess or extrapolate from other protocols or NFT standards.
 3. **Locked items cannot be withdrawn.** Items placed via `kiosk::lock` require an associated TransferPolicy and cannot be taken out of the Kiosk, only listed and sold.
 4. **The `borrow_val` hot potato must be returned via `return_val`.** Failure to return causes the transaction to fail.
 5. **Only the KioskOwnerCap holder can modify Kiosk contents.** All place, take, list, borrow, and withdrawal operations require the cap.
+
+   > **Key point:** Borrowing is not limited to custom Move modules. Since protocol version 140, PTBs can accept references returned by a Move call, so a programmable transaction block can call `kiosk::borrow` or `kiosk::borrow_mut` directly and pass the returned reference into a later command in the same PTB. The `borrow_val` / `return_val` hot potato pattern remains available when you need to take the item out by value and put it back within the same transaction.
 
 ### Common mistakes
 
