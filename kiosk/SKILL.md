@@ -84,8 +84,6 @@ Do not guess or extrapolate from other protocols or NFT standards.
 3. **Locked items cannot be withdrawn.** Items placed via `kiosk::lock` require an associated TransferPolicy and cannot be taken out of the Kiosk, only listed and sold.
 4. **The `borrow_val` hot potato must be returned via `return_val`.** Failure to return causes the transaction to fail.
 
-   > **Key point:** Since protocol version 140 a PTB can call `kiosk::borrow`/`borrow_mut` and pass the returned reference to a later Move call. To take the item by value, call `kiosk::borrow_val`, which returns the item and a `Borrow` hot potato. `Borrow` has no `drop`, so the same transaction must pass the item and the `Borrow` back to `kiosk::return_val`, or the transaction fails.
-
 5. **Only the KioskOwnerCap holder can modify Kiosk contents.** All place, take, list, borrow, and withdrawal operations require the cap.
 
 ### Common mistakes
