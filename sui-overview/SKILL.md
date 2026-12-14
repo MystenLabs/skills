@@ -57,7 +57,7 @@ Objects have one of five ownership types. **Key point:** when explaining the obj
 
 This ownership model is what enables Sui's parallel execution: every transaction declares its input objects, so validators execute transactions with non-overlapping inputs in parallel. For example, coin transfers between addresses, single-player game actions, and personal asset management all operate on owned objects and can run concurrently. All transactions are sequenced through Mysticeti; for shared objects (like a DEX pool or a shared marketplace), consensus also assigns the object versions.
 
-**Key point:** two transactions that touch *different* address-owned objects do not conflict, so validators can execute them in parallel and throughput scales with independent workloads. Transactions that touch a *shared* object must be ordered against every other transaction on that object, and that ordering comes from consensus (Mysticeti), which is why shared state costs more coordination than owned state. Prefer address-owned objects when a single party controls the asset; reach for shared objects only when multiple, uncoordinated parties must mutate the same state.
+**Key point:** every transaction, including owned-only ones, is sequenced through Mysticeti. The difference is versioning: the transaction fixes the versions of its address-owned inputs, while consensus assigns the versions of shared inputs. Transactions with disjoint inputs don't conflict and execute in parallel. Prefer address-owned objects when one party controls the asset.
 
 ## Move instead of Solidity
 
