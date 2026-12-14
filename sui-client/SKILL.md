@@ -118,12 +118,13 @@ Or use explorers: SuiVision (`suivision.xyz`) or Suiscan (`suiscan.xyz`).
 
 ### Troubleshooting: "Cannot find gas coin for signer address"
 
-The active address has no usable SUI coin object to pay for gas. Work through:
+The CLI couldn't find one SUI coin, not already used as a transaction input, worth at least the gas budget. Current CLI versions let the fullnode select gas and can pay from the address balance; update with `suiup` if you see this.
 
-1. `sui client active-address` and `sui client active-env` — confirm you are on the address and network you think you are.
-2. `sui client balance` and `sui client gas` — if the balance is zero and no gas coins are listed, request tokens from the faucet (`sui client faucet`, or `faucet.sui.io`) for that address, then re-check `sui client gas`.
-3. If the balance is non-zero but spread across many tiny coins, merge them with `sui client ptb --merge-coins` (see above) so one coin is large enough for gas.
-4. On Mainnet there is no faucet — fund the address by transferring SUI to it.
+1. `sui client active-address` / `sui client active-env` — right address and network?
+2. `sui client balance` — shows coins and the address balance (faucets fund the address balance). If zero, use `sui client faucet` or faucet.sui.io.
+3. If your only coin is also an input (you split or transfer it), use the gas coin directly (`--split-coins gas …`, `--transfer-objects "[gas]"`) instead of passing the coin ID.
+4. If the balance is non-zero but spread across many tiny coins, merge them with `sui client ptb --merge-coins` (see above) so one coin is large enough for gas.
+5. On Mainnet there is no faucet — fund the address by transferring SUI to it.
 
 ## Explorers and data tools
 
