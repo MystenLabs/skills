@@ -29,11 +29,9 @@ If available, use the Sui docs MCP server (`https://sui.mcp.kapa.ai`) to verify 
 - **Storage cost:** paid for the bytes that new or expanded objects occupy onchain.
 - **Storage rebate:** returned when a transaction deletes objects or reduces their size. It refunds the freed storage and so encourages cleaning up unused state.
 
-  > **Key point:** the storage rebate is paid back to you when objects are **deleted or shrunk**. Deleting an object (or reducing its size) returns the storage fee for the freed bytes, so a transaction that cleans up state can cost much less than one that only creates objects — and in some cases the rebate offsets a large part of the total gas cost. Objects that stay onchain keep their storage fee locked up; nothing is refunded until they are deleted or reduced in size.
+  > **Key point:** deleting or shrinking objects refunds 99.99% of the storage fee originally paid for the freed bytes (the other 0.01% goes to the storage fund). A transaction that frees more storage than it uses can have negative net gas cost, which refunds SUI to the gas payer.
 
 `--gas-budget` is the maximum the user is willing to pay. If execution exceeds it, the transaction fails and part of the budget is still charged. Gas prices can vary per epoch; query the current gas price via RPC.
-
-> **Key point:** the gas price is **not fixed** — it can change from epoch to epoch. The reference gas price is set for the duration of an epoch and updated at the epoch boundary, so the same transaction may cost a different amount of SUI in a later epoch. Always read the current reference gas price (via RPC) instead of hardcoding one.
 
 Do not quote current gas prices or the cost of a specific transaction; query the reference gas price. Documented protocol constants (1 SUI = 10^9 MIST, min/max budget) are fine.
 
