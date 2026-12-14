@@ -39,8 +39,30 @@ Mark test functions with `#[test]`, then run:
 sui move test
 ```
 
-- **`sui::test_scenario`** handles multi-transaction, multi-sender test scenarios using `begin`, `next_tx`, and `end`.
+  - **`sui::test_scenario`** handles multi-transaction, multi-sender test scenarios using `begin`, `next_tx`, and `end`. Reach for it whenever a test needs more than one transaction or more than one sender: `test_scenario::begin(sender)` starts the first transaction, `scenario.next_tx(sender)` ends the current transaction and starts the next one (optionally as a different sender), and `scenario.end()` finishes the scenario.
 - **`std::unit_test`** provides the assertion macros `assert_eq!` and `assert_ref_eq!`, plus `destroy` for discarding values in tests.
+
+  **Key point:** In test code, prefer the `std::unit_test` assertion macros (`assert_eq!`, `assert_ref_eq!`) over bare `assert!`, and use `sui::test_scenario` as soon as a single transaction is not enough.
+
+  ```move
+  #[test_only]
+  module hello_world::hello_world_tests;
+
+  use std::unit_test::{assert_eq, destroy};
+  use sui::test_scenario;
+
+  #[test]
+  fun test_multi_tx() {
+      let alice = @0xA;
+      let bob = @0xB;
+      let mut scenario = test_scenario::begin(alice); // first transaction, sender alice
+      // ... alice's transaction ...
+      scenario.next_tx(bob); // next transaction, sender bob
+      assert_eq!(1 + 1, 2);
+      // destroy(value); // discard values that have no `drop`
+      scenario.end();
+  }
+  ```
 
 Coverage:
 
