@@ -46,17 +46,26 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           changed=$(git diff --name-only "$BASE"...HEAD)
-          # The skill a file belongs to: the nearest directory above it with a
-          # SKILL.md. template/ is the placeholder new skills are copied from.
-          skills=$(for f in $changed; do
-            d=$(dirname "$f")
-            while [ "$d" != . ] && [ ! -f "$d/SKILL.md" ]; do d=$(dirname "$d"); done
-            if [ "$d" != . ] && [ -f "$d/SKILL.md" ] && [ "$d" != template ]; then echo "$d"; fi
-          done | sort -u | tr '\n' ' ')
-          if [ -z "$skills" ] && echo "$changed" | grep -qx ".github/workflows/validate-skills.yml"; then
+          # The skill a file belongs to: the outermost directory above it with a
+          # SKILL.md, as skill-validator itself finds skills, so a SKILL.md
+          # nested inside a skill (walrus-sites/portal/) is part of that skill.
+          # template/ is the placeholder new skills are copied from.
+          skill_of() {
+            local d top=""
+            d=$(dirname "$1")
+            while [ "$d" != . ]; do
+              if [ -f "$d/SKILL.md" ]; then top=$d; fi
+              d=$(dirname "$d")
+            done
+            if [ -n "$top" ] && [ "$top" != template ]; then echo "$top"; fi
+          }
+          files=$changed
+          if echo "$changed" | grep -qx ".github/workflows/validate-skills.yml" &&
+             [ -z "$(for f in $changed; do skill_of "$f"; done)" ]; then
             echo "report=true" >> "$GITHUB_OUTPUT"
-            skills=$(find . -name SKILL.md -not -path './node_modules/*' -not -path './template/*' -printf '%h ' | sed 's#\./##g')
+            files=$(git ls-files '*SKILL.md')
           fi
+          skills=$(for f in $files; do skill_of "$f"; done | sort -u | tr '\n' ' ')
           echo "list=$skills" >> "$GITHUB_OUTPUT"
           echo "Skills: ${skills:-none}"
 
