@@ -116,6 +116,15 @@ sui client balance
 
 Or use explorers: SuiVision (`suivision.xyz`) or Suiscan (`suiscan.xyz`).
 
+### Troubleshooting: "Cannot find gas coin for signer address"
+
+The active address has no usable SUI coin object to pay for gas. Work through:
+
+1. `sui client active-address` and `sui client active-env` — confirm you are on the address and network you think you are.
+2. `sui client balance` and `sui client gas` — if the balance is zero and no gas coins are listed, request tokens from the faucet (`sui client faucet`, or `faucet.sui.io`) for that address, then re-check `sui client gas`.
+3. If the balance is non-zero but spread across many tiny coins, merge them with `sui client ptb --merge-coins` (see above) so one coin is large enough for gas.
+4. On Mainnet there is no faucet — fund the address by transferring SUI to it.
+
 ## Explorers and data tools
 
 Use SuiVision (`suivision.xyz`) or Suiscan (`suiscan.xyz`) to inspect transactions, objects, addresses, and token balances. Sui provides a GraphQL RPC for rich data queries per network. Use `sui replay` (CLI built-in) to locally re-execute past transactions for debugging.
