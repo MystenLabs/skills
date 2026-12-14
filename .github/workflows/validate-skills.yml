@@ -1,0 +1,89 @@
+name: Validate skills
+
+# Checks each skill a pull request changes against the Agent Skills
+# specification with skill-validator (github.com/agent-ecosystem/skill-validator):
+# frontmatter, layout, references, token counts and links. The evals test what a
+# skill says; this tests that an agent can load it at all.
+#
+# Only changed skills are checked, so a problem already on main doesn't block
+# an unrelated pull request. Errors fail the job; warnings and broken links are
+# annotated on the diff and listed in the job summary without failing it, since
+# a link can be down for reasons the pull request didn't cause. A pull request
+# that changes only this workflow reports on every skill without failing.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  VERSION: "1.8.0"
+  # evals/ holds each skill's eval suite, kept beside the skill on purpose.
+  FLAGS: "--allow-dirs=evals"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install skill-validator
+        run: |
+          base="https://github.com/agent-ecosystem/skill-validator/releases/download/v${VERSION}"
+          tar="skill-validator_${VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO "$base/$tar" && curl -fsSLO "$base/skill-validator_${VERSION}_checksums.txt"
+          grep " $tar\$" "skill-validator_${VERSION}_checksums.txt" | sha256sum -c -
+          tar xzf "$tar" skill-validator && sudo mv skill-validator /usr/local/bin/
+          skill-validator --version
+
+      - name: Find the changed skills
+        id: skills
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          # The skill a file belongs to: the nearest directory above it with a
+          # SKILL.md. template/ is the placeholder new skills are copied from.
+          skills=$(for f in $changed; do
+            d=$(dirname "$f")
+            while [ "$d" != . ] && [ ! -f "$d/SKILL.md" ]; do d=$(dirname "$d"); done
+            if [ "$d" != . ] && [ -f "$d/SKILL.md" ] && [ "$d" != template ]; then echo "$d"; fi
+          done | sort -u | tr '\n' ' ')
+          if [ -z "$skills" ] && echo "$changed" | grep -qx ".github/workflows/validate-skills.yml"; then
+            echo "report=true" >> "$GITHUB_OUTPUT"
+            skills=$(find . -name SKILL.md -not -path './node_modules/*' -not -path './template/*' -printf '%h ' | sed 's#\./##g')
+          fi
+          echo "list=$skills" >> "$GITHUB_OUTPUT"
+          echo "Skills: ${skills:-none}"
+
+      - name: Structure and content
+        if: steps.skills.outputs.list != ''
+        env:
+          SKILLS: ${{ steps.skills.outputs.list }}
+          REPORT: ${{ steps.skills.outputs.report }}
+        run: |
+          failed=""
+          for s in $SKILLS; do
+            # Exit 2 is warnings only. Errors (1) and usage errors (3) fail.
+            rc=0; skill-validator check $FLAGS --skip links --emit-annotations "$s" || rc=$?
+            if [ "$rc" -eq 1 ] || [ "$rc" -eq 3 ]; then failed="$failed $s"; fi
+            skill-validator check $FLAGS --skip links -o markdown "$s" >> "$GITHUB_STEP_SUMMARY" || true
+          done
+          [ -z "$failed" ] && exit 0
+          echo "Errors in:$failed"
+          [ "$REPORT" = true ] || exit 1
+
+      - name: Links
+        if: steps.skills.outputs.list != ''
+        env:
+          SKILLS: ${{ steps.skills.outputs.list }}
+        run: |
+          { echo "## Links"; echo; } >> "$GITHUB_STEP_SUMMARY"
+          for s in $SKILLS; do
+            skill-validator check $FLAGS --only links --emit-annotations "$s" || true
+            skill-validator check $FLAGS --only links -o markdown "$s" >> "$GITHUB_STEP_SUMMARY" || true
+          done
