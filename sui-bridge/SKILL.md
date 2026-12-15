@@ -23,6 +23,10 @@ Facts come only from https://docs.sui.io/onchain-finance/fungible-tokens/sui-bri
   - Ethereum → Sui: $16 million per day.
   - Sui → Ethereum: $7 million per day.
   - ETH is priced at $2,600 for limit calculations.
+
+    - **Key point:** The limiter is *global*, not per user, per transfer, or per asset. It sums the USD value of all supported assets (WBTC, LBTC, ETH, WETH, USDT) leaving the bridge in each direction over a 24-hour window, using fixed pricing such as $2,600 per ETH.
+    - Once the 24-hour total for a direction reaches its cap ($16M Ethereum → Sui, $7M Sui → Ethereum), further transfers in that direction wait until the window frees up capacity; the other direction has its own independent cap.
+
 - **Finality:**
   - Ethereum → Sui: the bridge waits until the Ethereum deposit is in a finalized Ethereum block before the committee signs and tokens are minted on Sui.
   - Sui → Ethereum: the bridge waits for Sui transaction finality before releasing tokens.
