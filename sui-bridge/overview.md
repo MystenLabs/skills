@@ -58,10 +58,10 @@ The global limiter constrains total asset value leaving the bridge within 24 hou
 
 | Direction | Daily Limit |
 |-----------|------------|
-| Ethereum to Sui | $16 million |
-| Sui to Ethereum | $7 million |
+| Ethereum to Sui | $25 million |
+| Sui to Ethereum | $20 million |
 
-ETH is priced at $2,600 for limit calculations.
+ETH is priced at $3,300 for limit calculations. The committee can change limits and prices by vote.
 
 ---
 

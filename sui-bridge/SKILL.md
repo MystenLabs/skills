@@ -20,13 +20,10 @@ Facts come only from https://docs.sui.io/onchain-finance/fungible-tokens/sui-bri
 - **Governance:** Sui validators operate and govern the bridge. Transfers and governance actions require validator signatures that reach a threshold of voting power.
 - **Supported assets:** WBTC, LBTC, ETH, WETH, USDT. No other tokens can be bridged through Sui Bridge.
 - **Global limiter:** Caps the total asset value leaving the bridge within 24 hours.
-  - Ethereum → Sui: $16 million per day.
-  - Sui → Ethereum: $7 million per day.
-  - ETH is priced at $2,600 for limit calculations.
-
-    - **Key point:** The limiter is *global*, not per user, per transfer, or per asset. It sums the USD value of all supported assets (WBTC, LBTC, ETH, WETH, USDT) leaving the bridge in each direction over a 24-hour window, using fixed pricing such as $2,600 per ETH.
-    - Once the 24-hour total for a direction reaches its cap ($16M Ethereum → Sui, $7M Sui → Ethereum), further transfers in that direction wait until the window frees up capacity; the other direction has its own independent cap.
-
+  - Ethereum → Sui: $25 million per day.
+  - Sui → Ethereum: $20 million per day.
+  - ETH is priced at $3,300 for limit calculations. The committee can change limits and prices by vote.
+  - The limit is global per direction: it sums the USD value of every transfer by every user, across all supported tokens. It is not a per-user, per-transfer or per-token cap. A transfer that would exceed it can be claimed once the rolling 24-hour window has room.
 - **Finality:**
   - Ethereum → Sui: the bridge waits until the Ethereum deposit is in a finalized Ethereum block before the committee signs and tokens are minted on Sui.
   - Sui → Ethereum: the bridge waits for Sui transaction finality before releasing tokens.
