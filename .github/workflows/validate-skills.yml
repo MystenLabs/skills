@@ -1,0 +1,128 @@
+name: Validate skills
+
+# Checks each skill a pull request changes against the Agent Skills
+# specification with skill-validator (github.com/agent-ecosystem/skill-validator):
+# frontmatter, layout, references, token counts and links. The evals test what a
+# skill says; this tests that an agent can load it at all.
+#
+# Only changed skills are checked, and only errors the pull request adds fail
+# the job: each changed skill is also checked as it is on the base branch, and
+# an error already there (such as a `name` that can't change without changing
+# the install name) is reported but doesn't block. Warnings and broken links are
+# annotated on the diff and listed in the job summary without failing it, since
+# a link can be down for reasons the pull request didn't cause. A pull request
+# that changes only this workflow reports on every skill without failing.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  VERSION: "1.8.0"
+  # SHA-256 of skill-validator_1.8.0_linux_amd64.tar.gz. Pinned here rather than
+  # read from the release's checksums file, which could be replaced with it.
+  SHA256: "a9b4cb3436682ff8d55dd0d164376c8479d35cb58c0adc3e93170fbde8baa04f"
+  # evals/ holds each skill's eval suite, kept beside the skill on purpose.
+  FLAGS: "--allow-dirs=evals"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install skill-validator
+        run: |
+          tar="skill-validator_${VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO "https://github.com/agent-ecosystem/skill-validator/releases/download/v${VERSION}/$tar"
+          echo "$SHA256  $tar" | sha256sum -c -
+          tar xzf "$tar" skill-validator && sudo mv skill-validator /usr/local/bin/
+          skill-validator --version
+
+      - name: Find the changed skills
+        id: skills
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          # The skill a file belongs to: the outermost directory above it with a
+          # SKILL.md, as skill-validator itself finds skills, so a SKILL.md
+          # nested inside a skill (walrus-sites/portal/) is part of that skill.
+          skill_of() {
+            local d top=""
+            d=$(dirname "$1")
+            while [ "$d" != . ]; do
+              if [ -f "$d/SKILL.md" ]; then top=$d; fi
+              d=$(dirname "$d")
+            done
+            if [ -n "$top" ]; then echo "$top"; fi
+          }
+          files=$changed
+          if echo "$changed" | grep -qx ".github/workflows/validate-skills.yml" &&
+             [ -z "$(for f in $changed; do skill_of "$f"; done)" ]; then
+            echo "report=true" >> "$GITHUB_OUTPUT"
+            files=$(git ls-files '*SKILL.md')
+          fi
+          skills=$(for f in $files; do skill_of "$f"; done | sort -u | tr '\n' ' ')
+          echo "list=$skills" >> "$GITHUB_OUTPUT"
+          echo "Skills: ${skills:-none}"
+
+      - name: Structure and content
+        if: steps.skills.outputs.list != ''
+        env:
+          SKILLS: ${{ steps.skills.outputs.list }}
+          REPORT: ${{ steps.skills.outputs.report }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # One error per line, as "file: message", for comparing head with base.
+          # Exit 1 is expected here, so it mustn't trip pipefail.
+          errors() {
+            { skill-validator check $FLAGS --skip links -o json "$1" || true; } |
+              jq -r '.. | objects | select(.level? == "error") | "\(.file // ""): \(.message)"' |
+              sort -u
+          }
+          base="$RUNNER_TEMP/base"
+          failed=""
+          for s in $SKILLS; do
+            # Exit 0 is clean and 2 is warnings only. 1 is errors, which are
+            # compared with the base below. Anything else (3 for a usage error,
+            # or a crash) fails.
+            rc=0; skill-validator check $FLAGS --skip links --emit-annotations "$s" || rc=$?
+            skill-validator check $FLAGS --skip links -o markdown "$s" >> "$GITHUB_STEP_SUMMARY" || true
+            if [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ]; then continue; fi
+            if [ "$rc" -ne 1 ]; then
+              echo "::error::skill-validator exited $rc on $s"; failed="$failed $s"; continue
+            fi
+            [ -d "$base" ] || git worktree add -q --detach "$base" "$BASE"
+            was=""
+            if [ -f "$base/$s/SKILL.md" ]; then was=$(cd "$base" && errors "$s"); fi
+            new=$(comm -13 <(printf '%s\n' "$was") <(errors "$s") | sed '/^$/d')
+            if [ -n "$new" ]; then
+              echo "New errors in $s:"; echo "$new"; failed="$failed $s"
+            else
+              echo "$s: errors already on the base branch only, not failing"
+            fi
+          done
+          [ -z "$failed" ] && exit 0
+          echo "Errors in:$failed"
+          [ "$REPORT" = true ] || exit 1
+
+      - name: Links
+        if: steps.skills.outputs.list != ''
+        env:
+          SKILLS: ${{ steps.skills.outputs.list }}
+        run: |
+          { echo "## Links"; echo; } >> "$GITHUB_STEP_SUMMARY"
+          for s in $SKILLS; do
+            skill-validator check $FLAGS --only links --emit-annotations "$s" || true
+            skill-validator check $FLAGS --only links -o markdown "$s" >> "$GITHUB_STEP_SUMMARY" || true
+          done
