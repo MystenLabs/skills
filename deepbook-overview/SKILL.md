@@ -69,7 +69,7 @@ Checklist for a new integration:
 - **Default fee token.** Trading fees on non-whitelisted pools are paid in DEEP from the BalanceManager.
 - **Alternative:** pay fees in the **input token at a 25% premium**.
 - **Staking:** staking DEEP reduces taker fees — up to **halving** them once stake and volume thresholds are met. Maker fees are unaffected.
-- **Governance:** stakers **propose and vote** on pool parameters each epoch — taker fee, maker fee, and stake requirement.
+- **Governance:** per pool, per epoch. A BalanceManager with **active** DEEP stake in that pool (stake becomes active the epoch after it is staked) can submit one proposal per epoch (taker fee, maker fee, stake requirement) and vote with power derived from its stake. Whitelisted pools can't change parameters through governance.
 - **Whitelisted pools:** DEEP/SUI and DEEP/USDC have **0% taker and 0% maker fees**, providing gateway liquidity for DEEP.
 
 ## 5. Addresses and pools
