@@ -30,7 +30,7 @@ Walk through these steps in order:
 1. **Setup:** a Groth16 zkSNARK ceremony generates the Common Reference String (CRS).
 2. **Ephemeral key:** the frontend generates an ephemeral key pair. It embeds the ephemeral public key, `max_epoch` and randomness in the OAuth nonce.
 
-   > **Key point:** never summarise step 2 away. Say explicitly that the app generates a fresh **ephemeral key pair**, then builds the OAuth **nonce** from three values: the **ephemeral public key**, **`max_epoch`** (the epoch at which the session expires) and **randomness**. The nonce travels in the OAuth request and comes back inside the JWT, which is what binds that JWT to that ephemeral key and session lifetime.
+   > **Key point:** never summarise step 2 away. Say explicitly that the app generates a fresh **ephemeral key pair**, then builds the OAuth **nonce** from three values: the **ephemeral public key**, **`max_epoch`** (the last epoch in which the session is valid) and **randomness**. The nonce travels in the OAuth request and comes back inside the JWT, which is what binds that JWT to that ephemeral key and session lifetime.
 
 3. **Login:** the user authenticates with the OpenID provider and receives a JWT carrying that nonce.
 4. **Salt:** the frontend sends the JWT to the salt service, which returns a unique `user_salt` based on iss, aud and sub.
@@ -83,7 +83,7 @@ Always mention two things:
 - zkLogin is a two-factor system: the OAuth credential plus the salt.
 
   > **Key point:** state both of these sentences explicitly in any leak answer:
-  > - "zkLogin is a **two-factor** system: the OAuth credential (JWT) **plus** the salt. Neither factor alone can derive the address or sign a transaction."
+  > - "zkLogin is a **two-factor** system: the OAuth credential (JWT) **plus** the salt. Neither factor alone can sign a transaction."
   > - "A **leaked salt** lets someone **link your OAuth `sub` to your Sui address** — a privacy loss — but funds stay safe, because signing also needs the ephemeral private key and a valid ZK proof."
 
 - The JWT is not published onchain, but **iss, aud and kid are revealed onchain**.
