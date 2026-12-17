@@ -56,7 +56,7 @@ jobs:
           changed=$(git diff --name-only "$BASE"...HEAD)
           # The skill a file belongs to: the outermost directory above it with a
           # SKILL.md, as skill-validator itself finds skills, so a SKILL.md
-          # nested inside a skill (walrus-sites/portal/) is part of that skill.
+          # nested inside a skill (for example <skill>/sub/) is part of that skill.
           skill_of() {
             local d top=""
             d=$(dirname "$1")
