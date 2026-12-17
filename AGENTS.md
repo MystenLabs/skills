@@ -101,7 +101,7 @@ lift comes from the error. So:
   minimum, `send_funds`-style commands only, and a leftover balance of 0 or at
   least the minimum.
 - Walrus storage is capped at 53 epochs ahead, and `--permanent` blobs still
-  expire. site-builder header keys are glob patterns.
+  expire.
 
 ## Pull requests
 
