@@ -29,6 +29,9 @@ description: >
 Walk through these steps in order:
 1. **Setup:** a Groth16 zkSNARK ceremony generates the Common Reference String (CRS).
 2. **Ephemeral key:** the frontend generates an ephemeral key pair. It embeds the ephemeral public key, `max_epoch` and randomness in the OAuth nonce.
+
+   > **Key point:** never summarise step 2 away. Say explicitly that the app generates a fresh **ephemeral key pair**, then builds the OAuth **nonce** from three values: the **ephemeral public key**, **`max_epoch`** (the epoch at which the session expires) and **randomness**. The nonce travels in the OAuth request and comes back inside the JWT, which is what binds that JWT to that ephemeral key and session lifetime.
+
 3. **Login:** the user authenticates with the OpenID provider and receives a JWT carrying that nonce.
 4. **Salt:** the frontend sends the JWT to the salt service, which returns a unique `user_salt` based on iss, aud and sub.
 5. **Proof:** the frontend sends the JWT, salt, ephemeral public key, randomness and key claim name to the proving service, which returns a ZK proof.
@@ -57,6 +60,11 @@ zk_login_address = Blake2b_256(zk_login_flag, iss_L, iss, addr_seed)
 
 Each `*_F` is `hashBytesToField(...)` of the key claim name, key claim value (sub) or aud (see `architecture.md`). `iss_L` is the length of `iss`.
 
+> **Key point:** spell both hashes out in words, not just as a formula:
+> - `addr_seed` = **Poseidon_BN254** over four inputs: the **hashed key claim name**, the **hashed key claim value** (normally `sub`), the **hashed `aud`**, and **`Poseidon_BN254(user_salt)`** (the hashed user salt).
+> - the final address = **Blake2b_256** over **`zk_login_flag`** (0x05), **`iss_L`** (the byte length of `iss`), **`iss`** itself, and **`addr_seed`**.
+> - therefore the address is **permanent**: it does not change across sessions, new ephemeral keys, new JWTs or expired proofs — it changes **only** if `sub`, `iss`, `aud` or `user_salt` changes.
+
 - Always state that `zk_login_flag` = **0x05** is the domain separator.
 - The address is permanent. It changes only if sub, iss, aud or user_salt changes.
 - A different OAuth provider (iss) gives a different address for the same user.
@@ -73,6 +81,11 @@ Each `*_F` is `hashBytesToField(...)` of the key claim name, key claim value (su
 
 Always mention two things:
 - zkLogin is a two-factor system: the OAuth credential plus the salt.
+
+  > **Key point:** state both of these sentences explicitly in any leak answer:
+  > - "zkLogin is a **two-factor** system: the OAuth credential (JWT) **plus** the salt. Neither factor alone can derive the address or sign a transaction."
+  > - "A **leaked salt** lets someone **link your OAuth `sub` to your Sui address** — a privacy loss — but funds stay safe, because signing also needs the ephemeral private key and a valid ZK proof."
+
 - The JWT is not published onchain, but **iss, aud and kid are revealed onchain**.
 
 Example answer style:
