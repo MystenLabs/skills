@@ -152,11 +152,6 @@ they do not.
   way.
 - **The pillars are uneven** because the evals were written per skill and grouped
   afterwards. Scoring averages the four, so the unevenness does not reach the score.
-- **`walrus-sites/portal` and `walrus-sites/publishing` are not in the suite.** They
-  nest their evals a level deeper than discovery reaches, 11 evals between them. See
-  the note in `suievals/lib/suite.js`; folding them in changes the suite fingerprint
-  and invalidates every card already submitted, so it is a deliberate decision rather
-  than a tidy-up.
 - **Nothing in this directory calls a model.** These scripts read files and do
   arithmetic. You are the model under test. The one thing that does call a model is
   the judge, which runs on a maintainer's machine over submitted answers.
