@@ -41,6 +41,8 @@ This skill covers the conceptual foundation of Sui and the broader Sui Stack. Fo
 | Understanding Sui use cases | ecosystem |
 | Planning an app architecture on Sui | ecosystem |
 
+| NFT with hidden, encrypted, or large media content | ecosystem (Seal + Walrus + Kiosk) |
+
 ---
 
 ## The object-centric model
