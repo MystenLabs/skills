@@ -50,6 +50,12 @@ Full order placement flow, injection/matching details, and governance arithmetic
 
 ## 3. Choosing an integration model
 
+Always list **all three** models and what each is for:
+
+1. **Move package** — for protocols that require on-chain logic guarantees and composability with other Move packages.
+2. **SDK & PTBs** — for apps, bots, and wallets that submit trades from TypeScript.
+3. **Read-only data** — for price and order book queries only (no trading), via indexer or RPC.
+
 | Model | Use when | Dependency |
 |-------|----------|------------|
 | **Move package** | A protocol needs on-chain logic guarantees and composability with other Move packages | `deepbook = { mvr = "@deepbook/core" }` |
