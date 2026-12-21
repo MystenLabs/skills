@@ -14,24 +14,24 @@
   "samples": 3,
   "empty_answers": 1,
   "recorded_at": "2026-10-16T11:18:50.206Z",
-  "manifest": "f0b70209ffb6",
-  "eval_set": "f0b70209ffb6",
+  "manifest": "2695e2d035a3",
+  "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 99,
-      "total": 99
+      "pass": 11,
+      "total": 11
     },
     "transactions": {
-      "pass": 79,
-      "total": 80
+      "pass": 23,
+      "total": 23
     },
     "building": {
-      "pass": 258,
-      "total": 275
+      "pass": 75,
+      "total": 81
     },
     "security": {
-      "pass": 77,
-      "total": 78
+      "pass": 34,
+      "total": 34
     }
   },
   "partial": true,
@@ -42,22 +42,12 @@
     "input_per_answer": 36247,
     "output_per_answer": 1692
   },
-  "context_tokens_estimate": 2292,
+  "context_tokens_estimate": 2235,
   "evals": [
-    {
-      "id": "accessing-data/accessing-data-walrus-blob",
-      "pass": 7,
-      "of": 7
-    },
     {
       "id": "deepbook-margin/deepbook-margin-risk-ratio-thresholds",
       "pass": 5,
       "of": 5
-    },
-    {
-      "id": "deepbook-margin/deepbook-margin-kinked-interest-rates",
-      "pass": 6,
-      "of": 6
     },
     {
       "id": "deepbook-margin/deepbook-margin-spot-vs-margin",
@@ -80,54 +70,9 @@
       "of": 6
     },
     {
-      "id": "deepbook-move/deepbook-move-swap-without-balance-manager",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "deepbook-move/deepbook-move-integration-mistakes",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "deepbook-overview/deepbook-overview-vs-amm",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "deepbook-overview/deepbook-overview-integration-models",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "deepbook-overview/deepbook-overview-deep-token-role",
-      "pass": 5,
-      "of": 5
-    },
-    {
       "id": "deepbook-overview/deepbook-overview-mainnet-ids",
       "pass": 3,
       "of": 3
-    },
-    {
-      "id": "deepbook-predict/deepbook-predict-position-types",
-      "pass": 4,
-      "of": 5
-    },
-    {
-      "id": "deepbook-predict/deepbook-predict-mint-binary-position",
-      "pass": 0,
-      "of": 4
-    },
-    {
-      "id": "deepbook-predict/deepbook-predict-oracle-states-and-settlement",
-      "pass": 0,
-      "of": 4
-    },
-    {
-      "id": "deepbook-predict/deepbook-predict-vault-and-plp",
-      "pass": 2,
-      "of": 4
     },
     {
       "id": "deepbook-predict/deepbook-predict-integration-mistakes",
@@ -145,49 +90,14 @@
       "of": 6
     },
     {
-      "id": "deepbook-sdk/deepbook-sdk-swap-without-balance-manager",
-      "pass": 6,
-      "of": 6
-    },
-    {
       "id": "deepbook-sdk/deepbook-sdk-query-and-cancel-orders",
       "pass": 5,
       "of": 5
     },
     {
-      "id": "deepbook-sdk/deepbook-sdk-silent-order-failures",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "frontend-apps/frontend-apps-react-setup",
-      "pass": 12,
-      "of": 12
-    },
-    {
       "id": "frontend-apps/frontend-apps-owned-nfts-paginated",
       "pass": 9,
       "of": 9
-    },
-    {
-      "id": "frontend-apps/frontend-apps-deprecated-package-check",
-      "pass": 7,
-      "of": 7
-    },
-    {
-      "id": "frontend-apps/frontend-apps-vue-setup",
-      "pass": 8,
-      "of": 8
-    },
-    {
-      "id": "frontend-apps/frontend-apps-avoid-bad-pattern",
-      "pass": 11,
-      "of": 11
-    },
-    {
-      "id": "frontend-apps/frontend-apps-ssr-nextjs",
-      "pass": 6,
-      "of": 6
     },
     {
       "id": "kiosk/kiosk-create-list-and-purchase",
@@ -200,11 +110,6 @@
       "of": 6
     },
     {
-      "id": "kiosk/kiosk-permissioned-extension",
-      "pass": 4,
-      "of": 5
-    },
-    {
       "id": "kiosk/kiosk-borrow-nft-in-ptb",
       "pass": 5,
       "of": 5
@@ -215,84 +120,14 @@
       "of": 5
     },
     {
-      "id": "move-security/capability-safety-and-revocation",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "move-security/randomness-security-review",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "object-model/object-model-basics",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "object-model/object-model-ownership-types",
-      "pass": 7,
-      "of": 7
-    },
-    {
-      "id": "object-model/object-model-share-object-and-frontend-access",
-      "pass": 6,
-      "of": 6
-    },
-    {
       "id": "object-model/object-model-abilities",
       "pass": 6,
       "of": 6
     },
     {
-      "id": "object-model/object-model-heterogeneous-inventory",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "object-model/object-model-destroy-object",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "object-model/object-model-transfer-vs-public-transfer",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "object-model/object-model-transfer-to-object",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "object-model/object-model-capability-pattern",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "object-model/object-model-versioning",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "object-model/object-model-wrapped-objects",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "object-model/object-model-parallel-execution",
-      "pass": 5,
-      "of": 5
-    },
-    {
       "id": "object-model/object-model-display",
       "pass": 5,
       "of": 5
-    },
-    {
-      "id": "object-model/object-model-vote-registry-collection",
-      "pass": 6,
-      "of": 6
     },
     {
       "id": "onchain-randomness/onchain-randomness-random-rarity-airdrop",
@@ -310,11 +145,6 @@
       "of": 6
     },
     {
-      "id": "ptbs/ptbs-chained-move-calls",
-      "pass": 5,
-      "of": 5
-    },
-    {
       "id": "ptbs/ptbs-unused-value-error",
       "pass": 4,
       "of": 4
@@ -325,49 +155,9 @@
       "of": 3
     },
     {
-      "id": "sui-bridge/sui-bridge-contract-ids",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "sui-build-test/sui-build-test-move-analyzer-setup",
-      "pass": 4,
-      "of": 4
-    },
-    {
-      "id": "sui-client/sui-client-faucet",
-      "pass": 5,
-      "of": 6
-    },
-    {
       "id": "sui-client/sui-client-create-and-fund-wallet",
       "pass": 6,
       "of": 6
-    },
-    {
-      "id": "sui-client/sui-client-no-gas-coin-error",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "sui-client/sui-client-merge-coins-and-transfer",
-      "pass": 4,
-      "of": 4
-    },
-    {
-      "id": "sui-install/sui-install-install",
-      "pass": 8,
-      "of": 8
-    },
-    {
-      "id": "sui-install/sui-install-version-behind-after-suiup",
-      "pass": 7,
-      "of": 7
-    },
-    {
-      "id": "sui-install/sui-install-update-not-taking-effect",
-      "pass": 5,
-      "of": 5
     },
     {
       "id": "sui-install/sui-install-api-version-mismatch",
@@ -375,57 +165,7 @@
       "of": 4
     },
     {
-      "id": "sui-move/sui-move-package-upgrade-and-upgradecap",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "sui-move/sui-move-epoch-from-txcontext",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "sui-move/sui-move-destroy-without-drop",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "sui-move-project/sui-move-project-legacy-system-name",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "sui-networks-gas/sui-networks-gas-cost-and-storage-rebate",
-      "pass": 7,
-      "of": 7
-    },
-    {
-      "id": "sui-networks-gas/sui-networks-gas-epoch-length-and-boundary",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "sui-overview/sui-overview-object-model",
-      "pass": 7,
-      "of": 7
-    },
-    {
-      "id": "sui-publish/sui-publish-first-publish",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "sui-publish/sui-publish-fresh-copy-to-devnet",
-      "pass": 5,
-      "of": 5
-    },
-    {
       "id": "sui-publish/sui-publish-debug-failing-dry-run",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "sui-publish/sui-publish-local-network",
       "pass": 5,
       "of": 5
     },
@@ -435,79 +175,14 @@
       "of": 4
     },
     {
-      "id": "sui-publish/sui-publish-serialize-for-multisig",
-      "pass": 4,
-      "of": 4
-    },
-    {
-      "id": "sui-sdks/sui-sdks-choose-sdk",
-      "pass": 6,
-      "of": 6
-    },
-    {
       "id": "sui-sdks/sui-sdks-ts-client-choice",
       "pass": 5,
-      "of": 6
-    },
-    {
-      "id": "sui-sdks/sui-sdks-bundled-llm-docs",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "sui-sdks/sui-sdks-cross-sdk-port",
-      "pass": 8,
-      "of": 8
-    },
-    {
-      "id": "sui-sdks/sui-sdks-community-caveat",
-      "pass": 6,
       "of": 6
     },
     {
       "id": "sui-ts-sdk-backend/sui-ts-sdk-backend-client-setup",
       "pass": 5,
       "of": 5
-    },
-    {
-      "id": "sui-ts-sdk-backend/sui-ts-sdk-backend-send-sign-and-execute",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "sui-ts-sdk-backend/sui-ts-sdk-backend-sponsored-transactions",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "sui-ts-sdk-backend/sui-ts-sdk-backend-high-throughput-airdrop",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "sui-ts-sdk-backend/sui-ts-sdk-backend-key-custody",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "zklogin/zklogin-protocol-flow",
-      "pass": 7,
-      "of": 7
-    },
-    {
-      "id": "zklogin/zklogin-address-derivation",
-      "pass": 7,
-      "of": 7
-    },
-    {
-      "id": "zklogin/zklogin-jwt-and-salt-leak",
-      "pass": 7,
-      "of": 7
-    },
-    {
-      "id": "zklogin/zklogin-providers-and-integration",
-      "pass": 6,
-      "of": 6
     }
   ]
 }
