@@ -13,37 +13,38 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-17T04:31:11.197Z",
+  "recorded_at": "2026-12-21T00:54:43.161Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 128,
+      "pass": 129,
       "total": 129
     },
     "transactions": {
-      "pass": 147,
+      "pass": 149,
       "total": 149
     },
     "building": {
-      "pass": 390,
-      "total": 395
+      "pass": 387,
+      "total": 392
     },
     "security": {
       "pass": 86,
       "total": 86
     }
   },
+  "partial": true,
   "usage": {
     "answers": 477,
-    "input_tokens": 6346933,
-    "cached_tokens": 6345947,
-    "output_tokens": 618063,
-    "input_per_answer": 13306,
-    "cached_per_answer": 13304,
-    "output_per_answer": 1296
+    "input_tokens": 6268311,
+    "cached_tokens": 6267335,
+    "output_tokens": 622973,
+    "input_per_answer": 13141,
+    "cached_per_answer": 13139,
+    "output_per_answer": 1306
   },
-  "context_tokens_estimate": 2335,
+  "context_tokens_estimate": 2339,
   "evals": [
     {
       "id": "accessing-data/accessing-data-no-json-rpc",
@@ -52,7 +53,7 @@
     },
     {
       "id": "accessing-data/accessing-data-use-case-mapping",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
@@ -262,7 +263,7 @@
     },
     {
       "id": "frontend-apps/frontend-apps-ssr-nextjs",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
@@ -292,11 +293,6 @@
     },
     {
       "id": "modern-move-syntax/syntax-nft-game",
-      "pass": 3,
-      "of": 3
-    },
-    {
-      "id": "modern-move-syntax/syntax-access-control",
       "pass": 3,
       "of": 3
     },
@@ -562,7 +558,7 @@
     },
     {
       "id": "sui-for-ethereum/sui-for-ethereum-token-standards-mapping",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -597,7 +593,7 @@
     },
     {
       "id": "sui-install/sui-install-move-analyzer-not-found",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
@@ -772,7 +768,7 @@
     },
     {
       "id": "sui-sdks/sui-sdks-rust-ptb-minimal",
-      "pass": 8,
+      "pass": 7,
       "of": 8
     },
     {
