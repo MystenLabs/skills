@@ -14,24 +14,24 @@
   "samples": 3,
   "empty_answers": 90,
   "recorded_at": "2026-10-20T08:46:14.457Z",
-  "manifest": "f0b70209ffb6",
-  "eval_set": "f0b70209ffb6",
+  "manifest": "2695e2d035a3",
+  "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 72,
-      "total": 130
+      "pass": 5,
+      "total": 11
     },
     "transactions": {
-      "pass": 55,
-      "total": 133
+      "pass": 21,
+      "total": 58
     },
     "building": {
-      "pass": 123,
-      "total": 358
+      "pass": 46,
+      "total": 136
     },
     "security": {
-      "pass": 19,
-      "total": 79
+      "pass": 9,
+      "total": 35
     }
   },
   "partial": true,
@@ -52,39 +52,9 @@
       "of": 7
     },
     {
-      "id": "accessing-data/accessing-data-use-case-mapping",
-      "pass": 4,
-      "of": 6
-    },
-    {
-      "id": "accessing-data/accessing-data-custom-indexer-gate",
-      "pass": 1,
-      "of": 7
-    },
-    {
-      "id": "accessing-data/accessing-data-walrus-blob",
-      "pass": 1,
-      "of": 7
-    },
-    {
       "id": "accessing-data/accessing-data-migrate-json-rpc",
       "pass": 0,
       "of": 11
-    },
-    {
-      "id": "accessing-data/accessing-data-streaming-events",
-      "pass": 5,
-      "of": 6
-    },
-    {
-      "id": "accessing-data/accessing-data-storage-fund-clarification",
-      "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "composable-move-functions/composable-nft-game",
-      "pass": 1,
-      "of": 4
     },
     {
       "id": "composable-move-functions/composable-coin",
@@ -95,16 +65,6 @@
       "id": "deepbook-margin/deepbook-margin-risk-ratio-thresholds",
       "pass": 1,
       "of": 5
-    },
-    {
-      "id": "deepbook-margin/deepbook-margin-kinked-interest-rates",
-      "pass": 3,
-      "of": 6
-    },
-    {
-      "id": "deepbook-margin/deepbook-margin-open-leveraged-long",
-      "pass": 1,
-      "of": 7
     },
     {
       "id": "deepbook-margin/deepbook-margin-spot-vs-margin",
@@ -132,34 +92,9 @@
       "of": 6
     },
     {
-      "id": "deepbook-move/deepbook-move-integration-mistakes",
-      "pass": 1,
-      "of": 5
-    },
-    {
-      "id": "deepbook-overview/deepbook-overview-vs-amm",
-      "pass": 3,
-      "of": 5
-    },
-    {
-      "id": "deepbook-overview/deepbook-overview-integration-models",
-      "pass": 0,
-      "of": 6
-    },
-    {
-      "id": "deepbook-overview/deepbook-overview-deep-token-role",
-      "pass": 0,
-      "of": 5
-    },
-    {
       "id": "deepbook-overview/deepbook-overview-mainnet-ids",
       "pass": 0,
       "of": 3
-    },
-    {
-      "id": "deepbook-predict/deepbook-predict-position-types",
-      "pass": 0,
-      "of": 5
     },
     {
       "id": "deepbook-predict/deepbook-predict-integration-mistakes",
@@ -177,54 +112,14 @@
       "of": 5
     },
     {
-      "id": "deepbook-sdk/deepbook-sdk-silent-order-failures",
-      "pass": 0,
-      "of": 5
-    },
-    {
-      "id": "frontend-apps/frontend-apps-react-setup",
-      "pass": 1,
-      "of": 12
-    },
-    {
       "id": "frontend-apps/frontend-apps-owned-nfts-paginated",
       "pass": 0,
       "of": 9
     },
     {
-      "id": "frontend-apps/frontend-apps-deprecated-package-check",
-      "pass": 0,
-      "of": 7
-    },
-    {
-      "id": "frontend-apps/frontend-apps-sponsored-sign-only",
-      "pass": 2,
-      "of": 7
-    },
-    {
-      "id": "frontend-apps/frontend-apps-vue-setup",
-      "pass": 3,
-      "of": 8
-    },
-    {
-      "id": "frontend-apps/frontend-apps-avoid-bad-pattern",
-      "pass": 5,
-      "of": 11
-    },
-    {
-      "id": "frontend-apps/frontend-apps-ssr-nextjs",
-      "pass": 5,
-      "of": 6
-    },
-    {
       "id": "kiosk/kiosk-asset-states",
       "pass": 0,
       "of": 6
-    },
-    {
-      "id": "kiosk/kiosk-permissioned-extension",
-      "pass": 0,
-      "of": 5
     },
     {
       "id": "modern-move-syntax/syntax-nft-game",
@@ -235,16 +130,6 @@
       "id": "move-security/security-review-shared-object",
       "pass": 4,
       "of": 5
-    },
-    {
-      "id": "move-security/access-control-pattern-choice",
-      "pass": 1,
-      "of": 6
-    },
-    {
-      "id": "move-security/capability-safety-and-revocation",
-      "pass": 2,
-      "of": 6
     },
     {
       "id": "move-unit-testing/amm-unit-tests",
@@ -267,84 +152,14 @@
       "of": 4
     },
     {
-      "id": "object-model/object-model-basics",
-      "pass": 1,
-      "of": 6
-    },
-    {
-      "id": "object-model/object-model-ownership-types",
-      "pass": 3,
-      "of": 7
-    },
-    {
-      "id": "object-model/object-model-share-object-and-frontend-access",
-      "pass": 2,
-      "of": 6
-    },
-    {
       "id": "object-model/object-model-abilities",
       "pass": 2,
       "of": 6
     },
     {
-      "id": "object-model/object-model-dynamic-fields-vs-object-fields",
-      "pass": 4,
-      "of": 6
-    },
-    {
-      "id": "object-model/object-model-heterogeneous-inventory",
-      "pass": 5,
-      "of": 6
-    },
-    {
-      "id": "object-model/object-model-destroy-object",
-      "pass": 4,
-      "of": 6
-    },
-    {
-      "id": "object-model/object-model-hot-potato",
-      "pass": 3,
-      "of": 6
-    },
-    {
-      "id": "object-model/object-model-transfer-to-object",
-      "pass": 3,
-      "of": 6
-    },
-    {
-      "id": "object-model/object-model-capability-pattern",
-      "pass": 3,
-      "of": 5
-    },
-    {
-      "id": "object-model/object-model-lend-cap-temporarily",
-      "pass": 2,
-      "of": 5
-    },
-    {
-      "id": "object-model/object-model-versioning",
-      "pass": 2,
-      "of": 5
-    },
-    {
-      "id": "object-model/object-model-wrapped-objects",
-      "pass": 3,
-      "of": 6
-    },
-    {
-      "id": "object-model/object-model-parallel-execution",
-      "pass": 3,
-      "of": 5
-    },
-    {
       "id": "object-model/object-model-display",
       "pass": 3,
       "of": 5
-    },
-    {
-      "id": "object-model/object-model-vote-registry-collection",
-      "pass": 2,
-      "of": 6
     },
     {
       "id": "onchain-randomness/onchain-randomness-basic-random-number",
@@ -377,29 +192,9 @@
       "of": 5
     },
     {
-      "id": "ptbs/ptbs-chained-move-calls",
-      "pass": 4,
-      "of": 5
-    },
-    {
-      "id": "ptbs/ptbs-sponsored-transaction-flow",
-      "pass": 0,
-      "of": 5
-    },
-    {
-      "id": "ptbs/ptbs-gas-coin-misuse",
-      "pass": 3,
-      "of": 4
-    },
-    {
       "id": "ptbs/ptbs-unused-value-error",
       "pass": 4,
       "of": 4
-    },
-    {
-      "id": "ptbs/ptbs-shared-object-rules",
-      "pass": 3,
-      "of": 5
     },
     {
       "id": "sui-bridge/sui-bridge-governance-and-finality",
@@ -412,44 +207,9 @@
       "of": 6
     },
     {
-      "id": "sui-build-test/sui-build-test-move-analyzer-setup",
-      "pass": 2,
-      "of": 4
-    },
-    {
       "id": "sui-client/sui-client-create-and-fund-wallet",
       "pass": 0,
       "of": 6
-    },
-    {
-      "id": "sui-client/sui-client-no-gas-coin-error",
-      "pass": 3,
-      "of": 5
-    },
-    {
-      "id": "sui-for-ethereum/sui-for-ethereum-access-control-vs-ownable",
-      "pass": 5,
-      "of": 5
-    },
-    {
-      "id": "sui-for-ethereum/sui-for-ethereum-token-standards-mapping",
-      "pass": 0,
-      "of": 4
-    },
-    {
-      "id": "sui-for-ethereum/sui-for-ethereum-composability",
-      "pass": 4,
-      "of": 5
-    },
-    {
-      "id": "sui-install/sui-install-install",
-      "pass": 0,
-      "of": 8
-    },
-    {
-      "id": "sui-install/sui-install-version-behind-after-suiup",
-      "pass": 2,
-      "of": 7
     },
     {
       "id": "sui-install/sui-install-api-version-mismatch",
@@ -462,18 +222,8 @@
       "of": 4
     },
     {
-      "id": "sui-move/sui-move-abilities",
-      "pass": 4,
-      "of": 8
-    },
-    {
       "id": "sui-move/sui-move-init-and-one-time-witness",
       "pass": 6,
-      "of": 6
-    },
-    {
-      "id": "sui-move/sui-move-epoch-from-txcontext",
-      "pass": 5,
       "of": 6
     },
     {
@@ -487,11 +237,6 @@
       "of": 7
     },
     {
-      "id": "sui-move/sui-move-destroy-without-drop",
-      "pass": 4,
-      "of": 6
-    },
-    {
       "id": "sui-move-project/sui-move-project-upgrade-without-published-id",
       "pass": 1,
       "of": 5
@@ -500,11 +245,6 @@
       "id": "sui-move-project/sui-move-project-edition-feature-unsupported",
       "pass": 1,
       "of": 4
-    },
-    {
-      "id": "sui-move-project/sui-move-project-legacy-system-name",
-      "pass": 1,
-      "of": 5
     },
     {
       "id": "sui-move-project/sui-move-project-amm",
@@ -522,53 +262,8 @@
       "of": 3
     },
     {
-      "id": "sui-move-project/sui-move-project-counter",
-      "pass": 1,
-      "of": 6
-    },
-    {
-      "id": "sui-move-project/sui-move-project-lending-protocol",
-      "pass": 2,
-      "of": 5
-    },
-    {
-      "id": "sui-networks-gas/sui-networks-gas-cost-and-storage-rebate",
-      "pass": 6,
-      "of": 7
-    },
-    {
-      "id": "sui-networks-gas/sui-networks-gas-epoch-length-and-boundary",
-      "pass": 3,
-      "of": 5
-    },
-    {
-      "id": "sui-overview/sui-overview-parallel-execution-mysticeti",
-      "pass": 5,
-      "of": 6
-    },
-    {
-      "id": "sui-overview/sui-overview-vs-ethereum-accounts",
-      "pass": 4,
-      "of": 6
-    },
-    {
-      "id": "sui-publish/sui-publish-first-publish",
-      "pass": 5,
-      "of": 6
-    },
-    {
-      "id": "sui-publish/sui-publish-fresh-copy-to-devnet",
-      "pass": 1,
-      "of": 5
-    },
-    {
       "id": "sui-publish/sui-publish-debug-failing-dry-run",
       "pass": 0,
-      "of": 5
-    },
-    {
-      "id": "sui-publish/sui-publish-local-network",
-      "pass": 4,
       "of": 5
     },
     {
@@ -577,79 +272,9 @@
       "of": 4
     },
     {
-      "id": "sui-sdks/sui-sdks-choose-sdk",
-      "pass": 3,
-      "of": 6
-    },
-    {
-      "id": "sui-sdks/sui-sdks-bundled-llm-docs",
-      "pass": 1,
-      "of": 6
-    },
-    {
-      "id": "sui-sdks/sui-sdks-rust-ptb-minimal",
-      "pass": 3,
-      "of": 9
-    },
-    {
-      "id": "sui-sdks/sui-sdks-v1-to-v2-migration",
-      "pass": 4,
-      "of": 12
-    },
-    {
-      "id": "sui-sdks/sui-sdks-cross-sdk-port",
-      "pass": 0,
-      "of": 8
-    },
-    {
-      "id": "sui-sdks/sui-sdks-community-caveat",
-      "pass": 4,
-      "of": 6
-    },
-    {
-      "id": "sui-sdks/sui-sdks-frontend-boundary",
-      "pass": 7,
-      "of": 8
-    },
-    {
       "id": "sui-ts-sdk-backend/sui-ts-sdk-backend-client-setup",
       "pass": 2,
       "of": 5
-    },
-    {
-      "id": "sui-ts-sdk-backend/sui-ts-sdk-backend-sponsored-transactions",
-      "pass": 1,
-      "of": 6
-    },
-    {
-      "id": "sui-ts-sdk-backend/sui-ts-sdk-backend-high-throughput-airdrop",
-      "pass": 0,
-      "of": 5
-    },
-    {
-      "id": "sui-ts-sdk-backend/sui-ts-sdk-backend-key-custody",
-      "pass": 2,
-      "of": 5
-    },
-    {
-      "id": "zklogin/zklogin-protocol-flow",
-      "pass": 3,
-      "of": 7
-    },
-    {
-      "id": "zklogin/zklogin-address-derivation",
-      "pass": 2,
-      "of": 7
-    },
-    {
-      "id": "zklogin/zklogin-jwt-and-salt-leak",
-      "pass": 1,
-      "of": 7
-    },
-    {
-      "id": "zklogin/zklogin-providers-and-integration",
-      "pass": 1,
-      "of": 6
     }
   ]
 }
