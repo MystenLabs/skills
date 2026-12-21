@@ -13,12 +13,12 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-17T04:31:11.197Z",
+  "recorded_at": "2026-12-21T04:32:45.050Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 128,
+      "pass": 129,
       "total": 129
     },
     "transactions": {
@@ -26,22 +26,22 @@
       "total": 149
     },
     "building": {
-      "pass": 390,
+      "pass": 388,
       "total": 395
     },
     "security": {
-      "pass": 86,
+      "pass": 84,
       "total": 86
     }
   },
   "usage": {
     "answers": 477,
-    "input_tokens": 6346933,
-    "cached_tokens": 6345947,
-    "output_tokens": 618063,
-    "input_per_answer": 13306,
-    "cached_per_answer": 13304,
-    "output_per_answer": 1296
+    "input_tokens": 6297567,
+    "cached_tokens": 6296589,
+    "output_tokens": 620696,
+    "input_per_answer": 13202,
+    "cached_per_answer": 13200,
+    "output_per_answer": 1301
   },
   "context_tokens_estimate": 2335,
   "evals": [
@@ -52,7 +52,7 @@
     },
     {
       "id": "accessing-data/accessing-data-use-case-mapping",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
@@ -267,7 +267,7 @@
     },
     {
       "id": "kiosk/kiosk-create-list-and-purchase",
-      "pass": 6,
+      "pass": 4,
       "of": 6
     },
     {
@@ -322,7 +322,7 @@
     },
     {
       "id": "move-unit-testing/amm-unit-tests",
-      "pass": 5,
+      "pass": 4,
       "of": 6
     },
     {
@@ -497,7 +497,7 @@
     },
     {
       "id": "ptbs/ptbs-monetary-gas-budget",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -562,7 +562,7 @@
     },
     {
       "id": "sui-for-ethereum/sui-for-ethereum-token-standards-mapping",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -772,7 +772,7 @@
     },
     {
       "id": "sui-sdks/sui-sdks-rust-ptb-minimal",
-      "pass": 8,
+      "pass": 7,
       "of": 8
     },
     {
