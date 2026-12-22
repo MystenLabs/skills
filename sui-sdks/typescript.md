@@ -305,7 +305,7 @@ Full migration guide: fetch `https://sdk.mystenlabs.com/sui/migrations/sui-2.0/l
 | `client.waitForTransactionBlock` | `client.waitForTransaction` |
 | `client.devInspectTransactionBlock` | `client.simulateTransaction` |
 | `client.executeTransactionBlock` | `client.executeTransaction` |
-| `options: { showEffects: true }` | `include: { effects: true }` (always show this pattern explicitly — do not omit it by saying effects are returned by default) |
+| `options: { showEffects: true }` | `include: { effects: true }` (required on `client` methods, which leave `effects` undefined without it; `keypair.signAndExecuteTransaction({ transaction, client })` takes no `include` and always returns effects) |
 | `result.effects?.status?.status === 'success'` | `result.$kind !== 'FailedTransaction'` |
 | `txb.pure(value)` untyped | `tx.pure.u64(value)` / typed helpers |
 | `tx.serialize()` | `await tx.toJSON()` |
