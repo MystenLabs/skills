@@ -33,6 +33,8 @@ If available, use the Sui docs MCP server (`https://sui.mcp.kapa.ai`) to verify 
 
 `--gas-budget` is the maximum the user is willing to pay. If execution exceeds it, the transaction fails and part of the budget is still charged. Gas prices can vary per epoch; query the current gas price via RPC.
 
+> **Key point:** the reference gas price is fixed for an epoch but can change from one epoch to the next, so never hardcode it — query the current gas price via RPC (or let the CLI do it) and expect the same transaction to cost a different amount in a later epoch.
+
 Do not quote current gas prices or the cost of a specific transaction; query the reference gas price. Documented protocol constants (1 SUI = 10^9 MIST, min/max budget) are fine.
 
 ## Epochs
@@ -41,6 +43,8 @@ An epoch is a period during which the validator set and the gas price stay const
 1. processes staking rewards,
 2. rotates validators,
 3. updates the gas price.
+
+   Because the validator set and the reference gas price only change at these boundaries, both stay constant for the whole epoch: stake changes and validator rotation take effect at the next epoch, and a new reference gas price applies from the next epoch onward.
 
 In Move, `ctx.epoch()` returns the current epoch number and `ctx.epoch_timestamp_ms()` returns the epoch start time. These are Sui epochs, not Walrus storage epochs or epochs on other chains.
 
