@@ -25,7 +25,7 @@ Running `sui client` for the first time prompts you to create a configuration fi
 This generates:
 
 - A new key pair and address
-- A 12-word recovery phrase (displayed once, never stored — save it immediately)
+  - A 12-word recovery phrase — displayed only once, never written to disk; copy it to a safe place immediately, because it is the only way to recover the address (`sui keytool import '<12-WORD-PHRASE>' ed25519`)
 - A `client.yaml` configuration file
 
 ### Configuration file
@@ -108,6 +108,16 @@ sui client ptb \
 
 Use `sui client ptb` for all transaction operations from the CLI. Prefer it over single-purpose helpers like `sui client merge-coin`: they still work, but each does one step, while a PTB composes merge, split and transfer in one transaction. See the `ptbs` skill's `cli.md` for more patterns.
 
+Merge and transfer in a single PTB — merge the small coins into the primary coin, then send it:
+
+```bash
+sui client ptb \
+  --merge-coins @0xPRIMARY_COIN_ID "[@0xCOIN_A, @0xCOIN_B]" \
+  --transfer-objects "[@0xPRIMARY_COIN_ID]" @0xRECIPIENT
+```
+
+**Key point:** Use `sui client ptb --merge-coins` to consolidate coin objects (not `sui client merge-coin`), and chain `--transfer-objects` in the same command so the merge and the transfer happen in one transaction.
+
 ### Verify balance
 
 ```bash
@@ -125,6 +135,8 @@ The CLI couldn't find one SUI coin, not already used as a transaction input, wor
 3. If your only coin is also an input (you split or transfer it), use the gas coin directly (`--split-coins gas …`, `--transfer-objects "[gas]"`) instead of passing the coin ID.
 4. If the balance is non-zero but spread across many tiny coins, merge them with `sui client ptb --merge-coins` (see above) so one coin is large enough for gas.
 5. On Mainnet there is no faucet — fund the address by transferring SUI to it.
+
+   **Key point:** If `sui client balance` reports zero (or no gas coins are listed), the address simply has no SUI — request tokens with `sui client faucet` or at `faucet.sui.io` on Testnet/Devnet, then re-run the command.
 
 ## Explorers and data tools
 
