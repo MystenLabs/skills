@@ -33,7 +33,7 @@ If the active environment (for example, devnet or localnet) matches no environme
 
 ## Test
 
-Mark test functions with `#[test]`, then run:
+Write tests in a `#[test_only]` module, mark each test function with `#[test]`, assert with the `std::unit_test` macros (`assert_eq!`, `assert_ref_eq!`), reach for `sui::test_scenario` whenever a test spans more than one transaction or sender, then run:
 
 ```bash
 sui move test
@@ -62,6 +62,11 @@ sui move test
       scenario.end();
   }
   ```
+
+**Name both modules in any test answer:**
+
+- `std::unit_test` — assertion macros `assert_eq!` and `assert_ref_eq!`, plus `destroy` for discarding values in tests (`use std::unit_test::assert_eq;`).
+- `sui::test_scenario` — multi-transaction, multi-sender scenarios via `begin`, `next_tx`, and `end` (`use sui::test_scenario;`).
 
 Coverage:
 
