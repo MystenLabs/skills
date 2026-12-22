@@ -181,7 +181,7 @@ const result = await keypair.signAndExecuteTransaction({
 });
 ```
 
-This automatically sets the sender to the keypair's address, builds the transaction, signs it, and executes it. Results include transaction data and effects by default.
+This automatically sets the sender to the keypair's address, builds the transaction, signs it, and executes it. `keypair.signAndExecuteTransaction` always returns transaction data and effects. `client.signAndExecuteTransaction` and `client.executeTransaction` return effects only with `include: { effects: true }`.
 
 ### Separate sign then execute
 

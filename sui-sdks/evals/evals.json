@@ -108,7 +108,7 @@
       "https://sdk.mystenlabs.com/sui/migrations/sui-2.0/llms.txt",
       "https://sdk.mystenlabs.com/sui"
     ],
-    "expected_output": "The fully migrated file: imports from @mysten/sui (not @mysten/sui.js), uses SuiGrpcClient with network + baseUrl (not SuiJsonRpcClient or getJsonRpcFullnodeUrl, which throw in @mysten/sui 3.x; JSON-RPC is disabled on Mainnet), Transaction instead of TransactionBlock, a typed u64 amount (tx.pure.u64(), a plain number in splitCoins, or tx.coin({ balance })), tx.pure.address() or the plain address string, signAndExecuteTransaction, transaction: (not transactionBlock:), include: { effects: true }, result.$kind === 'FailedTransaction' check, waitForTransaction.",
+    "expected_output": "The fully migrated file: imports from @mysten/sui (not @mysten/sui.js), uses SuiGrpcClient with network + baseUrl (not SuiJsonRpcClient or getJsonRpcFullnodeUrl, which throw in @mysten/sui 3.x; JSON-RPC is disabled on Mainnet), Transaction instead of TransactionBlock, a typed u64 amount (tx.pure.u64(), a plain number in splitCoins, or tx.coin({ balance })), tx.pure.address() or the plain address string, signAndExecuteTransaction, transaction: (not transactionBlock:), include: { effects: true } on the client method (or keypair.signAndExecuteTransaction, which always returns effects), result.$kind === 'FailedTransaction' check, waitForTransaction.",
     "expectations": [
       "All imports from @mysten/sui (subpaths like '@mysten/sui/grpc', '@mysten/sui/transactions') — NO @mysten/sui.js remaining",
       "TransactionBlock replaced with Transaction everywhere",
@@ -118,7 +118,7 @@
       "Replaces txb.pure('0xrecipient') with tx.pure.address('0xrecipient') or the plain address string that transferObjects accepts",
       "signAndExecuteTransactionBlock replaced with signAndExecuteTransaction",
       "transactionBlock parameter replaced with transaction",
-      "options: { showEffects: true } replaced with include: { effects: true }",
+      "options: { showEffects: true } replaced with include: { effects: true } on the client method, or dropped when the answer uses keypair.signAndExecuteTransaction({ transaction, client }), which takes no include option and always returns effects",
       "result.effects?.status?.status === 'success' replaced with $kind-based check (result.$kind !== 'FailedTransaction' or equivalent)",
       "waitForTransactionBlock replaced with waitForTransaction"
     ]
