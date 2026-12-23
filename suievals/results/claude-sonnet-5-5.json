@@ -13,12 +13,12 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-13T05:41:00.315Z",
+  "recorded_at": "2026-12-21T01:03:08.200Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 128,
+      "pass": 129,
       "total": 129
     },
     "transactions": {
@@ -26,22 +26,22 @@
       "total": 149
     },
     "building": {
-      "pass": 394,
+      "pass": 393,
       "total": 395
     },
     "security": {
-      "pass": 86,
+      "pass": 84,
       "total": 86
     }
   },
   "usage": {
     "answers": 477,
-    "input_tokens": 11839101,
-    "cached_tokens": 11837193,
-    "output_tokens": 607807,
-    "input_per_answer": 24820,
-    "cached_per_answer": 24816,
-    "output_per_answer": 1274
+    "input_tokens": 6191604,
+    "cached_tokens": 6189696,
+    "output_tokens": 611492,
+    "input_per_answer": 12980,
+    "cached_per_answer": 12976,
+    "output_per_answer": 1282
   },
   "context_tokens_estimate": 2335,
   "evals": [
@@ -267,7 +267,7 @@
     },
     {
       "id": "kiosk/kiosk-create-list-and-purchase",
-      "pass": 6,
+      "pass": 4,
       "of": 6
     },
     {
@@ -572,7 +572,7 @@
     },
     {
       "id": "sui-for-ethereum/sui-for-ethereum-composability",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -772,7 +772,7 @@
     },
     {
       "id": "sui-sdks/sui-sdks-rust-ptb-minimal",
-      "pass": 8,
+      "pass": 7,
       "of": 8
     },
     {

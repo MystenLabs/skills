@@ -13,46 +13,46 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-13T05:25:02.432Z",
+  "recorded_at": "2026-12-21T00:48:54.903Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 120,
+      "pass": 121,
       "total": 129
     },
     "transactions": {
-      "pass": 141,
+      "pass": 143,
       "total": 149
     },
     "building": {
-      "pass": 386,
+      "pass": 384,
       "total": 395
     },
     "security": {
-      "pass": 84,
+      "pass": 83,
       "total": 86
     }
   },
   "usage": {
     "answers": 477,
-    "input_tokens": 8566973,
-    "cached_tokens": 8565242,
-    "output_tokens": 362872,
-    "input_per_answer": 17960,
-    "cached_per_answer": 17956,
-    "output_per_answer": 761
+    "input_tokens": 3902141,
+    "cached_tokens": 3900533,
+    "output_tokens": 389980,
+    "input_per_answer": 8181,
+    "cached_per_answer": 8177,
+    "output_per_answer": 818
   },
   "context_tokens_estimate": 2335,
   "evals": [
     {
       "id": "accessing-data/accessing-data-no-json-rpc",
-      "pass": 6,
+      "pass": 7,
       "of": 7
     },
     {
       "id": "accessing-data/accessing-data-use-case-mapping",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
@@ -62,7 +62,7 @@
     },
     {
       "id": "accessing-data/accessing-data-walrus-blob",
-      "pass": 5,
+      "pass": 6,
       "of": 6
     },
     {
@@ -132,7 +132,7 @@
     },
     {
       "id": "deepbook-move/deepbook-move-flash-loans",
-      "pass": 5,
+      "pass": 4,
       "of": 6
     },
     {
@@ -177,7 +177,7 @@
     },
     {
       "id": "deepbook-predict/deepbook-predict-position-types",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
@@ -287,17 +287,17 @@
     },
     {
       "id": "modern-move-syntax/syntax-amm",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
       "id": "modern-move-syntax/syntax-nft-game",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
       "id": "modern-move-syntax/syntax-access-control",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -322,12 +322,12 @@
     },
     {
       "id": "move-unit-testing/amm-unit-tests",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
       "id": "naming-conventions/naming-amm",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -337,7 +337,7 @@
     },
     {
       "id": "naming-conventions/naming-access-control",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
@@ -387,7 +387,7 @@
     },
     {
       "id": "object-model/object-model-transfer-vs-public-transfer",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
@@ -447,7 +447,7 @@
     },
     {
       "id": "onchain-randomness/onchain-randomness-public-function-rejected",
-      "pass": 5,
+      "pass": 4,
       "of": 6
     },
     {
@@ -462,7 +462,7 @@
     },
     {
       "id": "ptbs/ptbs-basic-transfer",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -507,7 +507,7 @@
     },
     {
       "id": "ptbs/ptbs-balance-helper-arguments",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -537,7 +537,7 @@
     },
     {
       "id": "sui-client/sui-client-faucet",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -577,7 +577,7 @@
     },
     {
       "id": "sui-install/sui-install-install",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -597,7 +597,7 @@
     },
     {
       "id": "sui-install/sui-install-move-analyzer-not-found",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
@@ -647,7 +647,7 @@
     },
     {
       "id": "sui-move-project/sui-move-project-edition-feature-unsupported",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
@@ -677,7 +677,7 @@
     },
     {
       "id": "sui-move-project/sui-move-project-counter",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -687,7 +687,7 @@
     },
     {
       "id": "sui-networks-gas/sui-networks-gas-cost-and-storage-rebate",
-      "pass": 3,
+      "pass": 5,
       "of": 5
     },
     {
@@ -697,22 +697,22 @@
     },
     {
       "id": "sui-overview/sui-overview-object-model",
-      "pass": 4,
-      "of": 5
-    },
-    {
-      "id": "sui-overview/sui-overview-parallel-execution-mysticeti",
-      "pass": 2,
-      "of": 4
-    },
-    {
-      "id": "sui-overview/sui-overview-vs-ethereum-accounts",
       "pass": 5,
       "of": 5
     },
     {
-      "id": "sui-overview/sui-overview-sui-stack-components",
+      "id": "sui-overview/sui-overview-parallel-execution-mysticeti",
+      "pass": 3,
+      "of": 4
+    },
+    {
+      "id": "sui-overview/sui-overview-vs-ethereum-accounts",
       "pass": 4,
+      "of": 5
+    },
+    {
+      "id": "sui-overview/sui-overview-sui-stack-components",
+      "pass": 3,
       "of": 4
     },
     {
@@ -722,17 +722,17 @@
     },
     {
       "id": "sui-publish/sui-publish-first-publish",
-      "pass": 6,
+      "pass": 7,
       "of": 7
     },
     {
       "id": "sui-publish/sui-publish-fresh-copy-to-devnet",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
       "id": "sui-publish/sui-publish-upgrade-contract",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
@@ -787,7 +787,7 @@
     },
     {
       "id": "sui-sdks/sui-sdks-community-caveat",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
