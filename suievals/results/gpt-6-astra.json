@@ -13,12 +13,12 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-13T05:29:53.520Z",
+  "recorded_at": "2026-12-21T00:52:15.569Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 120,
+      "pass": 124,
       "total": 129
     },
     "transactions": {
@@ -26,22 +26,22 @@
       "total": 149
     },
     "building": {
-      "pass": 388,
+      "pass": 389,
       "total": 395
     },
     "security": {
-      "pass": 86,
+      "pass": 85,
       "total": 86
     }
   },
   "usage": {
     "answers": 477,
-    "input_tokens": 7995445,
-    "cached_tokens": 7993912,
-    "output_tokens": 344085,
-    "input_per_answer": 16762,
-    "cached_per_answer": 16759,
-    "output_per_answer": 721
+    "input_tokens": 3979401,
+    "cached_tokens": 3977880,
+    "output_tokens": 351011,
+    "input_per_answer": 8343,
+    "cached_per_answer": 8339,
+    "output_per_answer": 736
   },
   "context_tokens_estimate": 2335,
   "evals": [
@@ -92,7 +92,7 @@
     },
     {
       "id": "composable-move-functions/composable-nft-game",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -102,7 +102,7 @@
     },
     {
       "id": "deepbook-margin/deepbook-margin-risk-ratio-thresholds",
-      "pass": 5,
+      "pass": 4,
       "of": 5
     },
     {
@@ -177,7 +177,7 @@
     },
     {
       "id": "deepbook-predict/deepbook-predict-position-types",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
@@ -342,17 +342,17 @@
     },
     {
       "id": "object-model/object-model-basics",
-      "pass": 4,
+      "pass": 3,
       "of": 5
     },
     {
       "id": "object-model/object-model-ownership-types",
-      "pass": 5,
+      "pass": 6,
       "of": 6
     },
     {
       "id": "object-model/object-model-share-object-and-frontend-access",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
@@ -457,7 +457,7 @@
     },
     {
       "id": "onchain-randomness/onchain-randomness-attack-vectors",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -572,17 +572,17 @@
     },
     {
       "id": "sui-for-ethereum/sui-for-ethereum-composability",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
       "id": "sui-install/sui-install-install",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
       "id": "sui-install/sui-install-version-behind-after-suiup",
-      "pass": 5,
+      "pass": 6,
       "of": 6
     },
     {
@@ -687,7 +687,7 @@
     },
     {
       "id": "sui-networks-gas/sui-networks-gas-cost-and-storage-rebate",
-      "pass": 2,
+      "pass": 4,
       "of": 5
     },
     {

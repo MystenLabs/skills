@@ -13,35 +13,35 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-17T04:33:13.765Z",
+  "recorded_at": "2026-12-23T05:27:53.993Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 127,
+      "pass": 129,
       "total": 129
     },
     "transactions": {
-      "pass": 144,
+      "pass": 143,
       "total": 149
     },
     "building": {
-      "pass": 387,
+      "pass": 390,
       "total": 395
     },
     "security": {
-      "pass": 82,
+      "pass": 81,
       "total": 86
     }
   },
   "usage": {
     "answers": 477,
-    "input_tokens": 6766425,
-    "cached_tokens": 6427144,
-    "output_tokens": 648584,
-    "input_per_answer": 14185,
-    "cached_per_answer": 13474,
-    "output_per_answer": 1360
+    "input_tokens": 7253813,
+    "cached_tokens": 6916920,
+    "output_tokens": 657361,
+    "input_per_answer": 15207,
+    "cached_per_answer": 14501,
+    "output_per_answer": 1378
   },
   "context_tokens_estimate": 2335,
   "evals": [
@@ -102,12 +102,12 @@
     },
     {
       "id": "deepbook-margin/deepbook-margin-risk-ratio-thresholds",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
       "id": "deepbook-margin/deepbook-margin-kinked-interest-rates",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
@@ -122,7 +122,7 @@
     },
     {
       "id": "deepbook-margin/deepbook-margin-risks-and-mitigations",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
@@ -132,7 +132,7 @@
     },
     {
       "id": "deepbook-move/deepbook-move-flash-loans",
-      "pass": 5,
+      "pass": 6,
       "of": 6
     },
     {
@@ -262,7 +262,7 @@
     },
     {
       "id": "frontend-apps/frontend-apps-ssr-nextjs",
-      "pass": 5,
+      "pass": 4,
       "of": 5
     },
     {
@@ -282,7 +282,7 @@
     },
     {
       "id": "kiosk/kiosk-borrow-nft-in-ptb",
-      "pass": 4,
+      "pass": 3,
       "of": 5
     },
     {
@@ -297,7 +297,7 @@
     },
     {
       "id": "modern-move-syntax/syntax-access-control",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -402,7 +402,7 @@
     },
     {
       "id": "object-model/object-model-capability-pattern",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
@@ -492,12 +492,12 @@
     },
     {
       "id": "ptbs/ptbs-shared-object-rules",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
       "id": "ptbs/ptbs-monetary-gas-budget",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -552,7 +552,7 @@
     },
     {
       "id": "sui-client/sui-client-merge-coins-and-transfer",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -672,7 +672,7 @@
     },
     {
       "id": "sui-move-project/sui-move-project-coin",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -687,7 +687,7 @@
     },
     {
       "id": "sui-networks-gas/sui-networks-gas-cost-and-storage-rebate",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
