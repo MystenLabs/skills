@@ -51,6 +51,19 @@ This deploys the package to the active network and returns:
 
 **Key point:** The `UpgradeCap` is sent to the transaction sender (by default the active address; for a multisig publish, the multisig address) — it is not held by the package. Any object IDs created by `init` functions show up in the transaction effects under **Created Objects**, alongside the `UpgradeCap`. When `sui client publish` executes the transaction itself, it records the package address in `Published.toml` for the active environment, so you can look it up later instead of digging through the publish output again. A publish serialized with `--serialize-unsigned-transaction` and submitted with `sui client execute-signed-tx` does not update `Published.toml`.
 
+Where to look in the publish output (transaction effects):
+
+```text
+Published Objects
+  PackageID: 0xabc...            <- the package ID; use it for all future calls
+
+Created Objects
+  ObjectID: 0xcap...  ObjectType: 0x2::package::UpgradeCap      (owner: publisher's address)
+  ObjectID: 0xobj...  ObjectType: 0xabc...::greeting::Greeting  (created by `init`)
+```
+
+So: the package ID is under **Published Objects**; the `UpgradeCap` (transferred to the publisher's address) and every object created by your `init` functions are under **Created Objects**. `Published.toml` records the package address (and `upgrade-capability`) for the active environment, so you can read them from there later instead of re-reading the publish output.
+
 ### Test publishing (ephemeral networks)
 
 Use `sui client test-publish` to publish a package on the active network without recording it in `Published.toml`; the addresses go to an ephemeral `Pub.<env>.toml` file instead:
@@ -176,6 +189,10 @@ tx.moveCall({
 
 To publish to a different network (for example, from Testnet to Mainnet), switch environments and publish again. Each network gives the package a different ID. The `Published.toml` file tracks published addresses per environment.
 
+**Key point:** `Published.toml` is per-environment, so publishing the same package to another network does **not** conflict with the existing entry. Never delete or hand-edit `Published.toml` (and never remove the `published-at` entry) to force a "fresh" publish — the toolchain handles multi-environment tracking for you, and deleting the file loses the recorded package address and `upgrade-capability` for networks you already published to.
+
+To get a fresh copy on Devnet (not a default package environment), use `sui client switch --env devnet` and then `sui client test-publish --build-env testnet`, which records the new addresses in an ephemeral `Pub.<env>.toml` and leaves `Published.toml` untouched.
+
 Before publishing to a new network, ensure you have tokens for that network:
 
 - **Testnet:** Free tokens through `sui client faucet`, the web faucet at `faucet.sui.io`, Discord (`!faucet <ADDRESS>` in `#testnet-faucet`), or the TypeScript SDK (`requestSuiFromFaucetV3()`, proof-of-work faucet).
@@ -184,6 +201,8 @@ Before publishing to a new network, ensure you have tokens for that network:
 - **Mainnet:** SUI tokens with real monetary value. Acquire through exchanges or transfers. No faucet available.
 
 ### Serializing for external signing
+
+**Key point:** the flag is `--serialize-unsigned-transaction`, and it is available on `sui client` transaction commands generally (`publish`, `upgrade`, `call`, ...), not only on `publish`. It prints base64 transaction bytes instead of executing, which is exactly what a multisig flow needs.
 
 To generate transaction bytes for signing by another party (for example, a multisig):
 
