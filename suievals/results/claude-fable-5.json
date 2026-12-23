@@ -13,7 +13,7 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-13T05:32:02.177Z",
+  "recorded_at": "2026-12-21T00:54:42.795Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
@@ -22,28 +22,29 @@
       "total": 129
     },
     "transactions": {
-      "pass": 149,
+      "pass": 148,
       "total": 149
     },
     "building": {
-      "pass": 393,
-      "total": 395
+      "pass": 386,
+      "total": 392
     },
     "security": {
-      "pass": 85,
+      "pass": 84,
       "total": 86
     }
   },
+  "partial": true,
   "usage": {
     "answers": 477,
-    "input_tokens": 11836239,
-    "cached_tokens": 11835285,
-    "output_tokens": 507261,
-    "input_per_answer": 24814,
-    "cached_per_answer": 24812,
-    "output_per_answer": 1063
+    "input_tokens": 6235802,
+    "cached_tokens": 6234844,
+    "output_tokens": 491049,
+    "input_per_answer": 13073,
+    "cached_per_answer": 13071,
+    "output_per_answer": 1029
   },
-  "context_tokens_estimate": 2335,
+  "context_tokens_estimate": 2331,
   "evals": [
     {
       "id": "accessing-data/accessing-data-no-json-rpc",
@@ -127,12 +128,12 @@
     },
     {
       "id": "deepbook-move/deepbook-move-dependency-and-limit-order",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
       "id": "deepbook-move/deepbook-move-flash-loans",
-      "pass": 6,
+      "pass": 4,
       "of": 6
     },
     {
@@ -267,7 +268,7 @@
     },
     {
       "id": "kiosk/kiosk-create-list-and-purchase",
-      "pass": 6,
+      "pass": 4,
       "of": 6
     },
     {
@@ -292,7 +293,7 @@
     },
     {
       "id": "modern-move-syntax/syntax-nft-game",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -317,12 +318,12 @@
     },
     {
       "id": "move-security/randomness-security-review",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
       "id": "move-unit-testing/amm-unit-tests",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -462,7 +463,7 @@
     },
     {
       "id": "ptbs/ptbs-basic-transfer",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -661,11 +662,6 @@
       "of": 4
     },
     {
-      "id": "sui-move-project/sui-move-project-amm",
-      "pass": 3,
-      "of": 3
-    },
-    {
       "id": "sui-move-project/sui-move-project-nft-game",
       "pass": 3,
       "of": 3
@@ -777,7 +773,7 @@
     },
     {
       "id": "sui-sdks/sui-sdks-v1-to-v2-migration",
-      "pass": 11,
+      "pass": 10,
       "of": 11
     },
     {
