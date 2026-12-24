@@ -33,12 +33,10 @@ export function loadPillars(repo = REPO) {
  * Every eval in the suite.
  *
  * Discovery is deliberately one level deep -- `<skill>/evals/evals.json` -- which
- * is what the published board has always read. `walrus-sites/portal` and
- * `walrus-sites/publishing` nest a level further and hold 11 evals between them
- * that no card has ever been scored against. They are reported as `nested` rather
- * than quietly folded in: adding them changes the manifest, which invalidates
- * every card already submitted, and that is a decision to take deliberately
- * instead of as a side effect of tidying up a path.
+ * is what the published board has always read. Evals nested a level further are
+ * reported as `nested` rather than quietly folded in: adding them changes the
+ * manifest, which invalidates every card already submitted, and that is a
+ * decision to take deliberately instead of as a side effect of tidying up a path.
  */
 export function discover(repo = REPO) {
   const evals = [];

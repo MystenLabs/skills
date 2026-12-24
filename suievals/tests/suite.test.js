@@ -30,7 +30,7 @@ const stray = skills.filter((s) => !pillarOf[s]);
 assert.deepEqual(stray, [], `these skills have evals but no pillar in suievals/pillars.json: ${stray.join(", ")}`);
 
 // The known omission, asserted so it cannot become an unknown one.
-assert.deepEqual(nested.sort(), ["walrus-sites/portal", "walrus-sites/publishing"],
+assert.deepEqual(nested.sort(), [],
   "the set of skills nesting their evals too deep for discovery changed");
 
 // ── The manifest is stable under things that should not move it ────────────

@@ -24,7 +24,7 @@ For answers from the current Sui docs while you work, also connect the [Sui docs
 claude mcp add --transport http sui-docs https://sui.mcp.kapa.ai
 ```
 
-> **New to Sui?** Start with the three-skill starter set above (`sui-overview`, `sui-move`, `sui-move-project`). Installing all 31 skills adds real context overhead and can cause trigger collisions. Add more as you need them.
+> **New to Sui?** Start with the three-skill starter set above (`sui-overview`, `sui-move`, `sui-move-project`). Installing all 30 skills adds real context overhead and can cause trigger collisions. Add more as you need them.
 
 ## Skills
 
@@ -81,11 +81,7 @@ claude mcp add --transport http sui-docs https://sui.mcp.kapa.ai
 
 ### Walrus
 
-| Skill | Description |
-|-------|-------------|
-| [walrus-sites](walrus-sites/) | Decentralized website hosting on Walrus Sites |
-
-The full set of 12 Walrus skills (storage, quilts, the TypeScript SDK, Walrus Memory, and more) lives in [MystenLabs/walrus-skills](https://github.com/MystenLabs/walrus-skills): `npx skills add mystenlabs/walrus-skills --list`.
+The Walrus skills, including `walrus-sites` for hosting websites on Walrus Sites, live in [MystenLabs/walrus-skills](https://github.com/MystenLabs/walrus-skills): `npx skills add mystenlabs/walrus-skills --list`.
 
 ### Other
 
