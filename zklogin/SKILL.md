@@ -21,6 +21,9 @@ description: >
   - the proving service, which produces the Groth16 ZK proof
 - **Authorization needs two things:** an ephemeral-key signature AND a ZK proof. Validators check both.
 - **Address vs. session:** the address is permanent. Sessions (ephemeral key plus proof) expire at `max_epoch`.
+
+  - **Name the hash primitives, every time:** `addr_seed = Poseidon_BN254(hashed key claim name, hashed key claim value (`sub`), hashed `aud`, Poseidon_BN254(user_salt))`, then `address = Blake2b_256(zk_login_flag 0x05, iss_L, iss, addr_seed)`. The address is **permanent** and changes **only** if `sub`, `iss`, `aud` or `user_salt` changes.
+
 - **Reference files:** for exact code, formulas and CLI flags, load `architecture.md` (flow, derivation, ceremony) or `integration.md` (providers, implementation, offchain verification, FAQ).
 - **Source of truth:** docs.sui.io/concepts/cryptography/zklogin. Use the Sui docs MCP (`https://sui.mcp.kapa.ai`) to verify if it is available. Do not extrapolate from other auth systems.
 
