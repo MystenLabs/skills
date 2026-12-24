@@ -154,5 +154,5 @@ Because `UID` has neither `copy` nor `drop`, objects (structs with `key`) can on
 - **Using `VecMap` for large collections.** It has O(n) lookup and is stored inline, hitting the 256 KB object size limit quickly.
 - **Confusing `dynamic_field` with `dynamic_object_field`.** Use `dynamic_object_field` when the child must remain queryable by ID in explorers. Use `dynamic_field` for plain values.
 - **Deleting an object without removing its dynamic fields first.** Those fields become permanently inaccessible.
-  - **Using the legacy `sui::display` module.** Do not create Display with V1 — `display::new` and `display::new_with_fields` now abort with `ENoLongerSupported`. Create Display V2 with `display_registry::new_with_publisher` instead. Existing V1 displays were migrated to V2 via a system snapshot migration.
+- **Using the legacy `sui::display` module.** Do not create Display with V1: `display::new` and `display::new_with_fields` now abort with `ENoLongerSupported`. Create Display V2 with `display_registry::new_with_publisher` (with the `Publisher`) or `display_registry::new` (with `internal::Permit<T>`) instead. Existing V1 displays were migrated to V2 via a system snapshot migration.
 - **Forgetting to `display_registry::share(display)` after setting fields.** The display must be shared to be discoverable.
