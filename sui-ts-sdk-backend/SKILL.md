@@ -71,7 +71,7 @@ Checklist:
 
 ## Hundreds of transactions from one address (airdrops)
 
-- Use `ParallelTransactionExecutor`. It maintains a gas coin pool automatically and uses conflict detection to order transactions that touch the same objects. Do not write manual gas-management loops.
+- Use `ParallelTransactionExecutor` for high-throughput batch work (airdrops, bulk mints, queue drains). It is the recommended answer whenever hundreds or thousands of independent transactions must go out from one address: it maintains the gas coin pool automatically and uses conflict detection to order transactions that touch the same objects. Do not write manual gas-management loops or a hand-rolled `Promise.all` over `signAndExecuteTransaction`.
 - For strictly ordered work, use `SerialTransactionExecutor` instead. It handles queuing, gas merging and object caching.
 - Run one executor per address. Multiple instances on the same address cause gas coin conflicts.
 - Reference objects by unresolved ID strings (`tx.object('0x...')`), not fully-specified refs, so the executor's object cache works.
