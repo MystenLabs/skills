@@ -51,15 +51,15 @@ This deploys the package to the active network and returns:
 
 **Key point:** The `UpgradeCap` is sent to the transaction sender (by default the active address; for a multisig publish, the multisig address) — it is not held by the package. Any object IDs created by `init` functions show up in the transaction effects under **Created Objects**, alongside the `UpgradeCap`. When `sui client publish` executes the transaction itself, it records the package address in `Published.toml` for the active environment, so you can look it up later instead of digging through the publish output again. A publish serialized with `--serialize-unsigned-transaction` and submitted with `sui client execute-signed-tx` does not update `Published.toml`.
 
-Where to look in the publish output (transaction effects):
+Where to look in the publish output (the **Object Changes** table):
 
 ```text
-Published Objects
-  PackageID: 0xabc...            <- the package ID; use it for all future calls
-
 Created Objects
   ObjectID: 0xcap...  ObjectType: 0x2::package::UpgradeCap      (owner: publisher's address)
   ObjectID: 0xobj...  ObjectType: 0xabc...::greeting::Greeting  (created by `init`)
+
+Published Objects
+  PackageID: 0xabc...            <- the package ID; use it for all future calls
 ```
 
 So: the package ID is under **Published Objects**; the `UpgradeCap` (transferred to the publisher's address) and every object created by your `init` functions are under **Created Objects**. `Published.toml` records the package address (and `upgrade-capability`) for the active environment, so you can read them from there later instead of re-reading the publish output.
