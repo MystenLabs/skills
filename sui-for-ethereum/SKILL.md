@@ -30,6 +30,9 @@ Never call Sui "just another EVM chain."
 - [ ] State the Sui equivalent and why it differs (object-centric)
 - [ ] Include every fact listed for that topic below
 - [ ] Avoid the topic's "Do not" claims
+
+  - [ ] For PTB/composability questions, say explicitly that one command's result can be used as an input to a later command in the same PTB
+
 ```
 
 ## Access control (Ownable, AccessControl, msg.sender)
@@ -67,7 +70,15 @@ Example answer shape:
 - **Ethereum:** chaining calls atomically needs a contract function that composes them; calls sent as separate transactions are not atomic.
 - **Sui:** programmable transaction blocks (PTBs) chain contract calls with atomicity guarantees. One PTB holds up to **1,023** commands (Move calls and other commands).
 
-  - **Chaining results:** commands in a PTB are not just a batch. The result of one call can be passed directly as an input to a later call in the same PTB, so a value returned by command 1 (for example a coin or a freshly created object) feeds command 2 without being stored onchain or returned to the caller in between. The whole chain succeeds or fails as one transaction.
+    - **Key point — results chain, they are not just batched:** the *result* of one command in a PTB can be passed directly as an input to any later command in the same PTB. A value returned by command 1 (for example a coin or a freshly created object) feeds command 2 without being stored onchain, transferred, or returned to the caller in between. The whole chain succeeds or fails as one transaction.
+
+      ```
+      cmd0: result0 = moveCall(pkg::module::create, [...])   // returns a value
+      cmd1: result1 = moveCall(pkg::module::modify, [result0]) // takes cmd0's result as input
+      cmd2: transferObjects([result1], recipient)              // takes cmd1's result as input
+      ```
+
+      In Solidity you would need a wrapper contract function to hold that intermediate value; in a PTB the transaction itself carries it between calls.
 
 - **State mutation:** Ethereum uses a compile-time ABI interface, while Sui constructs PTBs at runtime.
 - **Do not** equate PTBs with Ethereum internal contract calls or multicall.
