@@ -13,35 +13,35 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-17T04:29:51.612Z",
+  "recorded_at": "2026-12-25T04:29:44.663Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 124,
+      "pass": 123,
       "total": 129
     },
     "transactions": {
-      "pass": 142,
+      "pass": 141,
       "total": 149
     },
     "building": {
-      "pass": 388,
+      "pass": 385,
       "total": 395
     },
     "security": {
-      "pass": 85,
+      "pass": 82,
       "total": 86
     }
   },
   "usage": {
     "answers": 477,
-    "input_tokens": 3684325,
-    "cached_tokens": 2440192,
-    "output_tokens": 477761,
-    "input_per_answer": 7724,
-    "cached_per_answer": 5116,
-    "output_per_answer": 1002
+    "input_tokens": 3714224,
+    "cached_tokens": 2477440,
+    "output_tokens": 475508,
+    "input_per_answer": 7787,
+    "cached_per_answer": 5194,
+    "output_per_answer": 997
   },
   "context_tokens_estimate": 2335,
   "evals": [
@@ -62,7 +62,7 @@
     },
     {
       "id": "accessing-data/accessing-data-walrus-blob",
-      "pass": 5,
+      "pass": 6,
       "of": 6
     },
     {
@@ -92,7 +92,7 @@
     },
     {
       "id": "composable-move-functions/composable-nft-game",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -132,7 +132,7 @@
     },
     {
       "id": "deepbook-move/deepbook-move-flash-loans",
-      "pass": 5,
+      "pass": 6,
       "of": 6
     },
     {
@@ -167,7 +167,7 @@
     },
     {
       "id": "deepbook-overview/deepbook-overview-deep-token-role",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
@@ -192,7 +192,7 @@
     },
     {
       "id": "deepbook-predict/deepbook-predict-vault-and-plp",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -207,7 +207,7 @@
     },
     {
       "id": "deepbook-sdk/deepbook-sdk-limit-order-types",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -262,12 +262,12 @@
     },
     {
       "id": "frontend-apps/frontend-apps-ssr-nextjs",
-      "pass": 5,
+      "pass": 4,
       "of": 5
     },
     {
       "id": "kiosk/kiosk-create-list-and-purchase",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -282,7 +282,7 @@
     },
     {
       "id": "kiosk/kiosk-borrow-nft-in-ptb",
-      "pass": 4,
+      "pass": 3,
       "of": 5
     },
     {
@@ -297,7 +297,7 @@
     },
     {
       "id": "modern-move-syntax/syntax-access-control",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -317,7 +317,7 @@
     },
     {
       "id": "move-security/randomness-security-review",
-      "pass": 5,
+      "pass": 4,
       "of": 5
     },
     {
@@ -332,7 +332,7 @@
     },
     {
       "id": "naming-conventions/naming-nft-game",
-      "pass": 5,
+      "pass": 4,
       "of": 5
     },
     {
@@ -387,7 +387,7 @@
     },
     {
       "id": "object-model/object-model-transfer-vs-public-transfer",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
@@ -402,7 +402,7 @@
     },
     {
       "id": "object-model/object-model-capability-pattern",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
@@ -472,7 +472,7 @@
     },
     {
       "id": "ptbs/ptbs-chained-move-calls",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
@@ -502,7 +502,7 @@
     },
     {
       "id": "ptbs/ptbs-address-balance-gas",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
@@ -617,7 +617,7 @@
     },
     {
       "id": "sui-move/sui-move-epoch-from-txcontext",
-      "pass": 5,
+      "pass": 4,
       "of": 5
     },
     {
@@ -647,12 +647,12 @@
     },
     {
       "id": "sui-move-project/sui-move-project-edition-feature-unsupported",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
       "id": "sui-move-project/sui-move-project-move-toml-format",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -687,7 +687,7 @@
     },
     {
       "id": "sui-networks-gas/sui-networks-gas-cost-and-storage-rebate",
-      "pass": 2,
+      "pass": 4,
       "of": 5
     },
     {
@@ -702,7 +702,7 @@
     },
     {
       "id": "sui-overview/sui-overview-parallel-execution-mysticeti",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
@@ -732,7 +732,7 @@
     },
     {
       "id": "sui-publish/sui-publish-upgrade-contract",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
@@ -747,7 +747,7 @@
     },
     {
       "id": "sui-publish/sui-publish-find-package-and-created-objects",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {

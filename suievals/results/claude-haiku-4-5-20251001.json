@@ -13,37 +13,38 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-17T04:33:13.765Z",
+  "recorded_at": "2026-12-25T04:33:43.637Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 127,
+      "pass": 128,
       "total": 129
     },
     "transactions": {
-      "pass": 144,
+      "pass": 147,
       "total": 149
     },
     "building": {
-      "pass": 387,
-      "total": 395
+      "pass": 380,
+      "total": 390
     },
     "security": {
       "pass": 82,
       "total": 86
     }
   },
+  "partial": true,
   "usage": {
     "answers": 477,
-    "input_tokens": 6766425,
-    "cached_tokens": 6427144,
-    "output_tokens": 648584,
-    "input_per_answer": 14185,
-    "cached_per_answer": 13474,
+    "input_tokens": 6742234,
+    "cached_tokens": 6400069,
+    "output_tokens": 648853,
+    "input_per_answer": 14135,
+    "cached_per_answer": 13417,
     "output_per_answer": 1360
   },
-  "context_tokens_estimate": 2335,
+  "context_tokens_estimate": 2328,
   "evals": [
     {
       "id": "accessing-data/accessing-data-no-json-rpc",
@@ -52,7 +53,7 @@
     },
     {
       "id": "accessing-data/accessing-data-use-case-mapping",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
@@ -87,12 +88,12 @@
     },
     {
       "id": "composable-move-functions/composable-amm",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
       "id": "composable-move-functions/composable-nft-game",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -102,12 +103,12 @@
     },
     {
       "id": "deepbook-margin/deepbook-margin-risk-ratio-thresholds",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
       "id": "deepbook-margin/deepbook-margin-kinked-interest-rates",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
@@ -122,12 +123,12 @@
     },
     {
       "id": "deepbook-margin/deepbook-margin-risks-and-mitigations",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
       "id": "deepbook-move/deepbook-move-dependency-and-limit-order",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -261,11 +262,6 @@
       "of": 10
     },
     {
-      "id": "frontend-apps/frontend-apps-ssr-nextjs",
-      "pass": 5,
-      "of": 5
-    },
-    {
       "id": "kiosk/kiosk-create-list-and-purchase",
       "pass": 6,
       "of": 6
@@ -287,17 +283,17 @@
     },
     {
       "id": "modern-move-syntax/syntax-amm",
-      "pass": 3,
+      "pass": 2,
       "of": 4
     },
     {
       "id": "modern-move-syntax/syntax-nft-game",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
       "id": "modern-move-syntax/syntax-access-control",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -322,7 +318,7 @@
     },
     {
       "id": "move-unit-testing/amm-unit-tests",
-      "pass": 6,
+      "pass": 4,
       "of": 6
     },
     {
@@ -347,7 +343,7 @@
     },
     {
       "id": "object-model/object-model-ownership-types",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -402,7 +398,7 @@
     },
     {
       "id": "object-model/object-model-capability-pattern",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
@@ -497,7 +493,7 @@
     },
     {
       "id": "ptbs/ptbs-monetary-gas-budget",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -537,7 +533,7 @@
     },
     {
       "id": "sui-client/sui-client-faucet",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -672,7 +668,7 @@
     },
     {
       "id": "sui-move-project/sui-move-project-coin",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -687,7 +683,7 @@
     },
     {
       "id": "sui-networks-gas/sui-networks-gas-cost-and-storage-rebate",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
