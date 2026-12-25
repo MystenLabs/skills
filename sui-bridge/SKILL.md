@@ -40,3 +40,6 @@ Facts come only from https://docs.sui.io/onchain-finance/fungible-tokens/sui-bri
 1. When stating limits, always give both directions.
 2. When discussing transfers, always state the finality requirement for each direction.
 3. Always say that users should not be credited until the transfer is fully confirmed on the destination chain.
+
+   4. When the global limiter comes up, say in plain terms that it limits the total value of assets that can leave the bridge within 24 hours, then give the per-direction dollar caps ($25M Ethereum → Sui, $20M Sui → Ethereum) and note that ETH is valued at $3,300 for this calculation.
+   5. Never describe the limiter as a per-user, per-transfer or per-token cap; it aggregates all users and all supported tokens for a direction.
