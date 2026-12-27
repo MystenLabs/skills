@@ -13,12 +13,12 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-13T05:52:06.203Z",
+  "recorded_at": "2026-12-21T01:03:24.738Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 128,
+      "pass": 129,
       "total": 129
     },
     "transactions": {
@@ -26,22 +26,22 @@
       "total": 149
     },
     "building": {
-      "pass": 395,
+      "pass": 390,
       "total": 395
     },
     "security": {
-      "pass": 84,
+      "pass": 86,
       "total": 86
     }
   },
   "usage": {
     "answers": 477,
-    "input_tokens": 12182351,
-    "cached_tokens": 12180405,
-    "output_tokens": 770551,
-    "input_per_answer": 25540,
-    "cached_per_answer": 25535,
-    "output_per_answer": 1615
+    "input_tokens": 6434158,
+    "cached_tokens": 6432206,
+    "output_tokens": 760824,
+    "input_per_answer": 13489,
+    "cached_per_answer": 13485,
+    "output_per_answer": 1595
   },
   "context_tokens_estimate": 2335,
   "evals": [
@@ -127,7 +127,7 @@
     },
     {
       "id": "deepbook-move/deepbook-move-dependency-and-limit-order",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -282,7 +282,7 @@
     },
     {
       "id": "kiosk/kiosk-borrow-nft-in-ptb",
-      "pass": 3,
+      "pass": 5,
       "of": 5
     },
     {
@@ -322,7 +322,7 @@
     },
     {
       "id": "move-unit-testing/amm-unit-tests",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -637,7 +637,7 @@
     },
     {
       "id": "sui-move-project/sui-move-project-dependency-env-note",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -662,7 +662,7 @@
     },
     {
       "id": "sui-move-project/sui-move-project-amm",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -702,7 +702,7 @@
     },
     {
       "id": "sui-overview/sui-overview-parallel-execution-mysticeti",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
@@ -732,7 +732,7 @@
     },
     {
       "id": "sui-publish/sui-publish-upgrade-contract",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {

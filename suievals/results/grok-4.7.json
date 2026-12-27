@@ -13,12 +13,12 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-13T05:27:41.454Z",
+  "recorded_at": "2026-12-21T00:59:42.372Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 127,
+      "pass": 129,
       "total": 129
     },
     "transactions": {
@@ -26,7 +26,7 @@
       "total": 149
     },
     "building": {
-      "pass": 392,
+      "pass": 393,
       "total": 395
     },
     "security": {
@@ -35,13 +35,13 @@
     }
   },
   "usage": {
-    "answers": 477,
-    "input_tokens": 10589850,
-    "cached_tokens": 9231104,
-    "output_tokens": 598785,
-    "input_per_answer": 22201,
-    "cached_per_answer": 19352,
-    "output_per_answer": 1255
+    "answers": 475,
+    "input_tokens": 5436538,
+    "cached_tokens": 4632064,
+    "output_tokens": 574789,
+    "input_per_answer": 11445,
+    "cached_per_answer": 9752,
+    "output_per_answer": 1210
   },
   "context_tokens_estimate": 2335,
   "evals": [
@@ -87,7 +87,7 @@
     },
     {
       "id": "composable-move-functions/composable-amm",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
@@ -402,7 +402,7 @@
     },
     {
       "id": "object-model/object-model-capability-pattern",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
@@ -572,7 +572,7 @@
     },
     {
       "id": "sui-for-ethereum/sui-for-ethereum-composability",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -727,7 +727,7 @@
     },
     {
       "id": "sui-publish/sui-publish-fresh-copy-to-devnet",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
@@ -747,7 +747,7 @@
     },
     {
       "id": "sui-publish/sui-publish-find-package-and-created-objects",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
