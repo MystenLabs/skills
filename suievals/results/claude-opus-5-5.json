@@ -13,7 +13,7 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-13T05:45:49.709Z",
+  "recorded_at": "2026-12-21T00:58:53.478Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
@@ -22,11 +22,11 @@
       "total": 129
     },
     "transactions": {
-      "pass": 149,
+      "pass": 148,
       "total": 149
     },
     "building": {
-      "pass": 395,
+      "pass": 394,
       "total": 395
     },
     "security": {
@@ -36,12 +36,12 @@
   },
   "usage": {
     "answers": 477,
-    "input_tokens": 11900367,
-    "cached_tokens": 11898453,
-    "output_tokens": 740127,
-    "input_per_answer": 24948,
-    "cached_per_answer": 24944,
-    "output_per_answer": 1552
+    "input_tokens": 6189696,
+    "cached_tokens": 6187788,
+    "output_tokens": 747944,
+    "input_per_answer": 12976,
+    "cached_per_answer": 12972,
+    "output_per_answer": 1568
   },
   "context_tokens_estimate": 2335,
   "evals": [
@@ -297,7 +297,7 @@
     },
     {
       "id": "modern-move-syntax/syntax-access-control",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -462,7 +462,7 @@
     },
     {
       "id": "ptbs/ptbs-basic-transfer",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {

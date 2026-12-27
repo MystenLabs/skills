@@ -13,7 +13,7 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-13T05:38:33.381Z",
+  "recorded_at": "2026-12-21T01:01:22.434Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
@@ -26,22 +26,22 @@
       "total": 149
     },
     "building": {
-      "pass": 392,
+      "pass": 393,
       "total": 395
     },
     "security": {
-      "pass": 83,
+      "pass": 84,
       "total": 86
     }
   },
   "usage": {
     "answers": 477,
-    "input_tokens": 12295477,
-    "cached_tokens": 12293529,
-    "output_tokens": 777360,
-    "input_per_answer": 25777,
-    "cached_per_answer": 25773,
-    "output_per_answer": 1630
+    "input_tokens": 6396828,
+    "cached_tokens": 6394884,
+    "output_tokens": 768696,
+    "input_per_answer": 13411,
+    "cached_per_answer": 13406,
+    "output_per_answer": 1612
   },
   "context_tokens_estimate": 2335,
   "evals": [
@@ -127,7 +127,7 @@
     },
     {
       "id": "deepbook-move/deepbook-move-dependency-and-limit-order",
-      "pass": 5,
+      "pass": 6,
       "of": 6
     },
     {
@@ -317,7 +317,7 @@
     },
     {
       "id": "move-security/randomness-security-review",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
