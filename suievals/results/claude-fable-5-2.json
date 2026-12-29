@@ -13,12 +13,12 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-13T05:48:43.536Z",
+  "recorded_at": "2026-12-21T01:12:28.742Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 128,
+      "pass": 129,
       "total": 129
     },
     "transactions": {
@@ -26,24 +26,25 @@
       "total": 149
     },
     "building": {
-      "pass": 393,
-      "total": 395
+      "pass": 390,
+      "total": 392
     },
     "security": {
       "pass": 86,
       "total": 86
     }
   },
+  "partial": true,
   "usage": {
     "answers": 477,
-    "input_tokens": 11837193,
-    "cached_tokens": 11835285,
-    "output_tokens": 756759,
-    "input_per_answer": 24816,
-    "cached_per_answer": 24812,
-    "output_per_answer": 1586
+    "input_tokens": 6189696,
+    "cached_tokens": 6187788,
+    "output_tokens": 767213,
+    "input_per_answer": 12976,
+    "cached_per_answer": 12972,
+    "output_per_answer": 1608
   },
-  "context_tokens_estimate": 2335,
+  "context_tokens_estimate": 2331,
   "evals": [
     {
       "id": "accessing-data/accessing-data-no-json-rpc",
@@ -572,7 +573,7 @@
     },
     {
       "id": "sui-for-ethereum/sui-for-ethereum-composability",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -637,7 +638,7 @@
     },
     {
       "id": "sui-move-project/sui-move-project-dependency-env-note",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -659,11 +660,6 @@
       "id": "sui-move-project/sui-move-project-legacy-system-name",
       "pass": 4,
       "of": 4
-    },
-    {
-      "id": "sui-move-project/sui-move-project-amm",
-      "pass": 3,
-      "of": 3
     },
     {
       "id": "sui-move-project/sui-move-project-nft-game",
@@ -732,7 +728,7 @@
     },
     {
       "id": "sui-publish/sui-publish-upgrade-contract",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
