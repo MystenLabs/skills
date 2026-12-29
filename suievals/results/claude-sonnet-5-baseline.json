@@ -13,36 +13,36 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-16T05:35:01.559Z",
+  "recorded_at": "2026-12-23T05:36:11.685Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 103,
+      "pass": 109,
       "total": 129
     },
     "transactions": {
-      "pass": 84,
+      "pass": 85,
       "total": 149
     },
     "building": {
-      "pass": 193,
-      "total": 392
+      "pass": 204,
+      "total": 391
     },
     "security": {
-      "pass": 48,
+      "pass": 50,
       "total": 86
     }
   },
   "partial": true,
   "usage": {
     "answers": 477,
-    "input_tokens": 1125132,
-    "cached_tokens": 1123774,
-    "output_tokens": 962782,
-    "input_per_answer": 2359,
-    "cached_per_answer": 2356,
-    "output_per_answer": 2018
+    "input_tokens": 1187670,
+    "cached_tokens": 1186146,
+    "output_tokens": 981984,
+    "input_per_answer": 2490,
+    "cached_per_answer": 2487,
+    "output_per_answer": 2059
   },
   "context_tokens_estimate": 0,
   "evals": [
@@ -63,7 +63,7 @@
     },
     {
       "id": "accessing-data/accessing-data-walrus-blob",
-      "pass": 3,
+      "pass": 4,
       "of": 6
     },
     {
@@ -73,12 +73,12 @@
     },
     {
       "id": "accessing-data/accessing-data-archival-historical",
-      "pass": 1,
+      "pass": 2,
       "of": 5
     },
     {
       "id": "accessing-data/accessing-data-streaming-events",
-      "pass": 2,
+      "pass": 1,
       "of": 4
     },
     {
@@ -87,18 +87,13 @@
       "of": 5
     },
     {
-      "id": "composable-move-functions/composable-amm",
-      "pass": 4,
-      "of": 4
-    },
-    {
       "id": "composable-move-functions/composable-nft-game",
       "pass": 0,
       "of": 3
     },
     {
       "id": "composable-move-functions/composable-coin",
-      "pass": 1,
+      "pass": 2,
       "of": 3
     },
     {
@@ -118,12 +113,12 @@
     },
     {
       "id": "deepbook-margin/deepbook-margin-spot-vs-margin",
-      "pass": 1,
+      "pass": 3,
       "of": 6
     },
     {
       "id": "deepbook-margin/deepbook-margin-risks-and-mitigations",
-      "pass": 3,
+      "pass": 4,
       "of": 5
     },
     {
@@ -133,7 +128,7 @@
     },
     {
       "id": "deepbook-move/deepbook-move-flash-loans",
-      "pass": 4,
+      "pass": 3,
       "of": 6
     },
     {
@@ -143,7 +138,7 @@
     },
     {
       "id": "deepbook-move/deepbook-move-swap-without-balance-manager",
-      "pass": 2,
+      "pass": 0,
       "of": 4
     },
     {
@@ -168,7 +163,7 @@
     },
     {
       "id": "deepbook-overview/deepbook-overview-deep-token-role",
-      "pass": 2,
+      "pass": 1,
       "of": 4
     },
     {
@@ -193,7 +188,7 @@
     },
     {
       "id": "deepbook-predict/deepbook-predict-vault-and-plp",
-      "pass": 0,
+      "pass": 2,
       "of": 3
     },
     {
@@ -208,7 +203,7 @@
     },
     {
       "id": "deepbook-sdk/deepbook-sdk-limit-order-types",
-      "pass": 4,
+      "pass": 3,
       "of": 6
     },
     {
@@ -223,7 +218,7 @@
     },
     {
       "id": "deepbook-sdk/deepbook-sdk-silent-order-failures",
-      "pass": 0,
+      "pass": 1,
       "of": 4
     },
     {
@@ -233,12 +228,12 @@
     },
     {
       "id": "frontend-apps/frontend-apps-transaction-flow",
-      "pass": 7,
+      "pass": 8,
       "of": 11
     },
     {
       "id": "frontend-apps/frontend-apps-owned-nfts-paginated",
-      "pass": 5,
+      "pass": 6,
       "of": 9
     },
     {
@@ -253,17 +248,17 @@
     },
     {
       "id": "frontend-apps/frontend-apps-vue-setup",
-      "pass": 3,
+      "pass": 2,
       "of": 7
     },
     {
       "id": "frontend-apps/frontend-apps-avoid-bad-pattern",
-      "pass": 4,
+      "pass": 5,
       "of": 10
     },
     {
       "id": "frontend-apps/frontend-apps-ssr-nextjs",
-      "pass": 5,
+      "pass": 4,
       "of": 5
     },
     {
@@ -273,7 +268,7 @@
     },
     {
       "id": "kiosk/kiosk-asset-states",
-      "pass": 3,
+      "pass": 5,
       "of": 6
     },
     {
@@ -283,12 +278,12 @@
     },
     {
       "id": "kiosk/kiosk-borrow-nft-in-ptb",
-      "pass": 2,
+      "pass": 1,
       "of": 5
     },
     {
       "id": "modern-move-syntax/syntax-amm",
-      "pass": 1,
+      "pass": 0,
       "of": 4
     },
     {
@@ -298,12 +293,12 @@
     },
     {
       "id": "modern-move-syntax/syntax-access-control",
-      "pass": 0,
+      "pass": 1,
       "of": 3
     },
     {
       "id": "move-security/security-review-shared-object",
-      "pass": 4,
+      "pass": 2,
       "of": 5
     },
     {
@@ -333,7 +328,7 @@
     },
     {
       "id": "naming-conventions/naming-nft-game",
-      "pass": 3,
+      "pass": 4,
       "of": 5
     },
     {
@@ -343,12 +338,12 @@
     },
     {
       "id": "object-model/object-model-basics",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
       "id": "object-model/object-model-ownership-types",
-      "pass": 4,
+      "pass": 5,
       "of": 6
     },
     {
@@ -378,7 +373,7 @@
     },
     {
       "id": "object-model/object-model-destroy-object",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
@@ -393,7 +388,7 @@
     },
     {
       "id": "object-model/object-model-transfer-to-object",
-      "pass": 4,
+      "pass": 3,
       "of": 5
     },
     {
@@ -418,7 +413,7 @@
     },
     {
       "id": "object-model/object-model-wrapped-objects",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
@@ -443,12 +438,12 @@
     },
     {
       "id": "onchain-randomness/onchain-randomness-basic-random-number",
-      "pass": 5,
+      "pass": 6,
       "of": 6
     },
     {
       "id": "onchain-randomness/onchain-randomness-public-function-rejected",
-      "pass": 1,
+      "pass": 3,
       "of": 6
     },
     {
@@ -483,7 +478,7 @@
     },
     {
       "id": "ptbs/ptbs-gas-coin-misuse",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -533,7 +528,7 @@
     },
     {
       "id": "sui-build-test/sui-build-test-move-analyzer-setup",
-      "pass": 0,
+      "pass": 1,
       "of": 3
     },
     {
@@ -543,17 +538,17 @@
     },
     {
       "id": "sui-client/sui-client-create-and-fund-wallet",
-      "pass": 4,
+      "pass": 6,
       "of": 6
     },
     {
       "id": "sui-client/sui-client-no-gas-coin-error",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
       "id": "sui-client/sui-client-merge-coins-and-transfer",
-      "pass": 2,
+      "pass": 0,
       "of": 3
     },
     {
@@ -588,17 +583,17 @@
     },
     {
       "id": "sui-install/sui-install-update-not-taking-effect",
-      "pass": 3,
+      "pass": 2,
       "of": 4
     },
     {
       "id": "sui-install/sui-install-api-version-mismatch",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
       "id": "sui-install/sui-install-move-analyzer-not-found",
-      "pass": 0,
+      "pass": 1,
       "of": 4
     },
     {
@@ -608,7 +603,7 @@
     },
     {
       "id": "sui-move/sui-move-package-upgrade-and-upgradecap",
-      "pass": 5,
+      "pass": 3,
       "of": 5
     },
     {
@@ -623,7 +618,7 @@
     },
     {
       "id": "sui-move/sui-move-events",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -633,7 +628,7 @@
     },
     {
       "id": "sui-move/sui-move-destroy-without-drop",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
@@ -648,7 +643,7 @@
     },
     {
       "id": "sui-move-project/sui-move-project-edition-feature-unsupported",
-      "pass": 2,
+      "pass": 4,
       "of": 4
     },
     {
@@ -658,12 +653,17 @@
     },
     {
       "id": "sui-move-project/sui-move-project-legacy-system-name",
-      "pass": 4,
+      "pass": 2,
       "of": 4
     },
     {
+      "id": "sui-move-project/sui-move-project-amm",
+      "pass": 1,
+      "of": 3
+    },
+    {
       "id": "sui-move-project/sui-move-project-nft-game",
-      "pass": 0,
+      "pass": 1,
       "of": 3
     },
     {
@@ -683,7 +683,7 @@
     },
     {
       "id": "sui-networks-gas/sui-networks-gas-cost-and-storage-rebate",
-      "pass": 5,
+      "pass": 4,
       "of": 5
     },
     {
@@ -703,22 +703,22 @@
     },
     {
       "id": "sui-overview/sui-overview-vs-ethereum-accounts",
-      "pass": 3,
+      "pass": 5,
       "of": 5
     },
     {
       "id": "sui-overview/sui-overview-sui-stack-components",
-      "pass": 1,
+      "pass": 2,
       "of": 4
     },
     {
       "id": "sui-overview/sui-overview-hidden-artwork-nft",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
       "id": "sui-publish/sui-publish-first-publish",
-      "pass": 5,
+      "pass": 6,
       "of": 7
     },
     {
@@ -738,12 +738,12 @@
     },
     {
       "id": "sui-publish/sui-publish-local-network",
-      "pass": 1,
+      "pass": 4,
       "of": 4
     },
     {
       "id": "sui-publish/sui-publish-find-package-and-created-objects",
-      "pass": 3,
+      "pass": 2,
       "of": 4
     },
     {
@@ -753,7 +753,7 @@
     },
     {
       "id": "sui-sdks/sui-sdks-choose-sdk",
-      "pass": 1,
+      "pass": 4,
       "of": 4
     },
     {
@@ -768,12 +768,12 @@
     },
     {
       "id": "sui-sdks/sui-sdks-rust-ptb-minimal",
-      "pass": 3,
+      "pass": 6,
       "of": 8
     },
     {
       "id": "sui-sdks/sui-sdks-v1-to-v2-migration",
-      "pass": 6,
+      "pass": 7,
       "of": 11
     },
     {
@@ -813,17 +813,17 @@
     },
     {
       "id": "sui-ts-sdk-backend/sui-ts-sdk-backend-key-custody",
-      "pass": 2,
+      "pass": 3,
       "of": 4
     },
     {
       "id": "zklogin/zklogin-protocol-flow",
-      "pass": 4,
+      "pass": 5,
       "of": 6
     },
     {
       "id": "zklogin/zklogin-address-derivation",
-      "pass": 4,
+      "pass": 3,
       "of": 5
     },
     {

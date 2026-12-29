@@ -13,37 +13,38 @@
   ],
   "samples": 3,
   "empty_answers": 0,
-  "recorded_at": "2026-12-17T04:33:13.765Z",
+  "recorded_at": "2026-12-29T04:43:15.177Z",
   "manifest": "2695e2d035a3",
   "eval_set": "2695e2d035a3",
   "pillars": {
     "objects": {
-      "pass": 127,
+      "pass": 126,
       "total": 129
     },
     "transactions": {
-      "pass": 144,
+      "pass": 147,
       "total": 149
     },
     "building": {
-      "pass": 387,
-      "total": 395
+      "pass": 381,
+      "total": 390
     },
     "security": {
-      "pass": 82,
+      "pass": 81,
       "total": 86
     }
   },
+  "partial": true,
   "usage": {
     "answers": 477,
-    "input_tokens": 6766425,
-    "cached_tokens": 6427144,
-    "output_tokens": 648584,
-    "input_per_answer": 14185,
-    "cached_per_answer": 13474,
-    "output_per_answer": 1360
+    "input_tokens": 6808239,
+    "cached_tokens": 6483263,
+    "output_tokens": 656219,
+    "input_per_answer": 14273,
+    "cached_per_answer": 13592,
+    "output_per_answer": 1376
   },
-  "context_tokens_estimate": 2335,
+  "context_tokens_estimate": 2328,
   "evals": [
     {
       "id": "accessing-data/accessing-data-no-json-rpc",
@@ -52,7 +53,7 @@
     },
     {
       "id": "accessing-data/accessing-data-use-case-mapping",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
@@ -87,12 +88,12 @@
     },
     {
       "id": "composable-move-functions/composable-amm",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
       "id": "composable-move-functions/composable-nft-game",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -102,12 +103,12 @@
     },
     {
       "id": "deepbook-margin/deepbook-margin-risk-ratio-thresholds",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
       "id": "deepbook-margin/deepbook-margin-kinked-interest-rates",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
@@ -132,7 +133,7 @@
     },
     {
       "id": "deepbook-move/deepbook-move-flash-loans",
-      "pass": 5,
+      "pass": 4,
       "of": 6
     },
     {
@@ -261,18 +262,13 @@
       "of": 10
     },
     {
-      "id": "frontend-apps/frontend-apps-ssr-nextjs",
-      "pass": 5,
-      "of": 5
-    },
-    {
       "id": "kiosk/kiosk-create-list-and-purchase",
       "pass": 6,
       "of": 6
     },
     {
       "id": "kiosk/kiosk-asset-states",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -282,7 +278,7 @@
     },
     {
       "id": "kiosk/kiosk-borrow-nft-in-ptb",
-      "pass": 4,
+      "pass": 3,
       "of": 5
     },
     {
@@ -292,12 +288,12 @@
     },
     {
       "id": "modern-move-syntax/syntax-nft-game",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
       "id": "modern-move-syntax/syntax-access-control",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -317,12 +313,12 @@
     },
     {
       "id": "move-security/randomness-security-review",
-      "pass": 3,
+      "pass": 4,
       "of": 5
     },
     {
       "id": "move-unit-testing/amm-unit-tests",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -347,7 +343,7 @@
     },
     {
       "id": "object-model/object-model-ownership-types",
-      "pass": 6,
+      "pass": 5,
       "of": 6
     },
     {
@@ -402,7 +398,7 @@
     },
     {
       "id": "object-model/object-model-capability-pattern",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
@@ -412,7 +408,7 @@
     },
     {
       "id": "object-model/object-model-versioning",
-      "pass": 3,
+      "pass": 2,
       "of": 3
     },
     {
@@ -422,7 +418,7 @@
     },
     {
       "id": "object-model/object-model-parallel-execution",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
@@ -497,12 +493,12 @@
     },
     {
       "id": "ptbs/ptbs-monetary-gas-budget",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
       "id": "ptbs/ptbs-address-balance-gas",
-      "pass": 3,
+      "pass": 4,
       "of": 4
     },
     {
@@ -537,7 +533,7 @@
     },
     {
       "id": "sui-client/sui-client-faucet",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -597,7 +593,7 @@
     },
     {
       "id": "sui-install/sui-install-move-analyzer-not-found",
-      "pass": 4,
+      "pass": 3,
       "of": 4
     },
     {
@@ -672,7 +668,7 @@
     },
     {
       "id": "sui-move-project/sui-move-project-coin",
-      "pass": 2,
+      "pass": 3,
       "of": 3
     },
     {
@@ -687,7 +683,7 @@
     },
     {
       "id": "sui-networks-gas/sui-networks-gas-cost-and-storage-rebate",
-      "pass": 4,
+      "pass": 5,
       "of": 5
     },
     {
